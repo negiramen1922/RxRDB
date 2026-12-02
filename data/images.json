@@ -1123,7 +1123,8 @@
   "メロニックパーティ": "images/fates/メロニックパーティ.webp",
   "ミカグラ": "images/fates/ミカグラ.webp",
   "さくら": "images/fates/さくら.webp",
-  "シロ": "images/fates/シロ.webp"
+  "シロ": "images/fates/シロ.webp",
+  "ピーカブー": "images/fates/ピーカブー.webp"
  },
  "fates": {
   "リリーリベルタ:SOL": "images/fates/thumb/リリーリベルタ_SOL.webp",
@@ -1134,6 +1135,7 @@
   "メロニックパーティ": "images/fates/thumb/メロニックパーティ.webp",
   "ミカグラ": "images/fates/thumb/ミカグラ.webp",
   "さくら": "images/fates/thumb/さくら.webp",
-  "シロ": "images/fates/thumb/シロ.webp"
+  "シロ": "images/fates/thumb/シロ.webp",
+  "ピーカブー": "images/fates/thumb/ピーカブー.webp"
  }
 }
