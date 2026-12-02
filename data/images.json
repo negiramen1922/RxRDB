@@ -1090,6 +1090,10 @@
   "類稀なるレンブラングリード": "images/seals/thumb/類稀なるレンブラングリード.webp",
   "偉大なるギルドランゼ": "images/seals/thumb/偉大なるギルドランゼ.webp"
  },
- "swordfull": {},
- "swords": {}
+ "swordfull": {
+  "リリーリベルタ:SOL": "images/swords/リリーリベルタ_SOL.webp"
+ },
+ "swords": {
+  "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp"
+ }
 }
