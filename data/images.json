@@ -1108,12 +1108,14 @@
   "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp",
   "リリーリベルタ:LUNA": "images/fates/リリーリベルタ_LUNA.webp",
   "JET": "images/fates/JET.webp",
-  "オルソラ": "images/fates/オルソラ.webp"
+  "オルソラ": "images/fates/オルソラ.webp",
+  "トラブルパーティ": "images/fates/トラブルパーティ.webp"
  },
  "fates": {
   "リリーリベルタ:SOL": "images/fates/thumb/リリーリベルタ_SOL.webp",
   "リリーリベルタ:LUNA": "images/fates/thumb/リリーリベルタ_LUNA.webp",
   "JET": "images/fates/thumb/JET.webp",
-  "オルソラ": "images/fates/thumb/オルソラ.webp"
+  "オルソラ": "images/fates/thumb/オルソラ.webp",
+  "トラブルパーティ": "images/fates/thumb/トラブルパーティ.webp"
  }
 }
