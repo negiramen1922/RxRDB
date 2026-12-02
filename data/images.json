@@ -1094,13 +1094,15 @@
   "リリーリベルタ:SOL": "images/swords/リリーリベルタ_SOL.webp",
   "リリーリベルタ:LUNA": "images/swords/リリーリベルタ_LUNA.webp",
   "JET": "images/swords/JET.webp",
-  "オルソラ": "images/swords/オルソラ.webp"
+  "オルソラ": "images/swords/オルソラ.webp",
+  "トラブルパーティ": "images/swords/トラブルパーティ.webp"
  },
  "swords": {
   "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp",
   "リリーリベルタ:LUNA": "images/swords/thumb/リリーリベルタ_LUNA.webp",
   "JET": "images/swords/thumb/JET.webp",
-  "オルソラ": "images/swords/thumb/オルソラ.webp"
+  "オルソラ": "images/swords/thumb/オルソラ.webp",
+  "トラブルパーティ": "images/swords/thumb/トラブルパーティ.webp"
  },
  "fatefull": {
   "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp",
