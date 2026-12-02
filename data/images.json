@@ -1096,7 +1096,8 @@
   "JET": "images/swords/JET.webp",
   "オルソラ": "images/swords/オルソラ.webp",
   "トラブルパーティ": "images/swords/トラブルパーティ.webp",
-  "メロニックパーティ": "images/swords/メロニックパーティ.webp"
+  "メロニックパーティ": "images/swords/メロニックパーティ.webp",
+  "ミカグラ": "images/swords/ミカグラ.webp"
  },
  "swords": {
   "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp",
@@ -1104,7 +1105,8 @@
   "JET": "images/swords/thumb/JET.webp",
   "オルソラ": "images/swords/thumb/オルソラ.webp",
   "トラブルパーティ": "images/swords/thumb/トラブルパーティ.webp",
-  "メロニックパーティ": "images/swords/thumb/メロニックパーティ.webp"
+  "メロニックパーティ": "images/swords/thumb/メロニックパーティ.webp",
+  "ミカグラ": "images/swords/thumb/ミカグラ.webp"
  },
  "fatefull": {
   "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp",
