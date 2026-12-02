@@ -1091,10 +1091,12 @@
   "偉大なるギルドランゼ": "images/seals/thumb/偉大なるギルドランゼ.webp"
  },
  "swordfull": {
-  "リリーリベルタ:SOL": "images/swords/リリーリベルタ_SOL.webp"
+  "リリーリベルタ:SOL": "images/swords/リリーリベルタ_SOL.webp",
+  "リリーリベルタ:LUNA": "images/swords/リリーリベルタ_LUNA.webp"
  },
  "swords": {
-  "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp"
+  "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp",
+  "リリーリベルタ:LUNA": "images/swords/thumb/リリーリベルタ_LUNA.webp"
  },
  "fatefull": {
   "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp",
