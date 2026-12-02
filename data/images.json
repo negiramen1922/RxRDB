@@ -1097,9 +1097,11 @@
   "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp"
  },
  "fatefull": {
-  "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp"
+  "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp",
+  "リリーリベルタ:LUNA": "images/fates/リリーリベルタ_LUNA.webp"
  },
  "fates": {
-  "リリーリベルタ:SOL": "images/fates/thumb/リリーリベルタ_SOL.webp"
+  "リリーリベルタ:SOL": "images/fates/thumb/リリーリベルタ_SOL.webp",
+  "リリーリベルタ:LUNA": "images/fates/thumb/リリーリベルタ_LUNA.webp"
  }
 }
