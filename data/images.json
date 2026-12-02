@@ -1099,7 +1099,8 @@
   "メロニックパーティ": "images/swords/メロニックパーティ.webp",
   "ミカグラ": "images/swords/ミカグラ.webp",
   "さくら": "images/swords/さくら.webp",
-  "シロ": "images/swords/シロ.webp"
+  "シロ": "images/swords/シロ.webp",
+  "ピーカブー": "images/swords/ピーカブー.webp"
  },
  "swords": {
   "リリーリベルタ:SOL": "images/swords/thumb/リリーリベルタ_SOL.webp",
@@ -1110,7 +1111,8 @@
   "メロニックパーティ": "images/swords/thumb/メロニックパーティ.webp",
   "ミカグラ": "images/swords/thumb/ミカグラ.webp",
   "さくら": "images/swords/thumb/さくら.webp",
-  "シロ": "images/swords/thumb/シロ.webp"
+  "シロ": "images/swords/thumb/シロ.webp",
+  "ピーカブー": "images/swords/thumb/ピーカブー.webp"
  },
  "fatefull": {
   "リリーリベルタ:SOL": "images/fates/リリーリベルタ_SOL.webp",
