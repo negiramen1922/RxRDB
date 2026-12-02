@@ -1114,7 +1114,8 @@
   "JET": "images/fates/JET.webp",
   "オルソラ": "images/fates/オルソラ.webp",
   "トラブルパーティ": "images/fates/トラブルパーティ.webp",
-  "メロニックパーティ": "images/fates/メロニックパーティ.webp"
+  "メロニックパーティ": "images/fates/メロニックパーティ.webp",
+  "ミカグラ": "images/fates/ミカグラ.webp"
  },
  "fates": {
   "リリーリベルタ:SOL": "images/fates/thumb/リリーリベルタ_SOL.webp",
@@ -1122,6 +1123,7 @@
   "JET": "images/fates/thumb/JET.webp",
   "オルソラ": "images/fates/thumb/オルソラ.webp",
   "トラブルパーティ": "images/fates/thumb/トラブルパーティ.webp",
-  "メロニックパーティ": "images/fates/thumb/メロニックパーティ.webp"
+  "メロニックパーティ": "images/fates/thumb/メロニックパーティ.webp",
+  "ミカグラ": "images/fates/thumb/ミカグラ.webp"
  }
 }
