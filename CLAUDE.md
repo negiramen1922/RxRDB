@@ -1,6 +1,6 @@
 # RxRwiki（リポジトリ RxRDB。リバリバ バベル攻略wiki 公開サイト）
 
-リバースブルー×リバースエンドのバベル階層別Tier表サイト。GitHub Pages（main ブランチ / ルート）で公開。ドメインは rxrwiki.com（Cloudflare Registrar で取得・DNS も Cloudflare。旧アドレス negiramen1922.github.io/RxRDB は GitHub が自動で転送）。ビルド不要の静的サイト。
+リバースブルー×リバースエンド（英語表記は「ReverseBlue×Re-birthEnd」。ヘッダーの小さな英字・画像で共有の画像に使う）のバベル階層別Tier表サイト。GitHub Pages（main ブランチ / ルート）で公開。ドメインは rxrwiki.com（Cloudflare Registrar で取得・DNS も Cloudflare。旧アドレス negiramen1922.github.io/RxRDB は GitHub が自動で転送）。ビルド不要の静的サイト。
 
 ## 構成
 - バージョン：`window.SITE.ver`（index.html。例 `1.1.001`）。**main に入れる（「メインいれてください」）たびに3つ目を1つ上げる**（1.1.001→1.1.002。3桁）。大きな節目はオーナーの指示で2つ目を上げる（1.1.xxx→1.2.000。お知らせで通知するのはこのときだけ）。上げるたびに `data/updates.json`（{list:[{ver,date,title?,items:[…]}]}。新しいものを先頭に。ユーザー向けの言葉で、管理画面だけの変更は書かない）に1件足す。公開サイトはフッターの「ver …（アップデート内容）」とホーム →「アップデート」（タブ `updates`、`renderUpdates`。x.y.000 は枠を強調）で見られる。
