@@ -987,7 +987,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
     </svg>
     <div class="brand">
       <div>
-        <p class="kicker">REVERSE BLUE × REVERSE END</p>
+        <p class="kicker">ReverseBlue×Re-birthEnd</p>
         <h1>RxR<span>wiki</span></h1>
         <p class="sub">リバリバ バベル攻略wiki</p>
       </div>
@@ -3100,7 +3100,7 @@ async function makeTierImage(f,P,mine){
   const hero=await loadImgEl(HERO);
   if(hero){c.save();c.beginPath();c.rect(0,0,W,HEAD);c.clip();c.globalAlpha=.55;const s=Math.max(W/hero.width,HEAD/hero.height);c.drawImage(hero,(W-hero.width*s)/2,0,hero.width*s,hero.height*s);c.restore();
     g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(5,20,55,.92)");g.addColorStop(.7,"rgba(5,20,55,.35)");g.addColorStop(1,"rgba(5,20,55,.1)");c.fillStyle=g;c.fillRect(0,0,W,HEAD);}
-  c.fillStyle="#cfe3ff";c.font=`600 15px ${EN}`;c.fillText("REVERSE BLUE × REVERSE END  /  RxRwiki BABEL",PAD,36);
+  c.fillStyle="#cfe3ff";c.font=`600 15px ${EN}`;c.fillText("ReverseBlue×Re-birthEnd  /  RxRwiki BABEL",PAD,36);
   c.fillStyle="#fff";c.font=`900 40px ${JP}`;c.fillText(f.all?"キャラクター全体Tier":f.seal?`封印戦  ${f.floor}`:`${f.type}  ${f.floor}F`,PAD,86);
   c.font=`700 26px ${JP}`;c.fillText(f.all?"総合評価":f.boss||"",PAD,124);
   // badge
@@ -3343,7 +3343,7 @@ async function makeOwnImage(){
   const JP='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Meiryo",sans-serif',EN='"Oswald","Arial Narrow",sans-serif';
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0a1d42");g.addColorStop(.4,"#1b6fe0");g.addColorStop(1,"#cfeaff");c.fillStyle=g;c.fillRect(0,0,W,H);
   const hero=await loadImgEl(HERO);if(hero){c.save();c.beginPath();c.rect(0,0,W,HEAD);c.clip();c.globalAlpha=.5;const sc=Math.max(W/hero.width,HEAD/hero.height);c.drawImage(hero,(W-hero.width*sc)/2,0,hero.width*sc,hero.height*sc);c.restore();g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(5,20,55,.92)");g.addColorStop(.75,"rgba(5,20,55,.3)");c.fillStyle=g;c.fillRect(0,0,W,HEAD);}
-  c.fillStyle="#cfe3ff";c.font=`600 15px ${EN}`;c.fillText("REVERSE BLUE × REVERSE END  /  RxRwiki",PAD,36);
+  c.fillStyle="#cfe3ff";c.font=`600 15px ${EN}`;c.fillText("ReverseBlue×Re-birthEnd  /  RxRwiki",PAD,36);
   c.fillStyle="#fff";c.font=`900 34px ${JP}`;c.fillText(K==="s"?"スクリプト所持率":"キャラ所持率",PAD,82);
   c.font=`700 84px ${EN}`;c.fillText(`${all.p}%`,PAD,170);const pw=c.measureText(`${all.p}%`).width;
   c.font=`700 24px ${JP}`;c.fillStyle="#e6f0ff";c.fillText(`${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}`,PAD+pw+24,140);
