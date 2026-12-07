@@ -1131,7 +1131,8 @@
   "さくら": "images/fates/さくら.webp",
   "シロ": "images/fates/シロ.webp",
   "ピーカブー": "images/fates/ピーカブー.webp",
-  "エルナヴィエスタ:罰": "images/fates/エルナヴィエスタ_罰.webp"
+  "エルナヴィエスタ:罰": "images/fates/エルナヴィエスタ_罰.webp",
+  "エルナヴィエスタ:罪": "images/fates/エルナヴィエスタ_罪.webp"
  },
  "fates": {
   "リリーリベルタ:SOL": "images/fates/thumb/リリーリベルタ_SOL.webp",
@@ -1144,6 +1145,7 @@
   "さくら": "images/fates/thumb/さくら.webp",
   "シロ": "images/fates/thumb/シロ.webp",
   "ピーカブー": "images/fates/thumb/ピーカブー.webp",
-  "エルナヴィエスタ:罰": "images/fates/thumb/エルナヴィエスタ_罰.webp"
+  "エルナヴィエスタ:罰": "images/fates/thumb/エルナヴィエスタ_罰.webp",
+  "エルナヴィエスタ:罪": "images/fates/thumb/エルナヴィエスタ_罪.webp"
  }
 }
