@@ -52,7 +52,7 @@
 - バベル・封印戦のページの「攻略のコツ」「コメント」は4行まで見せて「続きを読む」（`clampBox`/`fixClamps`。開いた状態は `CLAMPOPEN`）。「自分用メモ」は閉じた `<details>`（書いてあれば「（あり）」。`MEMOOPEN`）。
 - `data/images.json` … 画像の対応表。`thumbs`/`banners`（キャラID→パス）、`sthumbs`/`sfull`（スクリプト名→パス）、`icons`（属性・ロール・階級・騎士団名→パス）、`hero`。
 - ホーム画面に追加：`manifest.webmanifest` と `images/app/`（icon-192/512・apple-touch-icon・favicon-32。元デザインは images/app/icon-source.html（キャラの顔イラスト face.webp に「WIKI」。別案：b＝RxR＋WIKI、c＝文字だけの斜め RxR）を Chromium で 512px に撮って縮小）。ホームの「📲 ホーム画面に追加」で Android/PC はインストール、iPhone は手順を表示。
-- `images/` … Web用に縮小した画像（元画像は RxRDBbot/images）。サムネイルは 176px 正方形 webp。
+- `images/` … Web用に縮小した画像。サムネイルは 176px 正方形 webp。画像の置き場はここだけ（新しい画像は管理画面「画像」から入れる）。Discord の bot（negiramen1922/RxRDBbot）も data/all.json・data/images.json とこの画像を URL で読む。最初に取り込んだ元画像（RxRDBbot/images）は bot のリポジトリから削除済み（必要なら RxRDBbot のコミット `0ad147dfb5bec80afe3c8d3fc6ae6dc0c3a070b3` から取り出せる）。
 
 ## Firebase（プロジェクト my-log-vh3o3b / 表示名 RxRbabelDB、Spark プラン）
 - データの正本は Firestore。`tables/{chars|scripts|babel|teams|seals|people|styles|bosses|events}`（headers）＋ `tables/{k}/rows/{id}`（`c`=列名→値, `o`=並び順, `t`, `by`, `rev`）。

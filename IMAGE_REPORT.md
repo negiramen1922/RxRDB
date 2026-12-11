@@ -1,6 +1,6 @@
 # 画像の対応レポート
 
-元画像: RxRDBbot/images。`data/images.json` に対応表があります。
+元画像: RxRDBbot/images（最初の取り込みに使ったもの。今は bot のリポジトリから削除済みで、必要なら RxRDBbot のコミット `0ad147dfb5bec80afe3c8d3fc6ae6dc0c3a070b3` から取り出せる）。`data/images.json` に対応表があります。
 
 ## スクリプト画像の自動対応（名前が完全一致しなかったもの 9件）
 
