@@ -738,6 +738,10 @@ body.hascmp main{padding-bottom:80px}.cmpbar .btn{white-space:nowrap}
 @media (max-width:620px){.cmpbar{gap:6px;padding:6px 8px}.cmpth{width:32px;height:32px}.cmptable tbody th{white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:11px}.cmptable thead th:first-child{width:58px}.lessg span{display:none}.lessg i{display:inline}.cmptable tbody th{padding:6px 4px;font-size:10.5px;line-height:1.35}.cmptable td{padding:6px 6px}.cmptable{min-width:0;width:calc(58px + var(--n,2) * 150px)}.cmptable thead th{width:150px}.cmpcol img{height:90px}.cmptable thead th{min-width:140px}}
 .tile .tnb{position:absolute;left:-4px;top:-6px;font-size:13px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .tnotes{margin:12px 0;background:var(--panel);box-shadow:var(--shadow);padding:10px 14px}.tnotes h3{margin:0 0 8px}
+details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary h3{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}details.tnotes>summary h3::before{content:"▸";color:var(--accent)}details.tnotes[open]>summary h3::before{content:"▾"}details.tnotes[open]>summary{margin-bottom:8px}.tnhint{font-size:11px;font-weight:400}
+.fjump{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding:2px 0;scrollbar-width:none}.fjump::-webkit-scrollbar{display:none}.fjump button{flex:none;border:1px solid var(--line2);background:var(--panel);color:var(--accent-ink);font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:99px;cursor:pointer}
+/* スマホ：ホーム以外ではヘッダーを低く（本文を早く見せる） */
+@media (max-width:560px){body:not([data-tab="home"]) .hero{min-height:0}body:not([data-tab="home"]) .brand{padding:8px 16px 56px;align-items:center;gap:8px}body:not([data-tab="home"]) .brand .kicker,body:not([data-tab="home"]) .brand .sub{display:none}body:not([data-tab="home"]) .brand h1{font-size:30px}body:not([data-tab="home"]) .hero::after{height:40px}}
 .tnrow{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
 .tnch{display:flex;gap:8px;align-items:center;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}.tnch img{width:40px;height:40px;object-fit:cover;border-radius:6px}.tnch b{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
 .tnrow p{margin:0;line-height:1.7;white-space:normal}
@@ -1182,6 +1186,9 @@ const RAR={SSR:3,SR:2,R:1};
 function colOf(d,names){for(const n of names){const i=d.headers.indexOf(n);if(i>=0)return i;}return -1;}
 /* WAVE情報：列 WAVE に [{f:特徴,t:立ち回りのコツ}…] の JSON（配列の長さ＝その階層のウェーブ数） */
 function parseWaves(v){if(!v)return [];try{const a=JSON.parse(v);return Array.isArray(a)?a.map(x=>({f:String((x&&x.f)||""),t:String((x&&x.t)||"")})):[];}catch(e){return [];}}
+let TNOPEN=false;   // キャラごとの運用メモの一覧を開いているか
+document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("tnotes")&&d.tagName==="DETAILS")TNOPEN=d.open;},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fjump]");if(!b)return;const k=b.dataset.fjump;const el=document.getElementById(k)||document.querySelector("#main ."+k);if(el){const y=el.getBoundingClientRect().top+scrollY-8;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}});
 function wavesHtml(f){const w=(f&&f.waves)||[];if(!w.length)return "";
   return `<div class="floorcard wavecard"><p class="note-h">🌊 WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvlist">${w.map((x,i)=>`<div class="wv"><b class="wvn">WAVE ${i+1}</b><div class="wvb">${x.f?clampBox("特徴",x.f,f.key+"|w"+i+"f"):""}${x.t?clampBox("立ち回りのコツ",x.t,f.key+"|w"+i+"t"):""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;}
 function buildModels(){
@@ -1357,7 +1364,7 @@ function switchTab(t){track("tab",{tab:t});NAVSEQ++;tab=t;sel=null;HEROKEY=null;
 /* 日本語入力（IME）の変換中は再描画しない */
 function liveInput(el,fn){if(!el)return;el.addEventListener("input",e=>{if(e.isComposing||el._comp)return;fn();});el.addEventListener("compositionstart",()=>{el._comp=true;});el.addEventListener("compositionend",()=>{el._comp=false;fn();});}
 let main=document.getElementById("main");
-function render(){renderMain();syncUrl();armLazy();renderNewsBadge();}
+function render(){document.body.dataset.tab=MODE==="admin"?"admin":tab;renderMain();syncUrl();armLazy();renderNewsBadge();}
 function renderMain(){
   if(MODE==="admin"){if(ADMIN_LIST)ADMIN_LIST();return;}
   if(!SITE_LOADED){main.innerHTML=`<div class="empty"><h2>読み込み中…</h2><p>データを読み込んでいます。</p></div>`;return;}
@@ -2076,6 +2083,7 @@ function renderTier(){
     h+=`<button class="floorbtn" data-floor="${esc(x.key)}" aria-current="${x.key===f.key}" aria-label="${esc(x.floor)}階"><b>${esc(x.floor)}</b>${c?`<small>${c}</small>`:""}</button>`;
   });
   h+=`</div><div class="base"></div></aside><section>`;
+  h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="board">Tier表</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}${(f.waves||[]).length?`<button data-fjump="wavecard">WAVE情報</button>`:""}${f.all?"":`<button data-fjump="postsbox">みんなの攻略</button>`}</nav>`;
   h+=`<div class="floorcard"><div class="head"><span class="num"><small>FLOOR</small>${esc(f.floor)}</span>${BOSS[f.bossId]?`<img class="bossimg" src="${BOSS[f.bossId]}" alt="">`:""}<div><div class="type">${esc(f.type)}</div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}`:""}</div></div>
   <div class="fgrid"><div><p class="note-h">解析データ</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>`;
   }
@@ -2083,23 +2091,24 @@ function renderTier(){
   if(f.comment)h+=clampBox("コメント",f.comment,f.key+"|comment");
   /* 自分用メモは閉じておく（押すと開く。書いてあれば「あり」） */
   h+=`<details class="memobox"${MEMOOPEN.has(f.key)?" open":""} data-memo="${esc(f.key)}"><summary class="note-h">自分用メモ${S.notes[f.key]?' <small class="count">（あり）</small>':""}</summary><textarea class="memo" id="memo" placeholder="編成メモ、クリア編成など（このブラウザ・ログインしていればアカウントに保存）">${esc(S.notes[f.key]||"")}</textarea></details></div></div>${teamsHtml(f)}</div>`;
-  h+=wavesHtml(f)+postsBoxHtml(f);
+  // WAVE情報・みんなの攻略は Tier表の後ろ（スマホで Tier表まで遠かったため）。上に各所へ飛ぶボタン
+  const tail=wavesHtml(f)+postsBoxHtml(f);
   if(!CH.length){h+=emptyBlock("chars")+`</section></div>`;patchMain(h);return;}
   const fits={};CH.forEach(c=>fits[c.id]=fit(c,f).score);
   h+=`<details class="tcrit"${S.critOpen?" open":""}><summary>評価基準</summary><dl>${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details>`;
   const placed=Object.keys(P).length;
   if(MINE())h+=`<p class="offnote mine">自分用のTier表です。キャラを選んでTierを押すか、ドラッグで配置できます。<b>このブラウザにだけ保存</b>され、運営のTier表には影響しません。</p>`;
   else if(!TIER_EDIT)h+=`<p class="offnote">${placed?`このTier表は運営メンバーが作成しています。キャラを押すと詳細が見られます。${OFFICIAL_AT?`<span class="count">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}`:`${all?"キャラクター全体Tier":"この階層のTier表"}は準備中です。もうしばらくお待ちください。`}</p>`;
-  h+=tierFilterBar()+`<div class="board">`;
+  h+=tierFilterBar()+`<div class="board" id="board">`;
   TIERS.forEach((t,i)=>{
     const inT=rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)),fits);
     h+=`<div class="trow"><button class="tlabel" style="background:${TCOL[i]}" data-zone="${t}" aria-label="${t}に移動" title="${esc(tdesc(t,f.key))}">${t}</button><div class="zone${sel?" armed":""}" data-zone="${t}">${inT.length?inT.map(e=>tile(e.c,f,fits,e)).join(""):`<span class="zhint">${esc(tdesc(t,f.key))}</span>`}</div></div>`;
   });
   h+=`</div>`;
   {const ns=TIERS.flatMap(t=>rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)&&tnote(f.key,e.k)),fits));
-   if(ns.length)h+=`<section class="tnotes"><h3>キャラごとの運用メモ <span class="count">${ns.length}</span></h3>${ns.map(e=>`<div class="tnrow"><button class="tnch" data-detail="${esc(e.id)}">${IMG[e.id]?`<img src="${IMG[e.id]}" alt="">`:""}<span><b>${esc(e.c.name)}</b>${e.star?` <small>★${esc(e.star)}</small>`:""}</span>${badge(e.t)}</button><p>${esc(tnote(f.key,e.k)).replace(/\n/g,"<br>")}</p>${CANEDIT()?`<button class="btn small" data-tnedit="${esc(e.k)}">編集</button>`:""}</div>`).join("")}</section>`;
+   if(ns.length)h+=`<details class="tnotes"${TNOPEN?" open":""}><summary><h3>キャラごとの運用メモ <span class="count">${ns.length}</span><small class="count tnhint">（押すと開きます。Tier表の💬からも見られます）</small></h3></summary>${ns.map(e=>`<div class="tnrow"><button class="tnch" data-detail="${esc(e.id)}">${IMG[e.id]?`<img src="${IMG[e.id]}" alt="">`:""}<span><b>${esc(e.c.name)}</b>${e.star?` <small>★${esc(e.star)}</small>`:""}</span>${badge(e.t)}</button><p>${esc(tnote(f.key,e.k)).replace(/\n/g,"<br>")}</p>${CANEDIT()?`<button class="btn small" data-tnedit="${esc(e.k)}">編集</button>`:""}</div>`).join("")}</details>`;
    else if(CANEDIT())h+=`<p class="hint">キャラを選んで下のバーの「💬 運用メモ」から、そのキャラの使い方・運用方法を書けます。</p>`;}
-  if(!CANEDIT()){h+=`</section></div>`;patchMain(h);bindMemo(f);return;}
+  if(!CANEDIT()){h+=tail+`</section></div>`;patchMain(h);bindMemo(f);return;}
   const placedIds=new Set(entries(P).map(e=>e.id));
   let list=CH.filter(c=>!placedIds.has(c.id));
   if(pool.q){const q=pool.q;list=list.filter(c=>khit(c.name+c.id+charKana(c),q));}
@@ -2113,7 +2122,7 @@ function renderTier(){
     ${pcf.btn}${qbarChars("pool")}${pcf.chips}
   </div><div class="zone${sel?" armed":""}" data-zone="" style="min-height:70px">${list.map(c=>ptile(c)).join("")||'<span class="count">ここに表示するキャラはいません</span>'}</div></div>
   <p class="hint">未配置のキャラは、解析データと推奨属性から出した「環境適性」の高い順に並んでいます（▲▼の数字は配置後のタイルに表示）。タップで選んで下のバーからTierを選択、PCはドラッグでも動かせます。Tierの中の左右の並びは、バーの◀▶か、タイルの間にドラッグして変えられます。ダブルクリックで詳細。</p>
-  </section></div>`;
+  ${tail}</section></div>`;
   patchMain(h);
   bindMemo(f);
   const pq=document.getElementById("poolQ");
@@ -3301,7 +3310,7 @@ function renderOwn(){
   const all=ownStats(items,o),gs=K==="c"?grpStats(items,o):[];
   const stars=[1,2,3,4,5].map(n=>items.filter(c=>o[c.id]===n).length);
   let list=items.slice();const q=F.q.toLowerCase();
-  if(q)list=list.filter(c=>khit(c.name+c.id+(c.bname||c.base||"")+charKana(c),q));
+  if(q)list=list.filter(c=>khit(c.name+c.id+(c.bname||c.base||"")+(K==="s"?" "+(c.yomi||""):charKana(c)),q));
   if(F.attr)list=list.filter(c=>(K==="s"?c.rar:c.attr)===F.attr);if(F.role)list=list.filter(c=>c.role===F.role);
   if(F.show==="own")list=list.filter(c=>o[c.id]);else if(F.show==="not")list=list.filter(c=>!o[c.id]);
   if(F.sort==="date")list.sort((a,b)=>b.date-a.date);else if(F.sort==="name")list.sort(K==="s"?(a,b)=>kq(a.yomi||a.name).localeCompare(kq(b.yomi||b.name),"ja"):(a,b)=>String(sortVal("chars",a,"name")).localeCompare(String(sortVal("chars",b,"name")),"ja"));else list.sort((a,b)=>(o[b.id]||0)-(o[a.id]||0)||b.date-a.date);
