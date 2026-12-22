@@ -1853,14 +1853,14 @@ function scriptCard(s){const img=SFULL[s.id]||SIMG[s.id];
 
 /* 運用メモの入力（Tier表の編集ができるとき＝自分用Tier表・管理画面の運営Tier表） */
 function openTNote(k){const f=curFloor();if(!f)return;const e=eparse(k);const c=CHMAP[e.id];if(!c)return;
-  document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>💬 運用メモ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}）</p>
+  document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>💬 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}）</p>
   <textarea id="tnText" placeholder="このキャラのこの階層での使い方・運用方法（置き場所、スキルを使うタイミング、相性の良い編成など）">${esc(tnote(f.key,k))}</textarea>
   <p class="hint">${MINE()?"自分用のメモです。このブラウザにだけ保存されます。":"運営Tier表のメモです。保存すると公開サイトにそのまま出ます。"}空にして保存すると消えます。</p>
   <div class="foot"><button class="btn" data-close>やめる</button><button class="btn primary" data-tnsave="${esc(k)}">保存</button></div></div>`;
   const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();setTimeout(()=>{const t=document.getElementById("tnText");if(t)t.focus();},30);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tnedit],[data-tnsave]");if(!b)return;const ds=b.dataset;
   if(ds.tnedit){e.stopPropagation();openTNote(ds.tnedit);return;}
-  if(ds.tnsave){const f=curFloor();const t=document.getElementById("tnText");setTNote(f.key,ds.tnsave,t?t.value:"");document.getElementById("dlgDetail").close();render();toast("運用メモを保存しました");}
+  if(ds.tnsave){const f=curFloor();const t=document.getElementById("tnText");setTNote(f.key,ds.tnsave,t?t.value:"");document.getElementById("dlgDetail").close();render();toast("使い方のコツを保存しました");}
 },true);
 /* 評価基準の文言を編集（管理画面の Tier表タブだけ）。scope＝"floor"（この階層だけ）／"base"（種類の基本） */
 function openCrit(scope){const f=curFloor();if(!f||!TIER_EDIT)return;const g=critGrp(f.key);if(g==="全体")scope="base";
@@ -2111,8 +2111,8 @@ function renderTier(){
   h+=`</div>`;
   {const ns=TIERS.flatMap(t=>rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)&&tnote(f.key,e.k)),fits));
    // キャラごとに1行。最初はアイコンと名前だけで、押すとその行のメモが開く（開いた行は TNROW に覚える）
-   if(ns.length)h+=`<details class="tnotes"${TNOPEN?" open":""}><summary><h3>キャラごとの運用メモ <span class="count">${ns.length}</span><small class="count tnhint">キャラを押すとメモが開きます</small></h3></summary><div class="tnlist">${ns.map(e=>{const rk=f.key+"|"+e.k;return `<details class="tnrow" data-tnrow="${esc(rk)}"${TNROW.has(rk)?" open":""}><summary><span class="tnic">${IMG[e.id]?`<img src="${IMG[e.id]}" alt="">`:`<span class="noth">${esc([...e.c.name][0]||"")}</span>`}${badge(e.t)}</span><span class="tnn"><b>${esc(e.c.name)}</b>${e.star?` <small>★${esc(e.star)}</small>`:""}</span></summary><div class="tnbody"><p>${esc(tnote(f.key,e.k)).replace(/\n/g,"<br>")}</p><div class="tnacts"><button class="btn small" data-detail="${esc(e.id)}">キャラの詳細</button>${CANEDIT()?`<button class="btn small" data-tnedit="${esc(e.k)}">編集</button>`:""}</div></div></details>`;}).join("")}</div></details>`;
-   else if(CANEDIT())h+=`<p class="hint">キャラを選んで下のバーの「💬 運用メモ」から、そのキャラの使い方・運用方法を書けます。</p>`;}
+   if(ns.length)h+=`<details class="tnotes"${TNOPEN?" open":""}><summary><h3>キャラごとの使い方のコツ <span class="count">${ns.length}</span><small class="count tnhint">キャラを押すとメモが開きます</small></h3></summary><div class="tnlist">${ns.map(e=>{const rk=f.key+"|"+e.k;return `<details class="tnrow" data-tnrow="${esc(rk)}"${TNROW.has(rk)?" open":""}><summary><span class="tnic">${IMG[e.id]?`<img src="${IMG[e.id]}" alt="">`:`<span class="noth">${esc([...e.c.name][0]||"")}</span>`}${badge(e.t)}</span><span class="tnn"><b>${esc(e.c.name)}</b>${e.star?` <small>★${esc(e.star)}</small>`:""}</span></summary><div class="tnbody"><p>${esc(tnote(f.key,e.k)).replace(/\n/g,"<br>")}</p><div class="tnacts"><button class="btn small" data-detail="${esc(e.id)}">キャラの詳細</button>${CANEDIT()?`<button class="btn small" data-tnedit="${esc(e.k)}">編集</button>`:""}</div></div></details>`;}).join("")}</div></details>`;
+   else if(CANEDIT())h+=`<p class="hint">キャラを選んで下のバーの「💬 使い方のコツ」から、そのキャラの使い方・運用方法を書けます。</p>`;}
   if(!CANEDIT()){h+=tail+`</section></div>`;patchMain(h);bindMemo(f);return;}
   const placedIds=new Set(entries(P).map(e=>e.id));
   let list=CH.filter(c=>!placedIds.has(c.id));
@@ -2146,7 +2146,7 @@ const starLabel=st=>st?"★"+st:"";
 function tile(c,f,fits,e){
   const img=IMG[c.id];
   const k=e?e.k:c.id,st=e?e.star:"";
-  return `<button class="tile ticon${limDim(c)}" draggable="${CANEDIT()}" data-id="${esc(k)}" aria-pressed="${sel===k}" style="--gc:${attrColor(c.attr)}" title="${esc(c.name)}${st?" "+starLabel(st):""}（${esc(c.attr)}・${esc(c.role)}）" aria-label="${esc(c.name)}${st?" "+starLabel(st):""}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="nm">${esc(c.name)}</span>`}${st?`<span class="tstar">★${esc(st)}</span>`:""}${f&&tnote(f.key,k)?'<span class="tnb" title="運用メモあり">💬</span>':""}</button>`;
+  return `<button class="tile ticon${limDim(c)}" draggable="${CANEDIT()}" data-id="${esc(k)}" aria-pressed="${sel===k}" style="--gc:${attrColor(c.attr)}" title="${esc(c.name)}${st?" "+starLabel(st):""}（${esc(c.attr)}・${esc(c.role)}）" aria-label="${esc(c.name)}${st?" "+starLabel(st):""}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="nm">${esc(c.name)}</span>`}${st?`<span class="tstar">★${esc(st)}</span>`:""}${f&&tnote(f.key,k)?'<span class="tnb" title="使い方のコツあり">💬</span>':""}</button>`;
 }
 function ptile(c){
   const img=IMG[c.id];
@@ -2182,7 +2182,7 @@ function renderActionBar(){
   const stars=cur?`<span class="abstars"><small>星</small>${["",1,2,3,4,5].map(n=>`<button class="btn small ghost-dark" data-star="${n}" aria-pressed="${String(n)===se.star}">${n?"★"+n:"なし"}</button>`).join("")}<button class="btn small ghost-dark" data-act="addstar" title="同じキャラを星違いでもう1枠置く">＋星違い</button></span>`:"";
   const lr=cur?`<span class="abstars"><small>並び</small><button class="btn small ghost-dark" data-act="tleft" aria-label="左へ">◀</button><button class="btn small ghost-dark" data-act="tright" aria-label="右へ">▶</button></span>`:"";
   bar.innerHTML=`<b>${esc(CHMAP[se.id].name)}${se.star?" ★"+esc(se.star):""}</b>`+TIERS.map((t,i)=>`<button class="tb" style="background:${TCOL[i]};${cur===t?"outline:2px solid #fff;outline-offset:-3px":""}" data-moveto="${t}">${t}</button>`).join("")+
-  lr+stars+(cur?`<button class="btn small ghost-dark" data-tnedit="${esc(sel)}">💬 運用メモ${tnote(curFloor().key,sel)?" ✓":""}</button>`:"")+`<button class="btn small ghost-dark" data-moveto="">未配置へ</button><button class="btn small ghost-dark" data-detail="${esc(se.id)}">詳細</button><button class="btn small ghost-dark" data-act="unsel" aria-label="選択解除">✕</button>`;
+  lr+stars+(cur?`<button class="btn small ghost-dark" data-tnedit="${esc(sel)}">💬 使い方のコツ${tnote(curFloor().key,sel)?" ✓":""}</button>`:"")+`<button class="btn small ghost-dark" data-moveto="">未配置へ</button><button class="btn small ghost-dark" data-detail="${esc(se.id)}">詳細</button><button class="btn small ghost-dark" data-act="unsel" aria-label="選択解除">✕</button>`;
   bar.classList.remove("hidden");
 }
 
@@ -2769,7 +2769,7 @@ function openChar(id){document.getElementById("dlgDetail").classList.remove("cmp
   h+=block("特性","特性名称","",[["Lv1 特性効果","Lv1"],["Lv3 特性効果","Lv3"],["Lv5 特性効果","Lv5"],["特性開放 ★4","★4"],["特性開放 ★5","★5"]]);
   const rest=d.headers.map((n,i)=>[n,i]).filter(([n,i])=>!used.has(n)&&(c.row[i]||"").trim());
   if(rest.length)h+=`<h3>その他</h3><dl class="lv">${rest.map(([n,i])=>`<dt>${esc(n)}</dt><dd>${esc(c.row[i])}</dd>`).join("")}</dl>`;
-  {const f0=(tab==="tier"||tab==="seal"||tab==="ctier"||MODE==="admin")?curFloor():null;if(f0){const es=entries(place(f0.key)).filter(e=>e.id===c.id&&tnote(f0.key,e.k));if(es.length)h=h.replace("<h2>",`<div class="tnotes cdnote"><h3>${esc(f0.all?"全体Tier":f0.seal?"封印戦 "+f0.floor:f0.type+" "+f0.floor+"F")}での運用メモ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(f0.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div><h2>`);}}
+  {const f0=(tab==="tier"||tab==="seal"||tab==="ctier"||MODE==="admin")?curFloor():null;if(f0){const es=entries(place(f0.key)).filter(e=>e.id===c.id&&tnote(f0.key,e.k));if(es.length)h=h.replace("<h2>",`<div class="tnotes cdnote"><h3>${esc(f0.all?"全体Tier":f0.seal?"封印戦 "+f0.floor:f0.type+" "+f0.floor+"F")}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(f0.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div><h2>`);}}
   {const es=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));if(es.length)h+=`<h3>キャラクター全体Tier</h3><div class="floortiers">${es.map(e=>`<div>総合${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`).join("")}<button class="linkbtn knlink" data-goctier="1">全体Tierを見る ›</button></div>`;}
   TYPES.concat(SEALS.length?["封印戦"]:[]).forEach(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));if(fs.length)h+=`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`;});
   const ms=SC.map(s=>Object.assign({s},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||(RAR[b.s.rar]||0)-(RAR[a.s.rar]||0)||b.s.date-a.s.date);
