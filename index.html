@@ -3578,7 +3578,7 @@ let ADMIN_LOADING=false;
 async function openAdminModule(){
   if(window.RXR_ADMIN){window.RXR_ADMIN.open();return;}
   if(ADMIN_LOADING)return;ADMIN_LOADING=true;
-  try{const m=await import("./js/admin.js?v=75");await m.start(window.RXR);}
+  try{const m=await import("./js/admin.js?v=76");await m.start(window.RXR);}
   catch(e){console.error(e);toast("管理画面を読み込めませんでした",4000);}
   ADMIN_LOADING=false;
 }
@@ -3589,6 +3589,13 @@ function loadAnalytics(){
   if(c.ga){const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+c.ga;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config",c.ga);}
 }
 function track(name,params){try{if(window.gtag)gtag("event",name,params||{});}catch(e){}}
+/* UI の見直し用：押されたボタン・開かれた折りたたみを数える（GA4 のイベント名 ui_<種類>。標準の「イベント」レポートでそのまま見られる）。
+   種類＝その要素の最初の data-* の名前（例 data-tbopen → ui_tbopen）、無ければ id。tab＝そのときのページ。管理画面では数えない */
+const UIKEY=el=>{const k=Object.keys(el.dataset||{})[0];return (k||el.id||"").replace(/[A-Z]/g,c=>"_"+c.toLowerCase()).replace(/[^a-z0-9_]/g,"").slice(0,32);};
+document.addEventListener("click",e=>{if(MODE==="admin")return;const el=e.target.closest("button,a,summary,[role=tab],select");if(!el||el.closest("#admin"))return;
+  const t=el.tagName==="SUMMARY"?el.parentElement:el;const k=UIKEY(t)||(el.tagName==="SUMMARY"?"open_"+String(t.className||"").split(" ")[0].replace(/[^a-z0-9]/gi,"").toLowerCase():"");if(!k)return;
+  const where=el.closest("dialog")?"dlg_"+(el.closest("dialog").id||"").replace(/^dlg/,"").toLowerCase():"page";
+  track("ui_"+k,{tab,where,val:String(t.dataset&&t.dataset[Object.keys(t.dataset)[0]]||"").slice(0,60)});},true);
 
 /* ================= feedback form ================= */
 const dlgF=document.getElementById("dlgFeedback");
