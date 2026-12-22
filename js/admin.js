@@ -2592,7 +2592,7 @@ const FSTAT = { new: "未対応", doing: "対応中", done: "対応済み", hold
 function renderFb() {
   const list = FEEDBACK.filter(f => FB.st === "all" ? true : FB.st === "open" ? (f.status === "new" || f.status === "doing") : f.status === FB.st);
   const c = s => FEEDBACK.filter(f => f.status === s).length;
-  let h = userBar() + `<div class="toolbar"><h2><small>FEEDBACK</small>不具合・ご要望</h2><div class="seg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div></div>`;
+  let h = userBar() + `<div class="toolbar"><h2><small>FEEDBACK</small>不具合・ご要望</h2><div class="seg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div>`;
   h += `<p class="hint" style="margin:-4px 0 12px">サイト下の「不具合・ご要望を送る」から届いた内容です（最新200件）。</p>`;
   h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span>${f.page ? `<span class="count">${esc(f.page)}</span>` : ""}<span style="flex:1"></span>
     <select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></header>
@@ -2602,6 +2602,16 @@ function renderFb() {
   AM.querySelectorAll("[data-fbset]").forEach(s => s.addEventListener("change", async () => {
     try { await F.updateDoc(F.doc(F.db, "feedback", s.dataset.fbset), { status: s.value, by: meId(), t: now() }); toast(`「${FSTAT[s.value]}」にしました`); } catch (e) { toast(fbErr(e)); }
   }));
+}
+// 今の絞り込みの一覧を CSV で書き出す（Excel で文字化けしないよう BOM 付き）
+function fbCsv() {
+  const list = FEEDBACK.filter(f => FB.st === "all" ? true : FB.st === "open" ? (f.status === "new" || f.status === "doing") : f.status === FB.st);
+  if (!list.length) { toast("書き出すご意見がありません"); return; }
+  const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const iso = t => { if (!t) return ""; const x = new Date(t), z = n => String(n).padStart(2, "0"); return `${x.getFullYear()}/${z(x.getMonth() + 1)}/${z(x.getDate())} ${z(x.getHours())}:${z(x.getMinutes())}`; };
+  download(`rxrwiki-ご意見-${ymd}.csv`, new Blob([toCSV({ headers: ["受付番号", "種類", "対応状況", "日時", "内容", "連絡先", "送られたページ", "端末", "メモ"],
+    rows: list.map(f => [String(f.id).slice(-6).toUpperCase(), FKIND[f.kind] || f.kind || "", FSTAT[f.status] || f.status || "", iso(f.at), f.text || "", f.contact || "", f.page || "", uaShort(f.ua), f.note || ""]) })], { type: "text/csv" }));
+  toast(`${list.length}件を書き出しました`);
 }
 function uaShort(ua) { ua = ua || ""; const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : ""; const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : ""; return [os, br].filter(Boolean).join(" / "); }
 async function fbNote(id) {
@@ -3003,6 +3013,7 @@ function onAdminClick(e) {
   if (ds.a === "fixspeed") { fixSpeed(); return; }
   if (ds.a === "fixnames") { fixNames(); return; }
   if (ds.a === "reid") { reIdChar(ds.reid); return; }
+  if (ds.a === "fbcsv") { fbCsv(); return; }
   if (ds.tsv || ds.tsk || ds.tsdel || ds.tsdelyes || ds.tsdelno || ds.tse) { tsAction(ds, t); return; }
   if (ds.tpembt || ds.tpembx || ds.tpembv !== undefined || ds.tpf || ds.tpnew || ds.tpopen || ds.tpback || ds.tptool || ds.tpsave || ds.tpdel || ds.tpdelno || ds.tpdelyes) { tipsAction(ds); return; }
   if (ds.gd || ds.gdk || ds.gdmv || ds.gddel !== undefined || ds.gddelno || ds.gddelyes !== undefined) { gdAction(ds); return; }
