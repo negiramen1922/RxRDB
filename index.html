@@ -1069,8 +1069,9 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 }
 @media (min-width:721px){body[data-tab="home"] #subTabs{display:none}}
 
-.cmpbtn{width:auto!important;height:24px!important;border-radius:12px!important;padding:0 9px!important;font-size:11.5px!important;font-weight:800!important;background:rgba(6,20,52,.6)!important;color:#fff!important;border:1px solid rgba(255,255,255,.75);box-shadow:none!important;white-space:nowrap}.cmpbtn.on{background:var(--accent)!important;border-color:transparent}
-.scard2 .cmpbtn{top:6px!important;bottom:auto!important}
+.cmpbtn{top:9px!important;right:10px!important;bottom:auto!important;width:30px!important;height:30px!important;padding:0!important;border-radius:0!important;transform:skewX(-10deg);background:rgba(6,20,52,.65)!important;color:#fff!important;border:1px solid rgba(255,255,255,.8);box-shadow:none!important;display:grid!important;place-items:center}
+.cmpbtn svg{width:17px;height:17px;transform:skewX(10deg)}.cmpbtn i{position:absolute;right:-5px;top:-6px;width:14px;height:14px;background:#1a86ff;color:#fff;font:900 11px/14px system-ui,sans-serif;font-style:normal;text-align:center;transform:skewX(10deg)}
+.cmpbtn.on{background:#1a86ff!important;border-color:#fff}.ccard:has(.cmpbtn) .cctop{padding-right:40px}.ccard:has(.cmpbtn) .ccbadges{top:42px}
 /* キャラ一覧の上：検索を広く、件数は右（アイコンで絞り込みの行） */
 .toolbar.ctool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
 .ctool .search{grid-column:1;grid-row:1;width:100%;max-width:none;min-width:0;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869e' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center/18px}
@@ -2014,7 +2015,7 @@ const cmpFind=(k,id)=>k==="c"?CHMAP[id]:scOf(id);
 const CMP=k=>(S[cmpKey(k)]||(S[cmpKey(k)]=[])).filter(id=>cmpFind(k,id));
 const inCmp=(k,id)=>(S[cmpKey(k)]||[]).includes(id);
 function cmpToggle(k,id){const l=S[cmpKey(k)]||(S[cmpKey(k)]=[]);const i=l.indexOf(id);if(i>=0)l.splice(i,1);else{if(CMP(k).length>=CMPMAX){toast(`くらべられるのは${CMPMAX}${k==="c"?"人":"枚"}までです。どれかを外してください`);return false;}l.push(id);}save();return true;}
-const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" tabindex="0" data-cmp="${k}|${esc(id)}" title="${inCmp(k,id)?"くらべるから外す":"くらべるに入れる"}">${inCmp(k,id)?"✓ くらべる":"＋くらべる"}</span>`;
+const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" tabindex="0" data-cmp="${k}|${esc(id)}" aria-label="${inCmp(k,id)?"くらべるから外す":"くらべるに入れる"}" title="${inCmp(k,id)?"くらべるから外す":"くらべるに入れる"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/></svg>${inCmp(k,id)?"":"<i>+</i>"}</span>`;
 const cmpDBtn=(k,id)=>{const others=CMP(k).filter(x=>x!==id).length;
   return `<button class="btn small cmpdbtn${inCmp(k,id)?" on":""}" data-cmp="${k}|${esc(id)}">${inCmp(k,id)?"✓ くらべるに入れた":"＋くらべる"}</button>${others?`<button class="btn small primary" data-cmpwith="${k}|${esc(id)}">⇄ くらべるの${others}${k==="c"?"人":"枚"}と比べる</button>`:""}`;};
 /* いま見ているページで使うトレイ（キャラのページ＝キャラ、スクリプトのページ＝スクリプト） */
