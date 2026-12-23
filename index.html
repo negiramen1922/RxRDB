@@ -991,6 +991,54 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 #dlgFeedback textarea{min-height:130px}
 .grecaptcha-badge{visibility:hidden}
 .aclink2{border:0;background:none;color:var(--accent-ink);text-decoration:underline;padding:0;font:inherit;font-weight:700;cursor:pointer}
+
+/* ---- スマホのヘッダー：☰メニュー（UI 見直し 2026-12）。上に固定し、ホームの一番上だけ大きく、スクロールすると細くなる ---- */
+.hmenu{display:none}
+.menudlg{width:min(560px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;border-radius:0;background:#f4f8ff;color:#0d1b3a;padding:0}
+.menudlg::backdrop{background:rgba(3,12,32,.55)}
+.mnhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;height:52px;padding:0 12px 0 16px;background:linear-gradient(90deg,#071433,#16336e);color:#fff}
+.mnhead b{font-size:15px;letter-spacing:.1em}
+.mnx{margin-left:auto;width:38px;height:34px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer;transform:skewX(-10deg)}
+#menuBody{padding:12px 14px 30px}
+.mnsearch{display:flex;width:100%;align-items:center;gap:8px;background:#fff;border:1px solid #c9d6ea;padding:11px 12px;color:#7a869e;font-size:14px;text-align:left;cursor:pointer}
+.mnsearch svg{width:16px;height:16px;flex:none}
+.mntop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mntop button{padding:12px 6px;font-weight:900;font-size:14px;cursor:pointer;border:1px solid #c9d6ea;background:#fff;color:#1565d8;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.mntop button.on{background:linear-gradient(100deg,#0d3b8c,#1a86ff);color:#fff;border-color:transparent}
+.mngrp{margin:16px 2px 6px;font-size:12px;font-weight:800;color:#50607e;display:flex;align-items:center;gap:8px}.mngrp::after{content:"";flex:1;height:1px;background:#d5e0f0}
+.mngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mngrid button{background:#fff;border:1px solid #d5e0f0;padding:11px 4px;font-size:13px;font-weight:800;color:#0d1b3a;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mngrid button.on{border-color:#1565d8;color:#1565d8;box-shadow:inset 0 -3px 0 #1565d8}
+@media (max-width:720px){
+  body:not([data-tab="admin"]){--hh:52px;padding-top:98px}
+  body[data-tab="home"]{padding-top:196px}
+  body[data-tab="home"]:not(.scrolled){--hh:150px}
+  html{scroll-padding-top:110px}
+  body:not([data-tab="admin"]) header.top{position:fixed;left:0;right:0;top:0;z-index:60;height:var(--hh);transition:height .2s}
+  body:not([data-tab="admin"]) .hero{min-height:0!important;height:100%;background-image:linear-gradient(100deg,rgba(5,16,42,.9) 0,rgba(10,30,72,.55) 55%,rgba(10,30,72,.45) 100%),var(--hero,none)}
+  body:not([data-tab="admin"]) .hero::after,body:not([data-tab="admin"]) .petals{display:none}
+  body:not([data-tab="admin"]) .brand{padding:9px 10px 0!important;height:auto;flex-wrap:nowrap;align-items:flex-start;gap:8px}
+  body:not([data-tab="admin"]) .brand .kicker{display:none}
+  body:not([data-tab="admin"]) .brand h1{font-size:26px;margin:2px 0 0;white-space:nowrap;transition:font-size .2s}
+  body[data-tab="home"]:not(.scrolled) .brand h1{font-size:38px}
+  body:not([data-tab="admin"]) .brand .sub{display:none;font-size:13px;margin:4px 0 0;letter-spacing:.04em}
+  body[data-tab="home"]:not(.scrolled) .brand .sub{display:block}
+  body:not([data-tab="admin"]) .hmenu{display:grid}
+  .hmenu,body:not([data-tab="admin"]) .brand .acts .btn{width:36px;height:34px;padding:0!important;place-items:center;flex:none;position:relative;border:1px solid rgba(255,255,255,.6)!important;background-color:rgba(6,20,52,.6)!important;color:#fff;transform:skewX(-10deg);box-shadow:0 2px 8px rgba(0,0,0,.3)!important;overflow:visible!important;clip-path:none!important;cursor:pointer;font-size:0!important;background-repeat:no-repeat!important;background-position:center!important;background-size:19px!important}
+  .hmenu svg,body:not([data-tab="admin"]) .brand .acts .btn svg{transform:skewX(10deg)}
+  body:not([data-tab="admin"]) .brand .acts{margin-left:auto;gap:6px;display:flex}
+  body:not([data-tab="admin"]) .brand .acts .btn.hsearch{display:grid}
+  body:not([data-tab="admin"]) .brand .acts [data-feedback]{display:none}
+  body:not([data-tab="admin"]) .brand .acts [data-news]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8'/%3E%3Cpath d='M10 21h4'/%3E%3C/svg%3E")!important}
+  body:not([data-tab="admin"]) .brand .acts [data-account]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E")!important}
+  body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
+  body:not([data-tab="admin"]) #userTabs{display:none}
+  body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
+  body:not([data-tab="admin"]) #subTabs button[aria-current="true"]{background:none;color:#fff}
+  body:not([data-tab="admin"]) #subTabs button[aria-current="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;background:#4fc3ff;box-shadow:0 0 10px #4fc3ff;transform:skewX(-20deg)}
+}
 </style>
 </head>
 <body>
@@ -1007,6 +1055,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
       </g>
     </svg>
     <div class="brand">
+      <button class="hmenu" data-menu title="メニュー" aria-label="メニュー"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div>
         <p class="kicker">ReverseBlue×Re-birthEnd</p>
         <h1>RxR<span>wiki</span></h1>
@@ -1072,6 +1121,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   <p class="hint" id="shareHint"></p>
   <div class="foot"><button class="btn primary" data-close>閉じる</button></div>
 </div></dialog>
+<dialog id="dlgMenu" class="menudlg" aria-label="メニュー"><div class="mnhead"><b>メニュー</b><button class="mnx" data-mnclose aria-label="閉じる">✕</button></div><div id="menuBody"></div></dialog>
 <dialog id="dlgNews"><div class="dlg">
   <div class="newshead"><h2>お知らせ</h2></div>
   <div id="newsList"></div>
@@ -1370,6 +1420,20 @@ function renderNav(){
 }
 document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.addEventListener("click",()=>{const top=b.dataset.top;goSub(top==="home"?"home":LASTSUB[top]||TOPS[top][0][0]);}));
 document.getElementById("subTabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(b)goSub(b.dataset.sub);});
+
+/* ---- スマホの☰メニュー（すべてのページ）。スクロールしたらヘッダーを細く ---- */
+const MENUG=[["キャラクター","chara"],["スクリプト","script"],["バベル","babel"],["封印戦・イベント・Tips",[["seal","封印戦"],["events","イベント"],["tips","Tips"]]],["このサイトのこと",[["guide","使い方ガイド"],["faq","Q&A"],["@news","お知らせ"],["updates","アップデート"],["credits","制作メンバー"],["@feedback","不具合・ご要望"]]]];
+function openMenu(){const cur=subKey();const b=(k,l)=>k[0]==="@"?`<button data-${k.slice(1)}="">${l}</button>`:`<button data-mnsub="${k}" class="${k===cur?"on":""}">${l}</button>`;
+  document.getElementById("menuBody").innerHTML=`<button class="mnsearch" data-gsearch="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>キャラ・スクリプト・階層をさがす</button>
+  <div class="mntop"><button data-mnsub="home" class="${tab==="home"?"on":""}">ホーム</button><button data-account="">ログイン／マイページ</button></div>
+  ${MENUG.map(([h,v])=>`<div class="mngrp">${h}</div><div class="mngrid">${(typeof v==="string"?TOPS[v]:v).map(([k,l])=>b(k,l)).join("")}</div>`).join("")}`;
+  const d=document.getElementById("dlgMenu");if(!d.open)d.showModal();}
+document.addEventListener("click",e=>{if(e.target.closest("[data-menu]")){e.preventDefault();openMenu();return;}
+  const d=document.getElementById("dlgMenu");if(!d||!d.open)return;
+  if(e.target===d||e.target.closest("[data-mnclose]")){d.close();return;}
+  const m=e.target.closest("[data-mnsub]");if(m){d.close();goSub(m.dataset.mnsub);window.scrollTo(0,0);return;}
+  if(e.target.closest("#menuBody button"))d.close();});
+{let on=false;const f=()=>{const v=window.scrollY>40;if(v!==on){on=v;document.body.classList.toggle("scrolled",v);}};window.addEventListener("scroll",f,{passive:true});f();}
 function goSub(k){if(k==="tips")TIPID="";if(k.startsWith("rank:")){const t=k.slice(5);if(RK.t!==t){RK.t=t;RK.stat=RKDEF[t][0][0];RK.dir=RKDEF[t][0][2];RK.focus=null;RK.role=null;RK.rar=null;RK.attr=null;}switchTab("rank");}else switchTab(k);}
 let NAVSEQ=0;   // ページを移るたびに +1（ダイアログを閉じたときのスクロール位置の復元を止めるため）
 function switchTab(t){track("tab",{tab:t});NAVSEQ++;tab=t;sel=null;HEROKEY=null;PICKS={};if(!HOMETABS.includes(t)){S.lastTab=t==="rank"?"rank:"+RK.t:t;save();}render();window.scrollTo(0,0);}
