@@ -969,7 +969,8 @@ button.kv:hover .rki{opacity:1}
 .rkpick{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);box-shadow:var(--shadow);padding:9px 14px;margin-bottom:10px;cursor:pointer}
 .rkpick small{font-size:11px;color:var(--sub)}.rkpick b{font-size:16px;color:var(--accent-ink)}.rkpick i{margin-left:auto;font-style:normal;font-size:12px;color:var(--sub)}
 .rkbar .count{margin-left:auto;color:var(--sub)}
-@media (min-width:721px){.rklist,.rkpick,.rkbar{max-width:760px}.rkr{grid-template-columns:34px 40px 1fr 240px;gap:14px}}
+@media (min-width:721px) and (max-width:999px){.rkr{grid-template-columns:34px 40px 1fr 240px;gap:14px}}
+@media (min-width:1000px){.rklist{display:grid;grid-template-columns:1fr 1fr}.rkr{grid-template-columns:34px 40px 1fr 200px;gap:14px}.rkr:nth-child(odd){border-right:1px solid var(--line)}}
 .rklist{background:var(--panel);box-shadow:var(--shadow)}
 .rkr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 40px 1fr minmax(80px,27%);gap:9px;align-items:center;width:100%;padding:7px 12px 7px 6px;border-bottom:1px solid var(--line);cursor:pointer}
 .rkr:hover{background:rgba(31,111,235,.06)}.rkr.rkrow-focus{background:rgba(255,201,60,.28)}
