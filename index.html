@@ -953,6 +953,23 @@ button.kv:hover .rki{opacity:1}
 .rkval{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:10px}
 .rkval b{font-family:var(--display);font-weight:600;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
 .rkval .bar{margin:0}
+.rkpick{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);box-shadow:var(--shadow);padding:9px 14px;margin-bottom:10px;cursor:pointer}
+.rkpick small{font-size:11px;color:var(--sub)}.rkpick b{font-size:16px;color:var(--accent-ink)}.rkpick i{margin-left:auto;font-style:normal;font-size:12px;color:var(--sub)}
+.rkbar .count{margin-left:auto;color:var(--sub)}
+@media (min-width:721px){.rklist,.rkpick,.rkbar{max-width:760px}.rkr{grid-template-columns:34px 40px 1fr 240px;gap:14px}}
+.rklist{background:var(--panel);box-shadow:var(--shadow)}
+.rkr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 40px 1fr minmax(80px,27%);gap:9px;align-items:center;width:100%;padding:7px 12px 7px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.rkr:hover{background:rgba(31,111,235,.06)}.rkr.rkrow-focus{background:rgba(255,201,60,.28)}
+.rkr .rkn{text-align:center;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.rkth{width:40px;height:40px;overflow:hidden;display:block}.rkth>*{width:40px!important;height:40px!important;object-fit:cover;display:grid;place-items:center;margin:0}
+.rknm{min-width:0}.rknm b{display:block;font-size:14px;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rknm small{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden}.rknm small img{width:14px;height:14px}.rknm .rksp{width:8px;flex:none}
+.rkr .rkval{display:block}.rkr .rkval b{display:block;font-size:15px}.rkr .rkval .bar{display:block;margin-top:3px}
+.rkg{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}
+.rkgl{font-size:12px;font-weight:700;color:#5a6a85}
+.rkgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rkgs button{all:unset;box-sizing:border-box;text-align:center;font-size:13px;padding:9px 0;border:1px solid #d5deec;background:#fff;color:#0d1b3a;cursor:pointer;border-radius:4px}
+.rkgs button[aria-pressed=true]{background:#1d4fa8;border-color:#1d4fa8;color:#fff;font-weight:700}
 tr.rkrow-focus{background:rgba(255,201,60,.28)!important}
 tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255,201,60,.28),rgba(255,201,60,.28)),var(--stick)!important}
 @media (max-width:820px){tr.rkrow-focus td.nm{background:none!important}}
@@ -1117,8 +1134,8 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .oled{position:absolute;left:4px;top:4px;width:24px;height:24px;display:grid;place-items:center;padding:0;background:rgba(6,20,52,.6);color:#fff;border:1px solid rgba(255,255,255,.8);transform:skewX(-10deg);cursor:pointer}
 .oled svg{width:13px;height:13px;transform:skewX(10deg)}
 .olvl{font-size:10.5px;font-weight:700;color:#33507a;line-height:1.2;text-align:center}.olvl b{color:#0d1b3a}
-#dlgOLV{margin:auto auto 0;width:min(520px,100%);max-width:100%;max-height:92dvh;padding:18px 22px 26px;border:0;border-radius:12px 12px 0 0;background:#f7faff;color:#0d1b3a;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
-#dlgOLV::backdrop{background:rgba(3,12,32,.45)}
+#dlgOLV,#dlgRK{margin:auto auto 0;width:min(520px,100%);max-width:100%;max-height:92dvh;padding:18px 22px 26px;border:0;border-radius:12px 12px 0 0;background:#f7faff;color:#0d1b3a;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#dlgOLV::backdrop,#dlgRK::backdrop{background:rgba(3,12,32,.45)}
 .olvhd{display:flex;gap:12px;align-items:center;margin-bottom:6px}.olvhd img{width:44px;height:44px;border:2px solid;border-radius:6px;object-fit:cover}
 .olvhd b{font-size:15px}.olvhd small{display:block;color:#5a6f92;font-size:11.5px}
 .olvdone{margin-left:auto;padding:6px 16px;background:linear-gradient(100deg,#1565d8,#19b4ff);color:#fff;font-weight:800;font-size:13px;border:0;transform:skewX(-10deg);cursor:pointer}
@@ -2849,20 +2866,32 @@ function renderRank(){
   const roles=isC?ROLES:[...new Set(SC.map(s=>s.role).filter(Boolean))];
   const label=(defs.find(x=>x[0]===RK.stat)||[0,RK.stat])[1];
   let h=`<div class="toolbar"><h2><small>RANKING</small>ランキング</h2><div class="seg"><button data-rkt="chars" aria-pressed="${isC}">キャラ</button><button data-rkt="scripts" aria-pressed="${!isC}">スクリプト</button></div>
-   <span class="count">${items.length} / ${total}件</span></div>
-   <div class="rkbar"><div class="chips">${defs.map(x=>`<button class="chip" data-rkstat="${esc(x[0])}" aria-pressed="${x[0]===RK.stat}">${esc(x[1])}</button>`).join("")}</div>
-   <button class="btn small" data-rkdir="1">${RK.dir==="desc"?"高い順 ▼":"低い順 ▲"}</button></div>
-   <div class="rkbar">${isC?cfb.btn+cfb.chips:`<button class="btn primary small cfbtn" data-sfopen="rank">▼ 絞り込み${sfa.length?` <b>${sfa.length}</b>`:""}</button>${sfa.length?`<div class="chips cfactive">${sfa.map(([k,v])=>`<button class="chip" data-sfrm="${k}" data-sfctx="rank" aria-pressed="true">${esc(v)} ✕</button>`).join("")}</div>`:""}`}</div>
-   <div class="tscroll rktbl"><table style="--thw:34px"><thead><tr><th>順位</th><th class="first thc"></th><th class="nm">${isC?"キャラ":"スクリプト"}</th><th>${isC?"属性":"レアリティ"}</th><th>ロール</th><th style="min-width:200px">${esc(label)}</th></tr></thead><tbody>`;
+</div>
+   <button class="rkpick" data-rkpick="1"><small>並べる項目</small><b>${esc(label)}</b><i>変える ▼</i></button>
+   <div class="rkbar">${isC?cfb.btn:`<button class="btn primary small cfbtn" data-sfopen="rank">▼ 絞り込み${sfa.length?` <b>${sfa.length}</b>`:""}</button>`}<button class="btn small" data-rkdir="1">${RK.dir==="desc"?"高い順 ▼":"低い順 ▲"}</button><span class="count">${items.length} / ${total}件</span>${isC?cfb.chips:sfa.length?`<div class="chips cfactive">${sfa.map(([k,v])=>`<button class="chip" data-sfrm="${k}" data-sfctx="rank" aria-pressed="true">${esc(v)} ✕</button>`).join("")}</div>`:""}</div>
+   <div class="rklist">`;
   items.forEach(o=>{const x=o.x;const id=isC?x.id:String(x.i);const foc=RK.focus!=null&&String(RK.focus)===id;
     const pct=max===min?100:Math.max(4,(RK.dir==="desc"?(o.v-min)/(max-min):(max-o.v)/(max-min))*100);
-    h+=`<tr class="${foc?"rkrow-focus":""}" ${isC?`data-detail="${esc(x.id)}"`:`data-sdetail="${x.i}"`}><td class="rkn">${o.rank<=3?`<span class="medal m${o.rank}">${o.rank}</span>`:o.rank}</td>
-    <td class="first thc">${isC?cth(x):sth(x)}</td><td class="nm"><b>${esc(x.name)}</b></td>
-    <td>${isC?`${ic(x.attr)} <span class="attr ${esc(x.attr)}">${esc(x.attr)}</span>`:`<span class="rar ${esc(x.rar)}">${esc(x.rar)}</span>`}</td><td>${ic(x.role)} ${esc(x.role)}</td>
-    <td><div class="rkval"><b>${esc(o.raw)}</b><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></div></td></tr>`;});
-  main.innerHTML=h+`</tbody></table></div><p class="hint">名前（行）をタップすると詳細が見られます。絞り込むと、その中での順位になります。同じ値は同じ順位です。</p>`;
+    h+=`<button class="rkr${foc?" rkrow-focus":""}" ${isC?`data-detail="${esc(x.id)}"`:`data-sdetail="${x.i}"`}><span class="rkn">${o.rank<=3?`<span class="medal m${o.rank}">${o.rank}</span>`:o.rank}</span>
+    <span class="rkth">${isC?cth(x):sth(x)}</span><span class="rknm"><b>${esc(x.name)}</b><small>${isC?`${ic(x.attr)}${esc(x.attr)}`:`<span class="rar ${esc(x.rar)}">${esc(x.rar)}</span>`}<span class="rksp"></span>${ic(x.role)}${esc(x.role)}</small></span>
+    <span class="rkval"><b>${esc(o.raw)}</b><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></span></button>`;});
+  main.innerHTML=h+`</div><p class="hint">押すと詳細が見られます。絞り込むと、その中での順位になります。同じ値は同じ順位です。</p>`;
   if(RK.focus!=null){const el=main.querySelector(".rkrow-focus");if(el)requestAnimationFrame(()=>el.scrollIntoView({block:"center"}));}
 }
+
+/* ランキングの項目えらび（下から出る。種類ごとに3つずつ） */
+const RKGRP={"完凸 HP":["HP","完凸"],"Lv200 HP":["HP","Lv200"],"HP初期値":["HP","初期"],"完凸 攻撃力":["攻撃力","完凸"],"Lv200 攻撃力":["攻撃力","Lv200"],"攻撃力初期値":["攻撃力","初期"],
+  "物理防御":["防御","物理"],"特殊防御":["防御","特殊"],"抵抗値":["防御","抵抗値"],"初期コスト":["コスト","出撃"],"育成後コスト":["コスト","育成後"],"再出撃時間(S)":["コスト","再出撃時間"],
+  "攻撃速度":["その他","攻撃速度"],"スキルクールタイム":["その他","スキルCT"],"BLADEゲージ":["その他","BLADE"]};
+const RKORD={chars:["完凸 HP","Lv200 HP","HP初期値","完凸 攻撃力","Lv200 攻撃力","攻撃力初期値"],scripts:["Lv200 HP","完凸 HP","Lv200 攻撃力","完凸 攻撃力"]};
+function rkPickHtml(){const d=data(RK.t);const defs=RKDEF[RK.t].filter(x=>d.headers.includes(x[0]));const ord=RKORD[RK.t];
+  const ix=k=>{const i=ord.indexOf(k);return i<0?99:i;};const G={};
+  defs.slice().sort((a,b)=>ix(a[0])-ix(b[0])).forEach(x=>{const [g,l]=RKGRP[x[0]]||["その他",x[1]];(G[g]=G[g]||[]).push([x[0],l]);});
+  return `<div class="olvhd"><h2>並べる項目</h2><button class="olvdone" data-close>閉じる</button></div><div class="rkg">${["HP","攻撃力","防御","コスト","その他"].filter(g=>G[g]).map(g=>`<span class="rkgl">${g}</span><div class="rkgs">${G[g].map(([k,l])=>`<button data-rkstat="${esc(k)}" aria-pressed="${k===RK.stat}">${esc(l)}</button>`).join("")}</div>`).join("")}</div>`;}
+function openRkPick(){let dl=document.getElementById("dlgRK");
+  if(!dl){dl=document.createElement("dialog");dl.id="dlgRK";dl.innerHTML=`<div id="rkBody"></div>`;document.body.appendChild(dl);
+    dl.addEventListener("click",e=>{if(e.target===dl)dl.close();});}
+  setDlg("rkBody",rkPickHtml());if(!dl.open)dl.showModal();}
 
 /* ---------- detail ---------- */
 function condChips(conds,c){const cnt={};conds.forEach(k=>cnt[k]=(cnt[k]||0)+1);return Object.entries(cnt).map(([k,n])=>`<span class="cond${c&&condHit(k,c)?" hit":""}">${esc(k)}${n>1?"×"+n:""}</span>`).join("");}
@@ -2965,7 +2994,7 @@ function openRow(kind,i){
 
 /* ---------- clicks ---------- */
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-close],.tile,[data-moveto],[data-star],[data-zone],[data-kw],[data-cview],[data-sview],[data-detail],[data-floor],[data-type],[data-pick],[data-psort],[data-pattr],[data-prole],[data-cattr],[data-crole],[data-sort],[data-ssort],[data-sdetail],[data-srar],[data-srole],[data-rank],[data-rkstat],[data-rkt],[data-rkdir],[data-rkattr],[data-rkrole],[data-act],[data-view],[data-seal]");
+  const t=e.target.closest("[data-close],[data-rkpick],.tile,[data-moveto],[data-star],[data-zone],[data-kw],[data-cview],[data-sview],[data-detail],[data-floor],[data-type],[data-pick],[data-psort],[data-pattr],[data-prole],[data-cattr],[data-crole],[data-sort],[data-ssort],[data-sdetail],[data-srar],[data-srole],[data-rank],[data-rkstat],[data-rkt],[data-rkdir],[data-rkattr],[data-rkrole],[data-act],[data-view],[data-seal]");
   if(!t)return;const ds=t.dataset;
   if(t.hasAttribute("data-close")){t.closest("dialog").close();return;}
   if(MODE==="admin"){const inA=t.closest("#admin");if(!inA&&!t.closest("#actionbar"))return;if(inA&&(ds.detail!==undefined||ds.sdetail!==undefined||ds.floor!==undefined)&&window.RXR_ADMIN&&window.RXR_ADMIN.pick(ds))return;}
@@ -2976,7 +3005,8 @@ document.addEventListener("click",e=>{
   if(ds.rank){const[tg,stat,id]=ds.rank.split("|");const dl=document.getElementById("dlgDetail");if(dl.open)dl.close();RK.t=tg;RK.stat=stat;RK.dir=RKDEF[tg].find(x=>x[0]===stat)?.[2]||"desc";RK.focus=id;CFS.rank.sel={};Object.assign(RKSF,{rar:null,role:null,limit:null,cattr:null,cond:"",eff:null,own:false});switchTab("rank");
     const el=main.querySelector(".rkrow-focus");if(el)el.scrollIntoView({block:"center"});return;}
   if(ds.rkt){RK.t=ds.rkt;RK.stat=RKDEF[RK.t][0][0];RK.dir=RKDEF[RK.t][0][2];RK.focus=null;RK.role=null;RK.rar=null;render();return;}
-  if(ds.rkstat){RK.stat=ds.rkstat;RK.dir=RKDEF[RK.t].find(x=>x[0]===ds.rkstat)[2];renderRank();return;}
+  if(ds.rkpick){openRkPick();return;}
+  if(ds.rkstat){const rd=document.getElementById("dlgRK");if(rd&&rd.open)rd.close();RK.stat=ds.rkstat;RK.dir=RKDEF[RK.t].find(x=>x[0]===ds.rkstat)[2];renderRank();return;}
   if(ds.rkdir){RK.dir=RK.dir==="desc"?"asc":"desc";renderRank();return;}
   if(ds.rkattr){RK.attr=RK.attr===ds.rkattr?null:ds.rkattr;renderRank();return;}
   if(ds.rkrole){RK.role=RK.role===ds.rkrole?null:ds.rkrole;renderRank();return;}
