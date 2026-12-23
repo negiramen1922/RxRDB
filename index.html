@@ -1068,6 +1068,15 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   html{scroll-padding-top:70px}
 }
 @media (min-width:721px){body[data-tab="home"] #subTabs{display:none}}
+
+/* キャラ一覧の上：検索を広く、件数は右（アイコンで絞り込みの行） */
+.toolbar.ctool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.ctool #tq{grid-column:1;grid-row:1;width:100%;max-width:none;min-width:0;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869e' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center/18px}
+.ctool .lbar{grid-column:2;grid-row:1;margin:0}
+.ctool>:not(#tq):not(.lbar):not(.count):not(.qbtog){grid-column:1/-1}
+.ctool .qbtog{grid-column:1;grid-row:2;justify-self:start}.ctool .qbar{grid-column:1/-1;grid-row:2}.ctool:has(.qbar) .count{grid-row:3}.ctool .cfbtn{white-space:nowrap}
+.ctool .count{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:5px;font-weight:800;color:#0d1b3a;font-size:13px}
+@media (max-width:720px){.ctool #tq{grid-column:1/-1;height:44px;font-size:15px}.ctool .lbar{grid-column:1/-1;grid-row:2}.ctool .qbtog,.ctool .qbar{grid-row:3}.ctool .count{grid-row:3}.ctool:has(.qbar) .count{grid-row:4}}
 </style>
 </head>
 <body>
@@ -2324,7 +2333,7 @@ function renderChars(){
   if(st.q){const q=st.q;list=list.filter(c=>khit(c.row.join(" ")+charKana(c),q));}
   list=sortList("chars",list.filter(c=>cfMatch(c,CFS.chars)));const cfb=cfBar("chars");
   const card=st.view!=="table";
-  let h=`<div class="toolbar"><h2><small>CHARACTERS</small>キャラデータ</h2><input class="search" id="tq" placeholder="スキル効果なども含めて検索" value="${esc(st.q)}"><span class="count">${list.length} / ${CH.length}</span>
+  let h=`<div class="toolbar ctool"><input class="search" id="tq" placeholder="スキル効果なども含めて検索" value="${esc(st.q)}"><span class="count">${list.length} / ${CH.length}</span>
   <span class="tbright lbar">${cfb.btn}${sortBar("chars")}
   <span class="viewsw icosw"><button data-cview="card" aria-pressed="${card}" title="カード" aria-label="カードで表示">${svgI("grid")}</button><button data-cview="table" aria-pressed="${!card}" title="表" aria-label="表で表示">${svgI("rows")}</button></span></span>
   ${qbarChars()}
