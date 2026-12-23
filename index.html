@@ -1069,6 +1069,8 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 }
 @media (min-width:721px){body[data-tab="home"] #subTabs{display:none}}
 
+.cmpbtn{width:auto!important;height:24px!important;border-radius:12px!important;padding:0 9px!important;font-size:11.5px!important;font-weight:800!important;background:rgba(6,20,52,.6)!important;color:#fff!important;border:1px solid rgba(255,255,255,.75);box-shadow:none!important;white-space:nowrap}.cmpbtn.on{background:var(--accent)!important;border-color:transparent}
+.scard2 .cmpbtn{top:6px!important;bottom:auto!important}
 /* キャラ一覧の上：検索を広く、件数は右（アイコンで絞り込みの行） */
 .toolbar.ctool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
 .ctool #tq{grid-column:1;grid-row:1;width:100%;max-width:none;min-width:0;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869e' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center/18px}
@@ -2012,7 +2014,7 @@ const cmpFind=(k,id)=>k==="c"?CHMAP[id]:scOf(id);
 const CMP=k=>(S[cmpKey(k)]||(S[cmpKey(k)]=[])).filter(id=>cmpFind(k,id));
 const inCmp=(k,id)=>(S[cmpKey(k)]||[]).includes(id);
 function cmpToggle(k,id){const l=S[cmpKey(k)]||(S[cmpKey(k)]=[]);const i=l.indexOf(id);if(i>=0)l.splice(i,1);else{if(CMP(k).length>=CMPMAX){toast(`くらべられるのは${CMPMAX}${k==="c"?"人":"枚"}までです。どれかを外してください`);return false;}l.push(id);}save();return true;}
-const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" tabindex="0" data-cmp="${k}|${esc(id)}" title="${inCmp(k,id)?"くらべるから外す":"くらべるに入れる"}">${inCmp(k,id)?"✓":"＋"}</span>`;
+const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" tabindex="0" data-cmp="${k}|${esc(id)}" title="${inCmp(k,id)?"くらべるから外す":"くらべるに入れる"}">${inCmp(k,id)?"✓ くらべる":"＋くらべる"}</span>`;
 const cmpDBtn=(k,id)=>{const others=CMP(k).filter(x=>x!==id).length;
   return `<button class="btn small cmpdbtn${inCmp(k,id)?" on":""}" data-cmp="${k}|${esc(id)}">${inCmp(k,id)?"✓ くらべるに入れた":"＋くらべる"}</button>${others?`<button class="btn small primary" data-cmpwith="${k}|${esc(id)}">⇄ くらべるの${others}${k==="c"?"人":"枚"}と比べる</button>`:""}`;};
 /* いま見ているページで使うトレイ（キャラのページ＝キャラ、スクリプトのページ＝スクリプト） */
@@ -2336,7 +2338,6 @@ function renderChars(){
   let h=`<div class="toolbar ctool"><input class="search" id="tq" placeholder="スキル効果なども含めて検索" value="${esc(st.q)}"><span class="count">${list.length} / ${CH.length}</span>
   <span class="tbright lbar">${cfb.btn}${sortBar("chars")}
   <span class="viewsw icosw"><button data-cview="card" aria-pressed="${card}" title="カード" aria-label="カードで表示">${svgI("grid")}</button><button data-cview="table" aria-pressed="${!card}" title="表" aria-label="表で表示">${svgI("rows")}</button></span></span>
-  ${qbarChars()}
   ${cfb.chips}
   ${card?"":`<button class="btn small" data-act="allcols">${st.all?"主要な列だけ表示":"全部の列を表示"}</button>`}</div>`;
   if(card){main.innerHTML=h+(list.length?`<div class="ccards">${list.map(charCard).join("")}</div>`:'<div class="empty"><h2>該当するキャラがいません</h2></div>')+`<p class="hint">カードをタップすると詳細が見られます。「表」に切り替えると、ステータスなどを一覧で比べられます。</p>`;
@@ -3593,7 +3594,7 @@ function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItem
   ${SOV.floor&&floorObj(SOV.floor)||SOV.msg?`<div class="sovreq">${SOV.floor&&floorObj(SOV.floor)?`<b>${esc(floorName(SOV.floor))}</b> の編成を相談しています`:"編成を相談しています"}${SOV.msg?`<p>課題：${esc(SOV.msg)}</p>`:""}</div>${SOV.floor&&floorObj(SOV.floor)?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}`:""}
   <div class="tbcta"><button class="btn primary" data-tbopen="sov">🛠 この所持キャラで編成を組む</button><span class="hint">組んだ編成はリンクで送れます</span></div>
   <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
-  ${qbarChars("sov")}${b.chips}
+  ${b.chips}
   <div class="owngrid">${list.map(c=>{const v=o[c.id]||0;return `<div class="ocard${v?" on":""}" style="--gc:${attrColor(c.attr)}"><span class="oimg" title="${esc(c.name)}">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(c.name)}</span><span class="ostars ro">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}">★</i>`).join("")}</span></div>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div>
   <div class="foot"><button class="btn" data-sovimport="1">自分の所持データとして読み込む</button><button class="btn primary" data-close>閉じる</button></div>`;
   const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(dl.open&&sovOpen())setDlg("detailBody",h);else document.getElementById("detailBody").innerHTML=h;if(!dl.open)dl.showModal();}
