@@ -458,6 +458,7 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 .subtabs button[aria-current="true"]{background:linear-gradient(100deg,#0d3b8c,#1a86ff);color:#fff}
 .subtabs button:hover:not([aria-current="true"]){color:var(--accent-ink);background:var(--soft)}
 .ownheadbox{margin-bottom:10px}.ogrp{font-size:12.5px;color:var(--sub)}.ogrp b{color:var(--accent-ink)}.obg{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:3px;background:var(--accent);color:#fff;font-size:11px;font-weight:900;margin-right:4px;vertical-align:middle}.ownheadbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);box-shadow:var(--shadow);padding:8px 12px;font-size:14px}.ownheadbox>summary::-webkit-details-marker{display:none}.ownheadbox>summary b{font-size:18px;color:var(--accent-ink)}.ownheadbox>summary .count::after{content:" ▼"}.ownheadbox[open]>summary .count::after{content:" ▲"}.ownheadbox[open]>summary{margin-bottom:10px}
+.ownheadbox>summary:has(.ogrp)>span:first-child{flex-basis:100%}
 .ownhead{display:grid;grid-template-columns:auto auto 1fr;gap:16px;align-items:stretch;margin-bottom:12px}
 .ownrate,.ownstars,.ownbars{background:var(--panel);box-shadow:var(--shadow);padding:12px 18px}
 .ownrate{display:flex;flex-direction:column;justify-content:center;min-width:180px;border-left:4px solid var(--accent)}
