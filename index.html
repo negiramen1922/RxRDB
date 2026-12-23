@@ -1080,6 +1080,30 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .ctool .qbtog{grid-column:1;grid-row:2;justify-self:start}.ctool .qbar{grid-column:1/-1;grid-row:2}.ctool:has(.qbar) .count{grid-row:3}.ctool .cfbtn{white-space:nowrap}
 .ctool .count{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:5px;font-weight:800;color:#0d1b3a;font-size:13px}
 @media (max-width:720px){.ctool .search{grid-column:1/-1;height:44px;font-size:15px}.ctool .lbar{grid-column:1/-1;grid-row:2}.ctool .qbtog,.ctool .qbar{grid-row:3}.ctool .count{grid-row:3}.ctool:has(.qbar) .count{grid-row:4}}
+/* キャラクター全体Tier：説明は小さく、切り替え・絞り込みは表のすぐ上、帯の文字は上に寄せてスクロールで付いてくる */
+.allcard .ctat{margin-left:12px;font-weight:700}
+.cthow summary{cursor:pointer;list-style:none}.cthow summary::-webkit-details-marker{display:none}
+.cthow summary::after{content:"▸";margin-left:6px}.cthow[open] summary::after{content:"▾"}
+.cthow .note-b{margin:6px 0 8px}
+.ctcrit{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 18px}
+.ctcrit div{display:flex;gap:10px;align-items:baseline}
+.ctcrit dt{flex:none;width:3.4em;text-align:center;color:#fff;font-family:var(--display);font-weight:700;font-style:italic;font-size:14px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.ctcrit dd{margin:0;font-size:13px;line-height:1.5}
+.ctbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px}
+.ctbar .viewbar{margin:0;width:100%}
+.ctbar .tfilter{margin:0;width:100%;background:none;box-shadow:none;padding:0}
+.ctbar+.offnote.mine{font-size:12.5px;padding:6px 10px;margin:0 0 6px}
+.allwrap #board{overflow:clip}
+.allwrap .tlabel{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:center;padding:9px 0 0;line-height:1}
+.allwrap .tlabel span{display:block;position:sticky;top:112px}
+@media (min-width:1200px) and (pointer:fine),(min-width:1200px) and (pointer:none){.allwrap .tlabel span{top:72px}}
+@media (max-width:720px){
+ .allcard{padding:12px 14px}.allcard .head{margin:0}.allcard h2{font-size:20px;margin:0}
+ .allcard .fgrid{display:block;margin-top:8px}
+ .allwrap .trow{grid-template-columns:38px 1fr;min-height:60px}
+ .allwrap .tlabel{font-size:14px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+ .allwrap .zone{gap:5px;padding:7px 6px}.allwrap .tile.ticon{width:56px;height:56px}
+}
 </style>
 </head>
 <body>
@@ -2195,10 +2219,10 @@ function renderTier(){
   const all=ALLCTX();
   if(!all&&!seal&&!FLOORS.some(x=>!x.seal)){patchMain(emptyBlock("babel"));return;}
   const f=curFloor();const P=place(f.key);
-  let h=viewSeg();
+  let h=all?"":viewSeg();
   if(all){
-    h+=`<div class="tierwrap allwrap"><section><div class="floorcard allcard"><div class="head"><div><div class="type">CHARACTERS</div><h2>キャラクター全体Tier</h2><p class="sealboss">総合評価</p></div></div>
-    <div class="fgrid"><div><p class="note-h">評価のしかた</p><p class="note-b">メインストーリー・バベル・封印戦・防衛戦・制圧戦など、いろいろなコンテンツでの<b>出番の多さ</b>・<b>使いやすさ</b>・<b>育成しても無駄になりにくいか</b>で総合的に評価しています。バベルの各階層の評価は「バベル」から見られます。</p></div><div>`;
+    h+=`<div class="tierwrap allwrap"><section><div class="floorcard allcard"><div class="head"><div><h2>キャラクター全体Tier</h2><p class="sealboss">総合評価${OFFICIAL_AT&&!MINE()?`<span class="ctat">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}</p></div></div>
+    <div class="fgrid"><div><details class="cthow"${S.critOpen?" open":""}><summary class="note-h">評価のしかた・評価基準</summary><p class="note-b">メインストーリー・バベル・封印戦・防衛戦・制圧戦など、いろいろなコンテンツでの<b>出番の多さ</b>・<b>使いやすさ</b>・<b>育成しても無駄になりにくいか</b>で総合的に評価しています。バベルの各階層の評価は「バベル」から見られます。</p><dl class="ctcrit">${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details></div><div>`;
   }else if(seal){
     h+=`<div class="tierwrap sealwrap"><aside class="seallist" aria-label="封印戦">${SEALS.map(x=>{const c=Object.keys(place(x.key)).length;return `<button class="sealbtn" data-seal="${esc(x.key)}" aria-current="${x.key===f.key}">${SEAL[x.sid]?`<img src="${SEAL[x.sid]}" alt="">`:'<span class="noimg"></span>'}<span><b>${esc(x.floor)}</b><small>${esc(x.boss||"")}${x.dtype?` ／ ${esc(x.dtype)}`:""}</small>${x.dates.length?`<small class="count">${esc(x.dates[x.dates.length-1])}${x.dates.length>1?` ほか${x.dates.length-1}回`:""}</small>`:""}</span>${c?`<i>${c}</i>`:""}</button>`;}).join("")}</aside><section>`;
     h+=`<div class="floorcard sealcard"><div class="head">${SEALF[f.sid]||SEAL[f.sid]?`<img class="sealimg" src="${SEALF[f.sid]||SEAL[f.sid]}" alt="">`:""}<div><div class="type">封印戦</div><h2>${esc(f.floor)}</h2>${f.boss?`<p class="sealboss">${esc(f.boss)}</p>`:""}${f.dtype?`<span class="dtype ${f.dtype==="物理"?"phy":"spe"}">${esc(f.dtype)}</span>`:""}</div></div>
@@ -2218,19 +2242,20 @@ function renderTier(){
   if(f.point)h+=clampBox("攻略のコツ",f.point,f.key+"|point");
   if(f.comment)h+=clampBox("コメント",f.comment,f.key+"|comment");
   /* 自分用メモは閉じておく（押すと開く。書いてあれば「あり」） */
-  h+=`<details class="memobox"${MEMOOPEN.has(f.key)?" open":""} data-memo="${esc(f.key)}"><summary class="note-h">自分用メモ${S.notes[f.key]?' <small class="count">（あり）</small>':""}</summary><textarea class="memo" id="memo" placeholder="編成メモ、クリア編成など（このブラウザ・ログインしていればアカウントに保存）">${esc(S.notes[f.key]||"")}</textarea></details></div></div>${teamsHtml(f)}</div>`;
+  h+=`<details class="memobox"${MEMOOPEN.has(f.key)?" open":""} data-memo="${esc(f.key)}"><summary class="note-h">自分用メモ${S.notes[f.key]?' <small class="count">（あり）</small>':""}</summary><textarea class="memo" id="memo" placeholder="編成メモ、クリア編成など（このブラウザ・ログインしていればアカウントに保存）">${esc(S.notes[f.key]||"")}</textarea></details></div></div>${all?"":teamsHtml(f)}</div>`;
   // WAVE情報・みんなの攻略は Tier表の後ろ（スマホで Tier表まで遠かったため）。上に各所へ飛ぶボタン
   const tail=wavesHtml(f)+postsBoxHtml(f);
   if(!CH.length){h+=emptyBlock("chars")+`</section></div>`;patchMain(h);return;}
   const fits={};CH.forEach(c=>fits[c.id]=fit(c,f).score);
-  h+=`<details class="tcrit"${S.critOpen?" open":""}><summary>評価基準</summary><dl>${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details>`;
+  if(!all)h+=`<details class="tcrit"${S.critOpen?" open":""}><summary>評価基準</summary><dl>${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details>`;
   const placed=Object.keys(P).length;
-  if(MINE())h+=`<p class="offnote mine">自分用のTier表です。キャラを選んでTierを押すか、ドラッグで配置できます。<b>このブラウザにだけ保存</b>され、運営のTier表には影響しません。</p>`;
+  if(all)h+=`<div class="ctbar">${viewSeg()}${tierFilterBar()}</div>`+(MINE()?`<p class="offnote mine">キャラを選んでTierを押すか、ドラッグで配置。<b>この端末に保存</b>（運営のTier表は変わりません）</p>`:!placed&&!TIER_EDIT?`<p class="offnote">キャラクター全体Tierは準備中です。もうしばらくお待ちください。</p>`:"");
+  else if(MINE())h+=`<p class="offnote mine">自分用のTier表です。キャラを選んでTierを押すか、ドラッグで配置できます。<b>このブラウザにだけ保存</b>され、運営のTier表には影響しません。</p>`;
   else if(!TIER_EDIT)h+=`<p class="offnote">${placed?`このTier表は運営メンバーが作成しています。キャラを押すと詳細が見られます。${OFFICIAL_AT?`<span class="count">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}`:`${all?"キャラクター全体Tier":"この階層のTier表"}は準備中です。もうしばらくお待ちください。`}</p>`;
-  h+=tierFilterBar()+`<div class="board" id="board">`;
+  h+=(all?"":tierFilterBar())+`<div class="board" id="board">`;
   TIERS.forEach((t,i)=>{
     const inT=rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)),fits);
-    h+=`<div class="trow"><button class="tlabel" style="background:${TCOL[i]}" data-zone="${t}" aria-label="${t}に移動" title="${esc(tdesc(t,f.key))}">${t}</button><div class="zone${sel?" armed":""}" data-zone="${t}">${inT.length?inT.map(e=>tile(e.c,f,fits,e)).join(""):`<span class="zhint">${esc(tdesc(t,f.key))}</span>`}</div></div>`;
+    h+=`<div class="trow"><button class="tlabel" style="background:${TCOL[i]}" data-zone="${t}" aria-label="${t}に移動" title="${esc(tdesc(t,f.key))}"><span>${t}</span></button><div class="zone${sel?" armed":""}" data-zone="${t}">${inT.length?inT.map(e=>tile(e.c,f,fits,e)).join(""):`<span class="zhint">${esc(tdesc(t,f.key))}</span>`}</div></div>`;
   });
   h+=`</div>`;
   {const ns=TIERS.flatMap(t=>rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)&&tnote(f.key,e.k)),fits));
@@ -2972,7 +2997,7 @@ document.addEventListener("click",e=>{
   else if(a==="allcols"){tstate.chars.all=!tstate.chars.all;renderChars();}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel){sel=null;render();}});
-document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("tcrit")){S.critOpen=e.target.open;save();}},true);
+document.addEventListener("toggle",e=>{if(e.target.classList&&(e.target.classList.contains("tcrit")||e.target.classList.contains("cthow"))){S.critOpen=e.target.open;save();}},true);
 
 /* ---------- import ---------- */
 function parseDelimited(text){
