@@ -1997,7 +1997,7 @@ document.addEventListener("change",e=>{if(e.target.id==="cfAll"){CF.tagAll=e.tar
 /* ---------- 並び替え（ゲーム内と同じく ①②の2段階。キャラ・スクリプト共通）---------- */
 const SORTDEF={
   chars:[["rar","レア度",-1],["hp","HP",-1],["atk","攻撃力",-1],["pdef","物理防御",-1],["sdef","特殊防御",-1],["date","実装日順",-1],["order","騎士団順",1],["rank","階級順",1],["no","No順",1],["role","ロール順",1],["attr","属性順",1],["name","名前順",1],["ownst","所持の★",-1],["olv","キャラLv",-1],["oawk","覚醒",-1],["obl","BLADE",-1]],
-  scripts:[["rar","レア度",-1],["hp","HP",-1],["atk","攻撃力",-1],["pdef","物理防御",-1],["sdef","特殊防御",-1],["date","実装日順",-1],["role","ロール順",1],["name","名前順",1]]};
+  scripts:[["rar","レア度",-1],["hp","HP",-1],["atk","攻撃力",-1],["pdef","物理防御",-1],["sdef","特殊防御",-1],["date","実装日順",-1],["role","ロール順",1],["name","名前順",1],["slb","所持の凸",-1]]};
 const SORTS={chars:[{k:"order",dir:1},{k:"name",dir:1}],scripts:[{k:"rar",dir:-1},null]};
 /* 並び替えはブラウザに覚える（キャラ一覧・共有された所持キャラ・編成ビルダーの一覧で同じ並び） */
 const SORTS_DEF=JSON.parse(JSON.stringify(SORTS));
@@ -2007,6 +2007,7 @@ const SORTCOL={chars:{hp:["完凸 HP","Lv200 HP"],atk:["完凸 攻撃力","Lv200
 function sortLabel(kind,k){if(!k)return "—";if(k.startsWith("col:")){const d=data(kind);return d.headers[+k.slice(4)]||"";}const x=SORTDEF[kind].find(([a])=>a===k);return x?x[1]:k;}
 function sortVal(kind,x,k){
   const d=data(kind);
+  if(kind==="scripts"&&k==="slb")return +SOWN()[x.id]||null;
   if(kind==="chars"&&(k==="ownst"||k==="olv"||k==="oawk"||k==="obl")){if(k==="ownst")return +OWN()[x.id]||null;const v=OLV(x.id);return (k==="olv"?v.l:k==="oawk"?v.a:v.b)||null;}
   if(k.startsWith("col:")){const v=String(x.row[+k.slice(4)]||"").trim();if(!v)return null;if(d.headers[+k.slice(4)]==="実装日")return x.date||null;const n=parseFloat(v.replace(/,/g,""));return isNaN(n)?v:n;}
   if(SORTCOL[kind][k]){for(const nm of SORTCOL[kind][k]){const i=d.headers.indexOf(nm);const n=i>=0?num(x.row[i]):null;if(n!=null&&!isNaN(n))return n;}return null;}
@@ -2039,7 +2040,7 @@ function sortDialogHtml(kind){
   <div class="cffoot"><button class="btn" data-sortreset="${kind}">リセット</button><span style="flex:1"></span><button class="btn primary" data-sortclose="${kind}">並び替える</button></div>`;
 }
 function openSort(kind){const dl=document.getElementById("dlgSort");document.getElementById("sortBody").innerHTML=sortDialogHtml(kind);if(!dl.open)dl.showModal();}
-const rerenderKind=kind=>{saveSorts();if(kind==="chars"&&MODE!=="admin"&&tab==="own"){renderOwn();return;}if(kind==="chars"&&sovOpen())openSharedOwn();if(MODE!=="admin"&&tab!=="chars"&&tab!=="scripts")return;kind==="chars"?renderChars():renderScripts();};
+const rerenderKind=kind=>{saveSorts();if(MODE!=="admin"&&((kind==="chars"&&tab==="own")||(kind==="scripts"&&tab==="sown"))){renderOwn();return;}if(kind==="chars"&&sovOpen())openSharedOwn();if(MODE!=="admin"&&tab!=="chars"&&tab!=="scripts")return;kind==="chars"?renderChars():renderScripts();};
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-sortopen],[data-sortdir],[data-sortset],[data-sortreset],[data-sortclose]");if(!b)return;const ds=b.dataset;
   if(ds.sortopen){openSort(ds.sortopen);return;}
@@ -2051,7 +2052,7 @@ document.addEventListener("click",e=>{
 /* 絞り込み・並び替え：外側（暗いところ）を押したら閉じて、一覧に反映 */
 ["dlgCF","dlgSF","dlgSort"].forEach(id=>{const dl=document.getElementById(id);if(!dl)return;
   dl.addEventListener("click",e=>{if(e.target===dl)dl.close();});
-  dl.addEventListener("close",()=>{if((id==="dlgCF"&&CFK==="pick")||(id==="dlgSF"&&SFK==="pick")){if(PICKRR)PICKRR();return;}if((id==="dlgCF"&&CFK==="sov")||(id==="dlgSort"&&sovOpen())){openSharedOwn();if(id==="dlgCF")return;}if(MODE==="admin")return;if(tab==="chars")renderChars();else if(tab==="scripts")renderScripts();else if(tab==="tier")renderTier();else if(tab==="rank")renderRank();});});
+  dl.addEventListener("close",()=>{if((id==="dlgCF"&&CFK==="pick")||(id==="dlgSF"&&SFK==="pick")){if(PICKRR)PICKRR();return;}if((id==="dlgCF"&&CFK==="sov")||(id==="dlgSort"&&sovOpen())){openSharedOwn();if(id==="dlgCF")return;}if(MODE==="admin")return;if(tab==="chars")renderChars();else if(tab==="scripts")renderScripts();else if(tab==="tier")renderTier();else if(tab==="rank")renderRank();else if(tab==="sown"&&id==="dlgSF")renderOwn();});});
 /* 限定・周年限定のバッジ（images.json の icons に「限定」「周年限定」の画像があれば画像、なければ文字） */
 function limBadge(v,cls){if(!v)return "";return ICON[v]?`<img class="limimg ${cls||""}" src="${ICON[v]}" alt="${esc(v)}" title="${esc(v)}">`:`<span class="limb ${v==="周年限定"?"anv":""} ${cls||""}">${esc(v)}</span>`;}
 /* キャラのカード表示（ゲーム内のキャラ一覧に近い形） */
@@ -2197,9 +2198,10 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 /* スクリプトの絞り込み（ダイアログ） */
 const RKSF={q:"",rar:null,role:null,limit:null,cattr:null,cond:"",eff:null,own:false};
 const PKSF={q:"",rar:null,role:null,limit:null,cattr:null,cond:"",eff:null,own:false};
-let SFK="scripts";const sfS=()=>SFK==="rank"?RKSF:SFK==="pick"?PKSF:tstate.scripts;
+const SOWNSF={q:"",rar:null,role:null,limit:null,cattr:null,cond:"",eff:null,own:false};
+let SFK="scripts";const sfS=()=>SFK==="rank"?RKSF:SFK==="pick"?PKSF:SFK==="sown"?SOWNSF:tstate.scripts;
 /* スクリプトの「▼ 絞り込み」ボタンと選んでいる条件のチップ（ctx: pick など） */
-function sfBar(ctx){const st=ctx==="pick"?PKSF:ctx==="rank"?RKSF:tstate.scripts,a=sfActive(st);
+function sfBar(ctx){const st=ctx==="pick"?PKSF:ctx==="rank"?RKSF:ctx==="sown"?SOWNSF:tstate.scripts,a=sfActive(st);
   return `<button class="btn primary small cfbtn" data-sfopen="${ctx}">▼ 絞り込み${a.length?` <b>${a.length}</b>`:""}</button>${a.length?`<span class="chips cfactive">${a.map(([k,v])=>`<button class="chip" data-sfrm="${k}" data-sfctx="${ctx}" aria-pressed="true">${esc(v)} ✕</button>`).join("")}</span>`:""}`;}
 const SC_EFF2=["攻撃力","HP","防御","攻撃速度","クールタイム","BLADE","回復","ダメージ","クリティカル","コスト","シールド","鈍化"];
 function sfDialogHtml(){
@@ -2232,8 +2234,8 @@ function scFiltered(st){
 const sfActive=st=>{st=st||tstate.scripts;return [["rar",st.rar],["role",st.role],["limit",st.limit],["cattr",st.cattr&&"条件:"+st.cattr],["cond",st.cond&&"条件:"+(st.cond==="(なし)"?"なし":st.cond)],["eff",st.eff&&"効果:"+st.eff],["own",st.own&&hasOwn()&&"手持ちで条件を満たせる"]].filter(([,v])=>v);};
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-sf],[data-sfact],[data-sfopen],[data-sfrm]");if(!b)return;const ds=b.dataset;
-  if(ds.sfopen!==undefined||ds.sfrm){const x=ds.sfopen||ds.sfctx;SFK=x==="rank"||x==="pick"?x:"scripts";}
-  const st=sfS(),rer=()=>SFK==="rank"?renderRank():SFK==="pick"?(PICKRR&&PICKRR()):renderScripts();
+  if(ds.sfopen!==undefined||ds.sfrm){const x=ds.sfopen||ds.sfctx;SFK=x==="rank"||x==="pick"||x==="sown"?x:"scripts";}
+  const st=sfS(),rer=()=>SFK==="rank"?renderRank():SFK==="pick"?(PICKRR&&PICKRR()):SFK==="sown"?renderOwn():renderScripts();
   if(ds.sfopen!==undefined){const dl=document.getElementById("dlgSF");document.getElementById("sfBody").innerHTML=sfDialogHtml();if(!dl.open)dl.showModal();return;}
   if(ds.sfrm){st[ds.sfrm]=ds.sfrm==="own"?false:ds.sfrm==="cond"?"":null;rer();return;}
   if(ds.sfact==="close"){document.getElementById("dlgSF").close();rer();return;}
@@ -3592,7 +3594,8 @@ function renderOwn(){
   const stars=[1,2,3,4,5].map(n=>items.filter(c=>o[c.id]===n).length);
   let list=items.slice();const q=F.q.toLowerCase();
   if(K==="c"){const IM=Object.fromEntries(items.map(x=>[x.id,x]));let cl=CH.filter(c=>IM[c.id]);if(q)cl=cl.filter(c=>khit(c.name+c.id+(c.bname||c.base||"")+charKana(c),q));cl=cl.filter(c=>cfMatch(c,CFS.own));if(F.show==="own")cl=cl.filter(c=>o[c.id]);else if(F.show==="not")cl=cl.filter(c=>!o[c.id]);list=sortList("chars",cl).map(c=>IM[c.id]);}
-  else{
+  else{const IM=Object.fromEntries(items.map(x=>[x.id,x]));const ok=new Set(scFiltered(SOWNSF).map(x=>x.id));let sl=SC.filter(x=>IM[x.id]&&ok.has(x.id));if(q)sl=sl.filter(x=>khit(x.name+x.id+" "+(x.yomi||""),q));if(F.show==="own")sl=sl.filter(x=>o[x.id]);else if(F.show==="not")sl=sl.filter(x=>!o[x.id]);list=sortList("scripts",sl).map(x=>IM[x.id]);}
+  if(false){
   if(q)list=list.filter(c=>khit(c.name+c.id+(c.bname||c.base||"")+(K==="s"?" "+(c.yomi||""):charKana(c)),q));
   if(F.attr)list=list.filter(c=>(K==="s"?c.rar:c.attr)===F.attr);if(F.role)list=list.filter(c=>c.role===F.role);
   if(F.show==="own")list=list.filter(c=>o[c.id]);else if(F.show==="not")list=list.filter(c=>!o[c.id]);
@@ -3605,16 +3608,10 @@ function renderOwn(){
   <div class="ownhead"><div class="ownrate"><small>所持率</small><b>${all.p}<span>%</span></b><span>${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}</span>${sub}</div>
   <div class="ownstars">${stars.map((n,i)=>`<div><span class="st">${"★".repeat(i+1)}</span><b>${n}</b></div>`).reverse().join("")}</div>
   <div class="ownbars"><div>${attrs.map(a=>bar(a,ownStats(by(a),o),K==="s"?"":ic(a))).join("")}</div><div>${roles.map(a=>bar(a,ownStats(items.filter(c=>c.role===a),o),ic(a))).join("")}</div>${K==="c"?grpBars(gs):""}${ords.length?`<div>${ords.map(a=>bar(a,ownStats(items.filter(c=>c.order===a),o),ic(a,"ord"))).join("")}</div>`:""}</div></div></details>
-  ${K==="c"?`<p class="ownhint">画像で 所持／未所持、★で凸数、${svgI("pen")}で Lv・覚醒・BLADE。${LOGGEDIN?"アカウントにも保存されます。":`この端末に保存（<button class="aclink2" data-account>ログイン</button>でアカウントにも）`}</p>
-  <details class="ownbulk"><summary>まとめて設定</summary><div><button class="btn small" data-act="ownlow" title="★1・★2（R・SR）のキャラをまとめて所持にします">★1・★2をまとめて所持に</button><button class="btn small" data-act="ownall">表示中をすべて所持に</button><button class="btn small" data-act="ownreset">リセット</button></div></details>
-  ${(()=>{const cfb=cfBar("own");return `<div class="toolbar ctool ownctool"><input class="search" id="ownQ" placeholder="キャラ名で絞り込み" value="${esc(F.q)}"><span class="count">${list.length} / ${items.length}</span><span class="tbright lbar">${cfb.btn}${sortBar("chars")}</span><div class="seg ownseg"><button data-ownshow="all" aria-pressed="${F.show==="all"}">すべて</button><button data-ownshow="own" aria-pressed="${F.show==="own"}">所持</button><button data-ownshow="not" aria-pressed="${F.show==="not"}">未所持</button></div>${cfb.chips}</div>`;})()}`:`
-  <p class="hint" style="margin:0 0 10px">${W}の画像を押すと「持っている／持っていない」が切り替わります。${K==="s"?"下の欄で限界突破（0〜3凸、そのあと +1〜+9）を記録できます。":"★を押すと凸数（星の数）を記録できます。"}${LOGGEDIN?"記録はアカウントにも保存されます（ほかの端末でも同じアカウントでログインすると同じ記録になります）。":`記録はこのブラウザに保存されます。<button class="aclink2" data-account>ログイン</button>するとアカウントにも保存でき、機種変更しても消えません。`}</p>
-  <div class="ownctl"><input class="search" id="ownQ" placeholder="${W}名で絞り込み" value="${esc(F.q)}">
-   <div class="seg"><button data-ownshow="all" aria-pressed="${F.show==="all"}">すべて</button><button data-ownshow="own" aria-pressed="${F.show==="own"}">所持</button><button data-ownshow="not" aria-pressed="${F.show==="not"}">未所持</button></div>
-   <div class="seg"><button data-ownsort="date" aria-pressed="${F.sort==="date"}">新しい順</button><button data-ownsort="name" aria-pressed="${F.sort==="name"}">名前順</button><button data-ownsort="star" aria-pressed="${F.sort==="star"}">${K==="s"?"凸順":"★順"}</button></div>
-   <div class="chips">${attrs.map(a=>`<button class="chip" data-ownattr="${a}" aria-pressed="${F.attr===a}">${K==="s"?"":ic(a)}${a}</button>`).join("")}</div>
-   <div class="chips">${roles.map(a=>`<button class="chip" data-ownrole="${a}" aria-pressed="${F.role===a}">${ic(a)}${a}</button>`).join("")}</div>
-   <span style="flex:1"></span>${K==="c"?`<button class="btn small" data-act="ownlow" title="★1・★2（R・SR）のキャラをまとめて所持にします">★1・★2をまとめて所持に</button>`:""}<button class="btn small" data-act="ownall">表示中をすべて所持に</button><button class="btn small" data-act="ownreset">リセット</button></div>`}
+  <p class="ownhint">${K==="c"?`画像で 所持／未所持、★で凸数、${svgI("pen")}で Lv・覚醒・BLADE。`:"画像で 所持／未所持、下の欄で凸数。"}${LOGGEDIN?"アカウントにも保存されます。":`この端末に保存（<button class="aclink2" data-account>ログイン</button>でアカウントにも）`}</p>
+  <details class="ownbulk"><summary>まとめて設定</summary><div>${K==="c"?`<button class="btn small" data-act="ownlow" title="★1・★2（R・SR）のキャラをまとめて所持にします">★1・★2をまとめて所持に</button>`:""}<button class="btn small" data-act="ownall">表示中をすべて所持に</button><button class="btn small" data-act="ownreset">リセット</button></div></details>
+  ${(()=>{const cfb=K==="c"?cfBar("own"):null,sfa=K==="c"?[]:sfActive(SOWNSF);const fb=K==="c"?cfb.btn:`<button class="btn primary small cfbtn" data-sfopen="sown">${svgI("filter")} 絞り込み${sfa.length?` <b>${sfa.length}</b>`:""}</button>`,ch=K==="c"?cfb.chips:sfa.length?`<div class="chips cfactive">${sfa.map(([k,v])=>`<button class="chip" data-sfrm="${k}" data-sfctx="sown" aria-pressed="true">${esc(v)} ✕</button>`).join("")}</div>`:"";
+   return `<div class="toolbar ctool ownctool"><input class="search" id="ownQ" placeholder="${W}名で絞り込み" value="${esc(F.q)}"><span class="count">${list.length} / ${items.length}</span><span class="tbright lbar">${fb}${sortBar(K==="c"?"chars":"scripts")}</span><div class="seg ownseg"><button data-ownshow="all" aria-pressed="${F.show==="all"}">すべて</button><button data-ownshow="own" aria-pressed="${F.show==="own"}">所持</button><button data-ownshow="not" aria-pressed="${F.show==="not"}">未所持</button></div>${ch}</div>`;})()}
   <div class="owngrid">${list.map(c=>{const st=o[c.id]||0;return `<div class="ocard${st?" on":""}" style="--gc:${c.col}"><button class="oimg" data-owntoggle="${esc(c.id)}" aria-pressed="${!!st}" title="${esc(c.name)}">${c.img?`<img src="${c.img}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${st?'<span class="ock">✓</span>':""}</button><span class="onm">${esc(c.name)}</span>${K==="s"?`<select class="olb" data-ownlb="${esc(c.id)}" aria-label="限界突破"><option value="">未所持</option>${Array.from({length:SLB_MAX},(_,i)=>i+1).map(n=>`<option value="${n}" ${+st===n?"selected":""}>${lbLabel(n)}</option>`).join("")}</select>`:`<span class="ostars">${[1,2,3,4,5].map(n=>`<button data-ownstar="${esc(c.id)}|${n}" class="${n<=st?"on":""}${n<ownMin(K,c.id)?" omin":""}" aria-label="★${n}">★</button>`).join("")}</span>${st?olvLine(c.id)+`<button class="oled" data-olved="${esc(c.id)}" title="Lv・覚醒・BLADE" aria-label="Lv・覚醒・BLADE を入力">${svgI("pen")}</button>`:""}`}</div>`;}).join("")||`<p class="count">該当する${W}がありません</p>`}</div>`;
   main.innerHTML=h;
   const qi=document.getElementById("ownQ");liveInput(qi,()=>{F.q=qi.value;const p=qi.selectionStart;renderOwn();const n=document.getElementById("ownQ");n.focus();n.setSelectionRange(p,p);});
