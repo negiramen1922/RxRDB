@@ -381,6 +381,19 @@ div.sres{cursor:default}.srh{display:flex;flex-wrap:wrap;align-items:baseline;ga
 .tbsw{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:6px 0}.tbsw select{min-width:0;flex:0 1 220px}.tbswl{font-weight:700;font-size:13px;flex:none}.tbsw .hint{margin:0;white-space:nowrap}
 #dlgTBS{margin:auto auto 0;width:min(1100px,100%);max-width:100%;height:min(86dvh,760px);max-height:100%;border-radius:12px 12px 0 0;overflow:hidden;background:var(--panel)}
 #dlgTBS::backdrop{background:rgba(3,12,32,.45)}
+/* 下から出る画面（sheetize）：上の紺の帯に白い線＝つかんで下へ引くと閉じる。出るとき・閉じるときに下からのアニメーション */
+dialog.sheet{margin:auto auto 0!important;max-height:84dvh;border-radius:14px 14px 0 0!important;border-top:24px solid transparent!important;
+  background-image:linear-gradient(#fff,#fff),linear-gradient(90deg,#0a2560,#14408f)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;
+  background-size:44px 4px,100% 24px!important;background-position:center 10px,top!important;box-shadow:0 -8px 30px rgba(0,0,0,.3)!important;animation:sheetUp .32s cubic-bezier(.2,.9,.25,1)}
+dialog.sheet::backdrop{background:rgba(3,12,32,.45);animation:sheetFade .32s ease}
+dialog.sheet.drag{animation:none;transition:none}
+dialog.sheet.back{transition:transform .2s ease}
+dialog.sheet.shut{animation:sheetDown .22s ease-in forwards}
+dialog.sheet.shut::backdrop{animation:sheetFade .22s ease reverse forwards}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes sheetFade{from{opacity:0}}
+@media (max-width:1199px),(pointer:coarse){#dlgCF.sheet,#dlgSF.sheet,#dlgSort.sheet{width:min(780px,100%);max-width:100%}}
 #tbsBody{display:flex;flex-direction:column;height:100%;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .tbsh-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.tbsh-h b{font-size:15px}
 #tbsBody .tbed{margin:4px 0;padding:6px 8px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
@@ -2537,7 +2550,7 @@ function tbOpen(o){Object.assign(TB,{pool:null,spool:null,sonly:true,owner:"",fl
   let dl=document.getElementById("dlgTB");if(!dl){dl=document.createElement("dialog");dl.id="dlgTB";dl.className="wide";dl.innerHTML=`<div class="dlg" id="tbBody"></div>`;document.body.appendChild(dl);}
   tbRender();if(!dl.open)dl.showModal();}
 function tbSheet(html){let dl=document.getElementById("dlgTBS");
-  if(!dl){dl=document.createElement("dialog");dl.id="dlgTBS";dl.innerHTML=`<div id="tbsBody"></div>`;document.body.appendChild(dl);
+  if(!dl){dl=document.createElement("dialog");dl.id="dlgTBS";dl.innerHTML=`<div id="tbsBody"></div>`;document.body.appendChild(dl);sheetize(dl,1);
     dl.addEventListener("close",()=>{if(TB.sheet){TB.sheet=false;TB.q="";tbRender();}});
     dl.addEventListener("click",e=>{if(e.target===dl)dl.close();});}
   if(!html){if(dl.open)dl.close();return;}
@@ -2879,6 +2892,29 @@ function renderRank(){
   if(RK.focus!=null){const el=main.querySelector(".rkrow-focus");if(el)requestAnimationFrame(()=>el.scrollIntoView({block:"center"}));}
 }
 
+/* 下から出る画面：dl を下から出る形にする（always＝PC でも。でなければスマホ・タブレット・幅1199px以下のとき）。
+   上の帯（白い線）を下へ引くと閉じる。close() は閉じるアニメーションのあとで本当に閉じる */
+const SHEETMQ=matchMedia("(max-width:1199px),(pointer:coarse)");
+function sheetize(dl,always){if(!dl||dl._sheet)return;dl._sheet=1;const P=HTMLDialogElement.prototype;
+  dl.showModal=function(){if(this._ct){clearTimeout(this._ct);this._ct=0;this.classList.remove("shut");return;}
+    this.classList.toggle("sheet",!!(always||SHEETMQ.matches));this.style.transform="";P.showModal.call(this);};
+  dl.close=function(v){if(!this.open||this._ct)return;if(!this.classList.contains("sheet")||matchMedia("(prefers-reduced-motion: reduce)").matches){P.close.call(this,v);return;}
+    this.classList.remove("drag","back");this.style.transform="";this.classList.add("shut");
+    this._ct=setTimeout(()=>{this._ct=0;this.classList.remove("shut");P.close.call(this,v);},210);};
+  dl.addEventListener("cancel",e=>{if(dl.classList.contains("sheet")){e.preventDefault();dl.close();}});
+  let y0=null,dy=0,moved=false,t0=0;
+  const inBar=y=>{const r=dl.getBoundingClientRect();return y>=r.top&&y<=r.top+30;};
+  const start=y=>{if(!dl.classList.contains("sheet")||!inBar(y))return false;y0=y;dy=0;moved=false;t0=Date.now();dl.classList.add("drag");dl.classList.remove("back");return true;};
+  const move=y=>{if(y0==null)return;dy=Math.max(0,y-y0);if(dy>4)moved=true;dl.style.transform=`translateY(${dy}px)`;};
+  const end=()=>{if(y0==null)return;y0=null;dl.classList.remove("drag");setTimeout(()=>{moved=false;},300);const fast=dy>40&&Date.now()-t0<250;
+    if(dy>Math.min(120,dl.offsetHeight*.25)||fast){dl.classList.add("shut");dl.style.transform="";dl.close();}else{dl.classList.add("back");dl.style.transform="";}};
+  dl.addEventListener("touchstart",e=>{if(start(e.touches[0].clientY))e.preventDefault();},{passive:false});
+  dl.addEventListener("touchmove",e=>{if(y0!=null){e.preventDefault();move(e.touches[0].clientY);}},{passive:false});
+  dl.addEventListener("touchend",e=>{if(y0!=null){end();e.preventDefault();}});
+  dl.addEventListener("mousedown",e=>{if(start(e.clientY)){e.preventDefault();const mm=ev=>move(ev.clientY),mu=()=>{removeEventListener("mousemove",mm);removeEventListener("mouseup",mu);end();};addEventListener("mousemove",mm);addEventListener("mouseup",mu);}});
+  dl.addEventListener("click",e=>{if(moved){moved=false;e.stopImmediatePropagation();e.preventDefault();}},true);}
+document.addEventListener("DOMContentLoaded",()=>["dlgCF","dlgSF","dlgSort"].forEach(id=>sheetize(document.getElementById(id))));
+["dlgCF","dlgSF","dlgSort"].forEach(id=>sheetize(document.getElementById(id)));
 /* ランキングの項目えらび（下から出る。種類ごとに3つずつ） */
 const RKGRP={"完凸 HP":["HP","完凸"],"Lv200 HP":["HP","Lv200"],"HP初期値":["HP","初期"],"完凸 攻撃力":["攻撃力","完凸"],"Lv200 攻撃力":["攻撃力","Lv200"],"攻撃力初期値":["攻撃力","初期"],
   "物理防御":["防御","物理"],"特殊防御":["防御","特殊"],"抵抗値":["防御","抵抗値"],"初期コスト":["コスト","出撃"],"育成後コスト":["コスト","育成後"],"再出撃時間(S)":["コスト","再出撃時間"],
@@ -2889,7 +2925,7 @@ function rkPickHtml(){const d=data(RK.t);const defs=RKDEF[RK.t].filter(x=>d.head
   defs.slice().sort((a,b)=>ix(a[0])-ix(b[0])).forEach(x=>{const [g,l]=RKGRP[x[0]]||["その他",x[1]];(G[g]=G[g]||[]).push([x[0],l]);});
   return `<div class="olvhd"><h2>並べる項目</h2><button class="olvdone" data-close>閉じる</button></div><div class="rkg">${["HP","攻撃力","防御","コスト","その他"].filter(g=>G[g]).map(g=>`<span class="rkgl">${g}</span><div class="rkgs">${G[g].map(([k,l])=>`<button data-rkstat="${esc(k)}" aria-pressed="${k===RK.stat}">${esc(l)}</button>`).join("")}</div>`).join("")}</div>`;}
 function openRkPick(){let dl=document.getElementById("dlgRK");
-  if(!dl){dl=document.createElement("dialog");dl.id="dlgRK";dl.innerHTML=`<div id="rkBody"></div>`;document.body.appendChild(dl);
+  if(!dl){dl=document.createElement("dialog");dl.id="dlgRK";dl.innerHTML=`<div id="rkBody"></div>`;document.body.appendChild(dl);sheetize(dl,1);
     dl.addEventListener("click",e=>{if(e.target===dl)dl.close();});}
   setDlg("rkBody",rkPickHtml());if(!dl.open)dl.showModal();}
 
@@ -3511,7 +3547,7 @@ function olvHtml(id){const c=CHMAP[id]||{name:id},st=+OWN()[id]||0,mn=ownMin("c"
   ${v.l||v.a||v.b?`<p class="olvclr"><button class="aclink2" data-olvclr="1">Lv・覚醒・BLADE を消す</button></p>`:""}`;}
 let OLVID=null;
 function openOlv(id){OLVID=id;let dl=document.getElementById("dlgOLV");
-  if(!dl){dl=document.createElement("dialog");dl.id="dlgOLV";dl.innerHTML=`<div id="olvBody"></div>`;document.body.appendChild(dl);
+  if(!dl){dl=document.createElement("dialog");dl.id="dlgOLV";dl.innerHTML=`<div id="olvBody"></div>`;document.body.appendChild(dl);sheetize(dl,1);
     dl.addEventListener("close",()=>{if(tab==="own")renderOwn();});
     dl.addEventListener("click",e=>{if(e.target===dl){dl.close();return;}const b=e.target.closest("[data-olv],[data-olvset],[data-olvdone],[data-olvclr]");if(!b)return;const ds=b.dataset,id=OLVID;
       if(ds.olvdone){dl.close();return;}
