@@ -564,24 +564,37 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 .hwelcome h2{margin:0 0 4px;font-size:19px;font-weight:900}
 .hwelcome p{margin:0;color:var(--muted);font-size:13.5px}
 .hlast{margin-top:12px}
+.hcard{position:relative;background:#0b1836;color:#fff;box-shadow:0 8px 22px rgba(11,24,54,.25);overflow:hidden;display:flex;flex-direction:column;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.hcmain{position:relative;display:block;flex:1 0 178px;min-height:178px;border:0;padding:0;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(120deg,#0d3b8c,#1a86ff) center 22%/cover no-repeat;overflow:hidden}
+.hcmain::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,24,54,0) 30%,rgba(11,24,54,.75) 70%,#0b1836 100%),linear-gradient(90deg,rgba(11,24,54,.55),rgba(11,24,54,0) 60%)}
+.hcwm{position:absolute;right:-4px;top:34px;font:italic 900 46px/1 var(--display),Arial Black,sans-serif;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.4);transform:skewX(-8deg);white-space:nowrap;pointer-events:none}
+.hcno{position:absolute;z-index:1;left:16px;top:14px;font:italic 900 13px/1 var(--display),sans-serif;color:#4fc3ff;letter-spacing:.2em}
+.hcno::after{content:"";display:inline-block;width:34px;height:2px;background:#4fc3ff;margin-left:8px;vertical-align:middle;box-shadow:0 0 8px #4fc3ff}
+.hctxt{position:absolute;left:16px;right:16px;bottom:12px;display:block}
+.hctxt b{display:block;font-size:26px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.hctxt span{display:block;font-size:11.5px;color:#b9cbea;margin-top:3px}
+.hcmain:hover .hctxt b{color:#bfe6ff}
+.hrows{display:flex;flex-direction:column;padding:4px 0 10px}
+.hrow{display:flex;align-items:center;gap:12px;height:54px;padding:0 18px 0 16px;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#fff;font-size:16px;text-align:left;cursor:pointer;position:relative}
+.hrow b{font-weight:800}
+.hrow:hover{background:rgba(79,195,255,.1)}
+.hri{width:30px;height:30px;display:grid;place-items:center;background:#1565d8;transform:skewX(-12deg);flex:none}.hri svg{width:17px;height:17px;transform:skewX(12deg)}
+.hrb{width:42px;height:42px;flex:none;background:#1a3a7a center/cover no-repeat;border:1px solid rgba(79,195,255,.55);transform:skewX(-8deg)}
+.hrow small{font-size:11px;color:#8fa6cc;font-weight:600;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hrow::after{content:"";width:9px;height:9px;border-top:2px solid #4fc3ff;border-right:2px solid #4fc3ff;transform:rotate(45deg);margin-left:10px;flex:none}
+.hrow:not(:has(small))::after{margin-left:auto}
+.hrow.hot{background:linear-gradient(90deg,rgba(21,101,216,.2),transparent 70%)}.hrow.hot::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#4fc3ff;box-shadow:0 0 10px #4fc3ff}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.hcard{background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
-.hcmain{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column}
-.hcimg{height:120px;background:#16233f center 30%/cover no-repeat;position:relative}
-.hcimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,16,42,.55))}
-.hcimg.none{background:linear-gradient(120deg,#0d3b8c,#1a86ff)}
-.hctxt{display:grid;gap:2px;padding:10px 14px 12px}
-.hctxt small{font-family:var(--display);font-style:italic;font-weight:700;color:var(--accent);letter-spacing:.12em;font-size:11px}
-.hctxt b{font-size:18px;font-weight:900}
-.hctxt span{color:var(--muted);font-size:12.5px}
-.hcmain:hover .hctxt b{color:var(--accent-ink)}
-.hquick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px}
-.hquick button{border:1px solid var(--line2);background:var(--field);padding:4px 10px;font-size:12px;font-weight:700;color:var(--accent-ink);cursor:pointer;border-radius:3px}
-.hquick button:hover{background:var(--soft)}
-/* ホームのバベル：PCは横一列、スマホは縦一列 */
-.hquick.hfloors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.hquick.hfloors button{padding:8px 10px;font-size:13px;text-align:center}
-@media (max-width:600px){.hquick.hfloors{grid-auto-flow:row;grid-auto-columns:auto}}
+
+
+
+
+
+
+
+
+
+
 .hgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hbox{background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:6px;align-content:start}
 .hbox h3{margin:0 0 4px;font-size:15px;font-weight:900}
@@ -607,7 +620,7 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 .faqa{padding:10px 0 14px 1.9em;position:relative;font-size:14px;line-height:1.75}
 .faqa::before{content:"A.";color:#e0a400;font-family:var(--display);font-weight:700;position:absolute;left:0;top:10px}
 .faqa p{margin:0 0 6px}.faqa ul,.faqa ol{margin:4px 0;padding-left:1.4em}
-@media (max-width:820px){.hgrid,.hgrid2{grid-template-columns:1fr}.hcimg{height:100px}}
+@media (max-width:820px){.hgrid,.hgrid2{grid-template-columns:1fr}}
 /* ===== tables ===== */
 /* 表の箱はぼかし（backdrop-filter）を使わない：iPhone の Safari で、横に固定した列（アイコン・名前）が描かれずに消えることがあるため。固定列は独立した層にする */
 .tscroll{overflow:auto;max-height:75vh;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--stick)}
@@ -951,7 +964,8 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .nbadge2{display:inline-block;min-width:17px;margin-left:5px;padding:0 4px;border-radius:9px;background:#ff3f6c;color:#fff;font-size:11px;line-height:17px;text-align:center;font-style:normal}
 .newsbar{max-width:1240px;margin:10px auto 0;padding:0 20px;display:flex;gap:6px}
 .newsbar .nbmain{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:var(--panel);box-shadow:var(--shadow);padding:8px 14px;color:var(--ink);font-size:14px;cursor:pointer}
-.newsbar .nbmain b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.newsbar .nbmain>*{flex:none;white-space:nowrap}
+.newsbar .nbmain b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .newsbar .nbmain:hover{background:var(--soft)}
 .newsbar .nbx{border:0;background:var(--panel);box-shadow:var(--shadow);width:38px;color:var(--muted);cursor:pointer}
 .ncat{flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);padding:1px 8px;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
@@ -1343,7 +1357,7 @@ function nudge(key,d){const f=curFloor();const P=place(f.key);const t=P[key];if(
 function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||tab==="seal";return `<div class="viewbar"><div class="viewseg"><button data-view="official" aria-pressed="${!m}">運営Tier表</button><button data-view="mine" aria-pressed="${m}">自分<span class="pc">のTier表</span><span class="sp">用</span></button></div><span class="vbtools">${tf||ALLCTX()?`<button class="ibtn" data-act="share" title="画像で共有（リンクも付きます）" aria-label="画像で共有">${svgI("camera")}<span class="lbl">画像で共有</span></button>`:""}${tf&&!ALLCTX()&&curFloor()?`<button class="ibtn helpbtn" data-ownhelp="1" title="所持キャラで編成を組んでもらう">${svgI("team")}<span class="lbl2"><span class="pc">編成を</span>相談</span></button>`:""}</span>${m&&(tab==="tier"||tab==="seal")?`<div class="mytools"><button class="btn small" data-act="mycopy">運営の配置をコピー</button><button class="btn small" data-act="mytext">テキストでコピー</button><button class="btn small" data-act="myclear">この階層をリセット</button></div>`:""}</div>`;}
 
 /* ---- メニュー：キャラクター／スクリプト／バベル ＋ サブメニュー ---- */
-const TOPS={home:[["home","ホーム"],["search","検索"],["guide","使い方ガイド"],["faq","Q&A"],["updates","アップデート"],["credits","制作メンバー"]],chara:[["chars","キャラクター"],["rank:chars","ランキング"],["knights","騎士"],["own","所持率"],["ctier","全体Tier"]],script:[["scripts","スクリプト一覧"],["rank:scripts","ランキング"],["sown","所持率"],["swords","魔剣"]],babel:[["tier","攻略・Tier表"],["sum","全階層まとめ"],["babel","階層一覧"],["feed","みんなの投稿"]],seal:[["seal","攻略・Tier表"]],event:[["events","イベント"]],tips:[["tips","Tips"]]};
+const TOPS={home:[["home","ホーム"],["search","検索"],["guide","使い方ガイド"],["faq","Q&A"],["updates","アップデート"],["credits","制作メンバー"]],chara:[["chars","キャラ一覧"],["ctier","全体Tier"],["own","所持率"],["rank:chars","ランキング"],["knights","騎士"]],script:[["scripts","スクリプト一覧"],["sown","所持率"],["rank:scripts","ランキング"],["swords","魔剣"]],babel:[["tier","攻略・Tier表"],["sum","全階層まとめ"],["babel","階層一覧"],["feed","みんなの投稿"]],seal:[["seal","攻略・Tier表"]],event:[["events","イベント"]],tips:[["tips","Tips"]]};
 const LASTSUB={};
 function topOf(t){if(t==="rank")return RK.t==="scripts"?"script":"chara";for(const k in TOPS)if(TOPS[k].some(([x])=>x===t))return k;return "chara";}
 function subKey(){return tab==="rank"?"rank:"+RK.t:tab;}
@@ -1413,16 +1427,18 @@ function renderHome(){
   const sealImg=SEALS.map(f=>SEALF[f.sid]||SEAL[f.sid]).find(Boolean)||"";
   const tops=TYPES.map(t=>{const fs=FLOORS.filter(f=>f.type===t&&!f.seal);const top=fs.reduce((a,f)=>(parseFloat(f.floor)||0)>(parseFloat(a&&a.floor)||-1)?f:a,null);return top;}).filter(Boolean);
   const last=lastLabel();const news=newsSorted().slice(0,3);
-  const card=(go,img,kick,title,desc,extra)=>`<div class="hcard"><button class="hcmain" data-gosub="${go}">${img?`<span class="hcimg" style="background-image:url('${encU(img)}')"></span>`:'<span class="hcimg none"></span>'}<span class="hctxt"><small>${kick}</small><b>${title}</b><span>${desc}</span></span></button>${extra||""}</div>`;
+  const HI={list:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',tier:'<path d="M4 6h16M4 12h11M4 18h6"/>',own:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="m8 12 3 3 5-6"/>',rank:'<path d="M6 20V11M12 20V5M18 20v-6"/>'};
+  const hrow=(go,ic,label,sub,hot)=>`<button class="hrow${hot?" hot":""}" data-gosub="${go}"><span class="hri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${HI[ic]}</svg></span><b>${label}</b>${sub?`<small>${sub}</small>`:""}</button>`;
+  const card=(no,go,img,wm,title,desc,rows)=>`<div class="hcard"><button class="hcmain" data-gosub="${go}"${img?` style="background-image:url('${encU(img)}')"`:""}><span class="hcwm">${wm}</span><span class="hcno">${no}</span><span class="hctxt"><b>${title}</b><span>${desc}</span></span></button>${rows?`<div class="hrows">${rows}</div>`:""}</div>`;
   let h=`<section class="home">
   <div class="hwelcome"><h2>リバリバの攻略情報をまとめたファンメイドwiki</h2><p>バベルの階層ごとのTier表・解析データ・編成例、キャラとスクリプトのデータ、封印戦の情報が見られます。</p>
   ${last?`<button class="btn primary hlast" data-gosub="${esc(S.lastTab)}">▶ 前回の続き：${esc(last)}</button>`:""}</div>
   <div class="hgrid">
-  ${card("chars",cimg,"CHARACTERS","キャラクター","キャラのステータス・スキル・特性。所持率チェッカー・ランキングも",`<div class="hquick"><button data-gosub="own">所持率チェッカー</button><button data-gosub="rank:chars">ランキング</button></div>`)}
-  ${card("scripts",simg,"SCRIPTS","スクリプト","スクリプトの効果と、条件に合うキャラ",`<div class="hquick"><button data-gosub="rank:scripts">ランキング</button></div>`)}
-  ${card("tier",HERO,"BABEL","バベル","階層ごとの運営Tier表・解析データ・攻略のコツ・編成例",tops.length?`<div class="hquick hfloors">${tops.map(f=>`<button data-homefloor="${esc(f.key)}">${esc(f.type)} <b>${esc(f.floor)}F</b></button>`).join("")}</div>`:"")}
-  ${card("seal",sealImg,"SEAL BATTLE","封印戦","封印戦ごとのTier表・ステージ効果・過去の開催日")}
-  ${EVENTS.length?card("events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","これまでのイベントと復刻・実装キャラ・登場ボス"):""}
+  ${card("01","chars",cimg,"CHARACTERS","キャラクター","ステータス・スキル・特性",hrow("chars","list","キャラ一覧")+hrow("ctier","tier","全体Tier","総合評価")+hrow("own","own","所持率チェッカー","",1)+hrow("rank:chars","rank","ランキング"))}
+  ${card("02","tier",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} ${esc(f.floor)}F</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
+  ${card("03","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
+  ${card("04","seal",sealImg,"SEAL","封印戦","Tier表・ステージ効果・過去の開催日")}
+  ${EVENTS.length?card("05","events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","復刻・実装キャラ・登場ボス"):""}
   </div>
   <div class="hbox hposts"><div class="hphead"><h3>${svgI("pen")} 新着のみんなの攻略</h3><button class="aclink2" data-gosub="feed">みんなの投稿へ ›</button></div><div data-hposts>${HP.list?"":'<p class="count">読み込んでいます…</p>'}</div></div>
   <div class="hgrid2">
