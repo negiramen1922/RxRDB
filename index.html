@@ -1073,12 +1073,12 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .scard2 .cmpbtn{top:6px!important;bottom:auto!important}
 /* キャラ一覧の上：検索を広く、件数は右（アイコンで絞り込みの行） */
 .toolbar.ctool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
-.ctool #tq{grid-column:1;grid-row:1;width:100%;max-width:none;min-width:0;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869e' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center/18px}
+.ctool .search{grid-column:1;grid-row:1;width:100%;max-width:none;min-width:0;padding-left:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869e' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center/18px}
 .ctool .lbar{grid-column:2;grid-row:1;margin:0}
-.ctool>:not(#tq):not(.lbar):not(.count):not(.qbtog){grid-column:1/-1}
+.ctool>:not(.search):not(.lbar):not(.count):not(.qbtog){grid-column:1/-1}
 .ctool .qbtog{grid-column:1;grid-row:2;justify-self:start}.ctool .qbar{grid-column:1/-1;grid-row:2}.ctool:has(.qbar) .count{grid-row:3}.ctool .cfbtn{white-space:nowrap}
 .ctool .count{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:5px;font-weight:800;color:#0d1b3a;font-size:13px}
-@media (max-width:720px){.ctool #tq{grid-column:1/-1;height:44px;font-size:15px}.ctool .lbar{grid-column:1/-1;grid-row:2}.ctool .qbtog,.ctool .qbar{grid-row:3}.ctool .count{grid-row:3}.ctool:has(.qbar) .count{grid-row:4}}
+@media (max-width:720px){.ctool .search{grid-column:1/-1;height:44px;font-size:15px}.ctool .lbar{grid-column:1/-1;grid-row:2}.ctool .qbtog,.ctool .qbar{grid-row:3}.ctool .count{grid-row:3}.ctool:has(.qbar) .count{grid-row:4}}
 </style>
 </head>
 <body>
@@ -2371,11 +2371,10 @@ function renderScripts(){
   const cols=SCORE.map(n=>d.headers.indexOf(n)).filter(i=>i>=0);const C=cols.length?cols:d.headers.map((_,i)=>i);
   const list=sortList("scripts",scFiltered());
   const roles=[...new Set(SC.map(s=>s.role).filter(Boolean))];
-  let h=`<div class="toolbar"><h2><small>SCRIPTS</small>スクリプト</h2><input class="search" id="sq" placeholder="名前・効果・条件で検索" value="${esc(st.q)}"><span class="count">${list.length} / ${SC.length}</span>
+  let h=`<div class="toolbar ctool"><input class="search" id="sq" placeholder="名前・効果・条件で検索" value="${esc(st.q)}"><span class="count">${list.length} / ${SC.length}</span>
   <span class="tbright lbar"><button class="btn primary small cfbtn" data-sfopen>${svgI("filter")} 絞り込み${sfActive().length?` <b>${sfActive().length}</b>`:""}</button>
 ${sortBar("scripts")}
   <span class="viewsw icosw"><button data-sview="card" aria-pressed="${st.view!=="table"}" title="カード" aria-label="カードで表示">${svgI("grid")}</button><button data-sview="table" aria-pressed="${st.view==="table"}" title="表" aria-label="表で表示">${svgI("rows")}</button></span></span>
-  ${qbarScripts()}
   ${sfActive().length?`<div class="chips cfactive">${sfActive().map(([k,v])=>`<button class="chip" data-sfrm="${k}" aria-pressed="true">${esc(v)} ✕</button>`).join("")}</div>`:""}</div>
 `;
   if(st.view!=="table"){main.innerHTML=h+(list.length?`<div class="ccards">${list.map(scriptCard).join("")}</div>`:'<div class="empty"><h2>該当するスクリプトがありません</h2></div>')+`<p class="hint">カードをタップすると、詳細と条件に合うキャラが見られます。「表」に切り替えると、ステータスや効果を一覧で比べられます。</p>`;
