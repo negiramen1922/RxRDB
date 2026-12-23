@@ -711,10 +711,15 @@ dialog{overflow:auto;overscroll-behavior:contain}
 .knlink{display:inline-block;margin:0 0 10px;font:inherit;font-weight:700;background:none;border:0;padding:2px 0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:620px){.prof{grid-template-columns:1fr 1fr}.prof2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kngroup{margin:0 0 16px}.kngroup>h3{display:flex;align-items:center;gap:6px;margin:0 0 8px}
-.kngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-.kncard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);padding:6px;cursor:pointer;color:inherit;font:inherit}
-.kncard:hover{border-color:var(--accent)}.kncard img,.kncard .noimg{width:64px;height:64px;object-fit:cover;display:block;background:var(--soft)}
-.kncard b{font-size:15px}.kncard small{display:block;color:var(--muted);font-size:11.5px}.kntags{display:grid;grid-template-columns:minmax(0,max-content) max-content;justify-content:start;gap:3px 8px;font-size:12px;margin-top:2px;align-items:center}.kntags .ic{width:18px;height:18px;flex:none}.kntags>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.kntags>.knbd{grid-column:1/-1}
+.kngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:721px) and (max-width:999px){.kngrid{grid-template-columns:repeat(6,1fr)}}
+@media (min-width:1000px){main:has(.kngroup){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;align-items:start}main:has(.kngroup)>:not(.kngroup){grid-column:1/-1}}
+.knords{margin:0 0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.knords::-webkit-scrollbar{display:none}.knords .chip{flex:0 0 auto}
+@media (max-width:1199px){.knords{margin:0 -14px 12px;padding:2px 14px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+@media (min-width:1200px){.knords{flex-wrap:wrap}}
+.kncard{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);padding:0;cursor:pointer;color:inherit;font:inherit;min-width:0}.kncard>span{display:block;padding:6px 8px 8px;min-width:0}
+.kncard:hover{border-color:var(--accent)}.kncard img,.kncard .noimg{width:100%;aspect-ratio:1;height:auto;object-fit:cover;display:block;background:var(--soft)}
+.kncard b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kncard small{display:block;color:var(--muted);font-size:10.5px}.kntags{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:11px;margin-top:2px;align-items:center}.kntags>span[title]{display:none}.kntags .ic{width:14px;height:14px;flex:none}.kntags>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.kntags>.knbd{grid-column:1/-1}
 .bdmonth{margin:0 0 14px}.bdmonth>h3{margin:0 0 6px}.bdlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .bdcard{display:grid;grid-template-columns:4.2em 44px minmax(0,1fr);gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line2);padding:4px 8px;cursor:pointer;text-align:left;color:inherit;font:inherit}
 .bdcard img,.bdcard .noimg{width:44px;height:44px;object-fit:cover;display:block;background:var(--soft)}.bdcard .bdd{font-family:var(--display);font-weight:700;font-size:16px;color:var(--accent-ink)}
@@ -3502,7 +3507,7 @@ function renderKnights(){
   let list=PEOPLE.filter(k=>(!KNFL.order||k.order===KNFL.order)&&(!q||khit(k.name+k.kana+k.cv,q)));
   const ords=ORDERS.filter(o=>PEOPLE.some(k=>k.order===o)).concat([...new Set(PEOPLE.map(k=>k.order).filter(o=>o&&!ORDERS.includes(o)))]);
   h+=`<input class="search" id="knQ" placeholder="名前・ふりがな・CVで検索" value="${esc(KNFL.q)}"><span class="count">${list.length} / ${PEOPLE.length}</span></div>
-  <div class="chips" style="margin:0 0 12px">${ords.map(o=>`<button class="chip" data-korder="${esc(o)}" aria-pressed="${KNFL.order===o}">${ic(o,"ord")}${esc(o)}</button>`).join("")}</div>`;
+  <div class="chips knords">${ords.map(o=>`<button class="chip" data-korder="${esc(o)}" aria-pressed="${KNFL.order===o}">${ic(o,"ord")}${esc(o)}</button>`).join("")}</div>`;
   const rk=k=>{const i=KN_RANK.indexOf(String(k.rank).toUpperCase());return i<0?99:i;};
   ords.concat([""]).forEach(o=>{const l=list.filter(k=>(k.order||"")===o).sort((a,b)=>rk(a)-rk(b)||a.i-b.i);if(!l.length)return;
     h+=`<section class="kngroup"><h3>${o?`${ic(o,"ord")}${esc(o)}`:"騎士団 未登録"} <span class="count">${l.length}</span></h3><div class="kngrid">${l.map(knCard).join("")}</div></section>`;});
