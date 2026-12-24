@@ -873,6 +873,8 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .impbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;background:#fff8e1;border:1px solid #f0d58a;border-left:4px solid #e0a100}
 .imptx{flex:1 1 220px;min-width:0}.imptx b{display:flex;align-items:center;gap:6px;font-size:14px;color:#6b4a00}.imptx b .ico{width:16px;height:16px}.imptx span{display:block;font-size:12px;color:#8a6d1f;margin-top:2px}
 .impbar .imptx{flex:1 1 100%}.impbtns{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.impbtns .btn{justify-content:center;white-space:nowrap;margin:0}@media(min-width:721px){.impbtns{max-width:460px;margin-left:auto}}.impbar.me{background:#eef5ff;border-color:#c9dcf5;border-left-color:var(--accent)}.impbar.me .imptx b{color:var(--accent-ink)}.impbar.me .imptx span{color:var(--muted)}
+.sharepv.lnk{padding:0;border:0;background:none}.shcard{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent)}.shcard b{font-size:15px;line-height:1.5;white-space:pre-wrap}.shcard span{font-size:12px;color:var(--muted);word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#shareBtns .wide{flex-basis:100%;justify-content:center}
 .toast{width:max-content;text-align:center;position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:1000;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
 .rowth{width:28px;height:28px;object-fit:cover;vertical-align:middle;margin-right:7px}
 .sart{display:block;width:calc(100% + 44px);margin:-22px -22px 14px;max-width:none;max-height:340px;object-fit:contain;background:var(--soft)}
@@ -1327,7 +1329,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 <dialog id="dlgCrop"><div class="dlg" id="cropBody"></div></dialog>
 <dialog id="dlgDetail"><div class="dlg" id="detailBody"></div></dialog>
 <dialog id="dlgShare"><div class="dlg">
-  <div class="newshead"><h2>画像で共有</h2></div>
+  <div class="newshead"><h2>共有</h2></div>
   <div class="sharepv" id="sharePv"><p class="count">画像を作っています…</p></div>
   <div class="sharebtns" id="shareBtns"></div>
   <p class="hint" id="shareHint"></p>
@@ -1415,7 +1417,7 @@ const RANKS=["KING","QUEEN","FORTRESS","KNIGHT","WIZARD","JOKER"];
 const ORDERS=["ブレイドライン","千紫","MAZE LABORATORY","第六起源魔術教会","リンドヴルム","オッター貿易","アクシオンゲート","ORANGE","星の夢の終わりに"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* サイト用の線画アイコン（絵文字の代わり。文字の色に合わせる）。svgI("bookmark") など */
-const ICOS={chat:'<path d="M4 5h16v11H9l-5 4z"/>',pin:'<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cake:'<path d="M4 20h16v-8H4z"/><path d="M4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0"/><path d="M12 12V8"/><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/>',mail:'<rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/>',info:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',hand:'<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L9 14"/>',bookmark:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',bookmarked:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="currentColor"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>',
+const ICOS={share:'<path d="M12 3.5v11"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 11.5V20h14v-8.5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',pin:'<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cake:'<path d="M4 20h16v-8H4z"/><path d="M4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0"/><path d="M12 12V8"/><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/>',mail:'<rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/>',info:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',hand:'<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L9 14"/>',bookmark:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',bookmarked:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="currentColor"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>',
   pen:'<path d="M4 20h4.2L19.5 8.7l-4.2-4.2L4 15.8z"/><path d="M13.6 6.2l4.2 4.2"/>',plus:'<path d="M12 5v14M5 12h14"/>',
   link:'<path d="M10.2 13.8a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
   camera:'<path d="M4 8.5h3.2l1.8-3h6l1.8 3H20v11H4z"/><circle cx="12" cy="13.6" r="3.4"/>',
@@ -1626,7 +1628,7 @@ function reorder(key,tier,before){const f=curFloor();if(!f)return;const P=place(
   const i=before?row.indexOf(before):-1;row.splice(i<0?row.length:i,0,key);
   const all=[];TIERS.forEach(t=>{if(t===tier)all.push(...row);else all.push(...rowSort(f.key,entries(P).filter(e=>e.t===t),fits).map(e=>e.k));});setOrder(f.key,all);}
 function nudge(key,d){const f=curFloor();const P=place(f.key);const t=P[key];if(!t)return;const fits={};CH.forEach(c=>fits[c.id]=fit(c,f).score);const row=rowSort(f.key,entries(P).filter(e=>e.t===t),fits).map(e=>e.k);const i=row.indexOf(key),j=i+d;if(i<0||j<0||j>=row.length)return;reorder(key,t,d<0?row[j]:row[j+1]);}
-function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||tab==="seal";return `<div class="viewbar"><div class="viewseg"><button data-view="official" aria-pressed="${!m}">運営Tier表</button><button data-view="mine" aria-pressed="${m}">自分<span class="pc">のTier表</span><span class="sp">用</span></button></div><span class="vbtools">${tf||ALLCTX()?`<button class="ibtn" data-act="share" title="画像で共有（リンクも付きます）" aria-label="画像で共有">${svgI("camera")}<span class="lbl">画像で共有</span></button>`:""}${tf&&!ALLCTX()&&curFloor()?`<button class="ibtn helpbtn" data-ownhelp="1" title="所持キャラで編成を組んでもらう">${svgI("team")}<span class="lbl2"><span class="pc">編成を</span>相談</span></button>`:""}</span>${m&&(tab==="tier"||tab==="seal")?`<div class="mytools"><button class="btn small" data-act="mycopy">運営の配置をコピー</button><button class="btn small" data-act="mytext">テキストでコピー</button><button class="btn small" data-act="myclear">この階層をリセット</button></div>`:""}</div>`;}
+function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||tab==="seal";return `<div class="viewbar"><div class="viewseg"><button data-view="official" aria-pressed="${!m}">運営Tier表</button><button data-view="mine" aria-pressed="${m}">自分<span class="pc">のTier表</span><span class="sp">用</span></button></div><span class="vbtools">${tf||ALLCTX()?`<button class="ibtn" data-act="share" title="共有（画像とリンク）" aria-label="共有">${svgI("share")}<span class="lbl">共有</span></button>`:""}${tf&&!ALLCTX()&&curFloor()?`<button class="ibtn helpbtn" data-ownhelp="1" title="所持キャラで編成を組んでもらう">${svgI("team")}<span class="lbl2"><span class="pc">編成を</span>相談</span></button>`:""}</span>${m&&(tab==="tier"||tab==="seal")?`<div class="mytools"><button class="btn small" data-act="mycopy">運営の配置をコピー</button><button class="btn small" data-act="mytext">テキストでコピー</button><button class="btn small" data-act="myclear">この階層をリセット</button></div>`:""}</div>`;}
 
 /* ---- メニュー：キャラクター／スクリプト／バベル ＋ サブメニュー ---- */
 const TOPS={home:[["home","ホーム"],["search","検索"],["guide","使い方ガイド"],["faq","Q&A"],["updates","アップデート"],["credits","制作メンバー"]],chara:[["chars","キャラ一覧"],["ctier","全体Tier"],["own","所持率"],["rank:chars","ランキング"],["knights","騎士"]],script:[["scripts","スクリプト一覧"],["sown","所持率"],["rank:scripts","ランキング"],["swords","魔剣"]],babel:[["tier","攻略・Tier表"],["sum","全階層まとめ"],["babel","階層一覧"],["feed","みんなの投稿"]],seal:[["seal","攻略・Tier表"]],event:[["events","イベント"]],tips:[["tips","Tips"]]};
@@ -1841,7 +1843,7 @@ function renderTips(){
     main.innerHTML=`<article class="doc tipart"><p class="tipnav"><button class="aclink2" data-tipback="1">← Tips の一覧</button></p><h2 class="tiph">${esc(x.title)}</h2>
     <p class="tipmeta2"><span>${tday(x.t)} 更新</span>${x.at&&tday(x.at)!==tday(x.t)?`<span>${tday(x.at)} 公開</span>`:""}${x.tags.map(g=>`<a class="tiptagl" href="?tab=tips&amp;tag=${encodeURIComponent(g)}" data-tiptag="${esc(g)}">#${esc(g)}</a>`).join("")}</p>
     <div class="tipbody docsec">${mdHtml(x.body)}</div>
-    <p class="tipshare"><button class="btn small" data-tipshare="${esc(x.id)}">${svgI("link")} この記事を共有</button></p>
+    <p class="tipshare"><button class="btn small" data-tipshare="${esc(x.id)}">${svgI("share")} 共有</button></p>
     ${rel.length?`<h3 class="fgh">関連する Tips</h3><div class="tiplist">${rel.map(tipCardHtml).join("")}</div>`:""}</article>`;return;}
   const tags={};TIPS.forEach(y=>y.tags.forEach(g=>tags[g]=(tags[g]||0)+1));
   const L=TIPS.filter(y=>(!TIPTAG||y.tags.includes(TIPTAG))&&(!TIPQ.trim()||khit(y.title+" "+mdPlain(y.body)+" "+y.tags.join(" "),TIPQ)));
@@ -2707,7 +2709,7 @@ function tbRender(){setTimeout(tbPrepCode,0);const body=document.getElementById(
   ${P?postExtraHtml():""}
   <label class="tbcm">${P?`自由記述（${PLIM.body}文字まで。運用のコツ・育成の目安など）`:"コメント（運用のコツなど）"}<textarea data-tbf="comment" maxlength="${P?PLIM.body:600}" placeholder="例：1番目にタンクを出して、ゲージが溜まったら〇〇のBLADE">${esc(TB.comment)}</textarea></label>
   ${TB.floor?`<p class="note-h tbinfoh">${esc(floorName(TB.floor))} の情報</p>${floorInfoHtml(TB.floor,TB.pool,"tb")}`:""}
-  <div class="foot"><button class="btn" data-tbreset="1">最初から</button><span style="flex:1"></span>${P?`<button class="btn primary" data-postsave="1" ${(n||(P.tl&&P.tl.length))&&!P.busy?"":"disabled"}>${P.busy?"送信中…":P.id?"更新する":"投稿する"}</button>`:`<button class="btn primary" data-tbshare="1" ${n?"":"disabled"}>${svgI("link")} ${TB.ret?"組んだ編成を返す":"リンクで共有"}</button>`}</div>`);
+  <div class="foot"><button class="btn" data-tbreset="1">最初から</button><span style="flex:1"></span>${P?`<button class="btn primary" data-postsave="1" ${(n||(P.tl&&P.tl.length))&&!P.busy?"":"disabled"}>${P.busy?"送信中…":P.id?"更新する":"投稿する"}</button>`:`<button class="btn primary" data-tbshare="1" ${n?"":"disabled"}>${svgI("share")} ${TB.ret?"組んだ編成を返す":"共有"}</button>`}</div>`);
   const qi=document.getElementById("tbQ");if(qi)liveInput(qi,()=>{TB.q=qi.value;const p=qi.selectionStart;tbRender();const nq=document.getElementById("tbQ");if(nq){nq.focus();nq.setSelectionRange(p,p);}});
 }
 // 同じキャラ（スタイル違いも同じ騎士）がほかの枠にいれば、その枠の番号（いなければ -1）
@@ -2922,7 +2924,7 @@ async function openPostById(pid){let pm,p;try{pm=await loadPostsR();p=await pm.g
   ${p.w.some(Boolean)?`<div class="pswvs"><p class="note-h">WAVEごとの立ち回り</p>${p.w.map((x,i)=>x?`<div class="wv"><b class="wvn">WAVE ${i+1}</b><p class="note-b">${esc(x)}</p></div>`:"").join("")}</div>`:""}
   ${p.body?`<p class="note-h">コメント</p><p class="note-b">${esc(p.body)}</p>`:""}
   ${videoHtml(p.v)}
-  <div class="psacts"><button class="btn${lk?" primary":""}" data-plike="${esc(p.id)}">${svgI(lk?"hearted":"heart")} いいね ${p.likes}</button><button class="btn${PBM()[p.id]?" primary":""}" data-pbm="${esc(p.id)}">${pbmLabel(!!PBM()[p.id])}</button><button class="btn" data-pshare="${esc(p.id)}">${svgI("link")} リンクを共有</button>
+  <div class="psacts"><button class="btn${lk?" primary":""}" data-plike="${esc(p.id)}">${svgI(lk?"hearted":"heart")} いいね ${p.likes}</button><button class="btn${PBM()[p.id]?" primary":""}" data-pbm="${esc(p.id)}">${pbmLabel(!!PBM()[p.id])}</button><button class="btn" data-pshare="${esc(p.id)}">${svgI("share")} 共有</button>
     ${mine?`<button class="btn" data-pedit="${esc(p.id)}">編集</button><button class="btn" data-pdel="${esc(p.id)}">削除</button>`:`<button class="btn small" data-preport="${esc(p.id)}">通報</button>`}</div>
   `;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;}
@@ -3213,7 +3215,7 @@ document.addEventListener("click",e=>{
   else if(a==="mycopy"){const fk=curFloor().key;const src=OFFICIAL[fk]||{};if(!Object.keys(src).length){toast("この階層の運営Tier表はまだありません");return;}if(Object.keys(place(fk)).length&&!confirm("今の自分の配置を、運営の配置で上書きしますか？"))return;S.tiers=S.tiers||{};S.tiers[fk]=Object.assign({},src);S.tord=S.tord||{};if(OFFICIAL_ORD[fk])S.tord[fk]=OFFICIAL_ORD[fk].slice();else delete S.tord[fk];S.tnote=S.tnote||{};if(OFFICIAL_NOTES[fk])S.tnote[fk]=Object.assign({},OFFICIAL_NOTES[fk]);else delete S.tnote[fk];save();render();toast("運営の配置をコピーしました。ここから自由に動かせます");}
   else if(a==="myclear"){const fk=curFloor().key;if(!Object.keys(place(fk)).length)return;if(!confirm("この階層の自分の配置をすべて外しますか？"))return;delete S.tiers[fk];if(S.tord)delete S.tord[fk];sel=null;save();render();toast("リセットしました");}
   else if(a==="share")openShare();
-  else if(a==="ownshare"){const K=OKIND(),W=K==="s"?"スクリプト":"キャラ";const st=ownStats(ownItems(K),K==="s"?SOWN():OWN());if(!st.k){toast(`まず持っている${W}を選んでください`);return;}showShare(makeOwnImage,`リバリバの${W}所持率は ${st.p}%（${st.k}/${st.n}）でした！\n#リバリバ #RxRwiki`,SITE_URL+"?tab="+tab,`rxr-collection${K==="s"?"-script":""}.png`,"所持率を共有");track("share_open",{floor:tab});}
+  else if(a==="ownshare"){const K=OKIND(),W=K==="s"?"スクリプト":"キャラ";const st=ownStats(ownItems(K),K==="s"?SOWN():OWN());if(!st.k){toast(`まず持っている${W}を選んでください`);return;}showShare(makeOwnImage,`リバリバの${W}所持率は ${st.p}%（${st.k}/${st.n}）でした！\n#リバリバ #RxRwiki`,SITE_URL+"?tab="+tab,`rxr-collection${K==="s"?"-script":""}.png`,"共有");track("share_open",{floor:tab});}
   else if(a==="ownlow"){const o=OWN();const l=CH.filter(c=>!c.unrel&&(RAR[c.rar]||3)<=2&&!o[c.id]);if(!l.length){toast("★1・★2のキャラはすべて所持になっています");return;}l.forEach(c=>{o[c.id]=ownMin("c",c.id);});save();renderOwn();toast(`★1・★2のキャラ ${l.length}人を所持にしました`);}
   else if(a==="ownall"){const o=OKIND()==="s"?SOWN():OWN();main.querySelectorAll("[data-owntoggle]").forEach(b=>{const id=b.dataset.owntoggle;if(!o[id])o[id]=ownMin(OKIND(),id);});save();renderOwn();}
   else if(a==="ownreset"){if(!confirm(`${OKIND()==="s"?"スクリプト":"キャラ"}の所持の記録をすべて消しますか？`))return;if(OKIND()==="s")S.sown={};else S.own={};save();renderOwn();}
@@ -3546,22 +3548,26 @@ async function makeTierImage(f,P,mine){
 async function openShare(){
   const f=curFloor();if(!f)return;const mine=MINE();const P=place(f.key);
   if(!Object.keys(P).length){toast(mine?"まだ配置がありません。キャラを配置してから共有してください":"この階層の運営Tier表はまだありません");return;}
-  showShare(()=>makeTierImage(f,P,mine),f.all?`【リバリバ】キャラクター全体Tier（${mine?"自分の":"運営"}評価）\n#リバリバ #RxRwiki`:`【リバリバ ${f.seal?"封印戦":"バベル"}】${f.seal?f.floor:`${f.type} ${f.floor}F`} ${f.boss||""} の${mine?"自分の":"運営"}Tier表\n#リバリバ #リバリババベル #RxRwiki`,mine?myTierUrl(f):f.all?`${SITE_URL}?tab=ctier`:`${SITE_URL}?floor=${encodeURIComponent(f.key)}`,f.all?"character-tier.png":f.seal?`seal-tier.png`:`babel-tier-${f.floor}F.png`,"画像で共有");
+  showShare(()=>makeTierImage(f,P,mine),f.all?`【リバリバ】キャラクター全体Tier（${mine?"自分の":"運営"}評価）\n#リバリバ #RxRwiki`:`【リバリバ ${f.seal?"封印戦":"バベル"}】${f.seal?f.floor:`${f.type} ${f.floor}F`} ${f.boss||""} の${mine?"自分の":"運営"}Tier表\n#リバリバ #リバリババベル #RxRwiki`,mine?myTierUrl(f):f.all?`${SITE_URL}?tab=ctier`:`${SITE_URL}?floor=${encodeURIComponent(f.key)}`,f.all?"character-tier.png":f.seal?`seal-tier.png`:`babel-tier-${f.floor}F.png`,"共有");
   track("share_open",{floor:f.key,view:mine?"mine":"official"});
 }
+/* 共有はどこも同じ画面（#dlgShare）：上に見本（画像のある物は画像、ほかは題名とリンクのカード）、下に同じ並びのボタン。
+   make＝画像を作る関数（無ければリンクだけ）、text＝投稿の文、link＝URL、name＝画像のファイル名 */
 async function showShare(make,text,link,name,title){
-  const dl=document.getElementById("dlgShare");dl.querySelector("h2").textContent=title||"画像で共有";
-  document.getElementById("sharePv").innerHTML='<p class="count">画像を作っています…</p>';document.getElementById("shareBtns").innerHTML="";document.getElementById("shareHint").textContent="";if(!dl.open)dl.showModal();
-  let blob;try{blob=await make();}catch(e){document.getElementById("sharePv").innerHTML='<p class="err">画像を作れませんでした</p>';return;}
-  if(SHARE.url)URL.revokeObjectURL(SHARE.url);
-  SHARE={blob,url:URL.createObjectURL(blob),text,link,name};
-  document.getElementById("sharePv").innerHTML=`<img src="${SHARE.url}" alt="共有する画像">`;
-  const file=new File([blob],name,{type:"image/png"});
-  const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-  const canCopy=!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-  document.getElementById("shareBtns").innerHTML=(canFile?`<button class="btn primary" data-share="native">画像を共有（X・LINEなど）</button>`:"")+
-    `<button class="btn ${canFile?"":"primary"}" data-share="x">Xに投稿</button><button class="btn" data-share="save">画像を保存</button>${canCopy?`<button class="btn" data-share="copyimg">画像をコピー</button>`:""}<button class="btn" data-share="copytext">文とURLをコピー</button><button class="btn" data-share="copylink">${svgI("link")} リンクだけコピー</button>`;
-  document.getElementById("shareHint").textContent=canFile?"「画像を共有」から X や LINE を選ぶと、画像と URL がいっしょに投稿できます。":"「Xに投稿」は文と URL が入った投稿画面が開きます。画像は「画像を保存」または「画像をコピー」してから、投稿に貼り付けてください。";
+  const dl=document.getElementById("dlgShare");dl.querySelector("h2").textContent=title||"共有";
+  const pv=document.getElementById("sharePv"),bt=document.getElementById("shareBtns"),hint=document.getElementById("shareHint");
+  bt.innerHTML="";hint.textContent="";if(SHARE.url)URL.revokeObjectURL(SHARE.url);SHARE={blob:null,url:"",text,link,name,title:title||"RxRwiki"};
+  pv.innerHTML=make?'<p class="count">画像を作っています…</p>':`<div class="shcard"><b>${esc(text)}</b><span>${esc(link)}</span></div>`;pv.classList.toggle("lnk",!make);if(!dl.open)dl.showModal();
+  let blob=null;if(make){try{blob=await make();}catch(e){pv.innerHTML='<p class="err">画像を作れませんでした</p>';}
+    if(blob){SHARE.blob=blob;SHARE.url=URL.createObjectURL(blob);pv.innerHTML=`<img src="${SHARE.url}" alt="共有する画像">`;}}
+  const file=blob&&new File([blob],name,{type:"image/png"});
+  const canNative=!!navigator.share&&(!file||!!(navigator.canShare&&navigator.canShare({files:[file]})))&&matchMedia("(pointer:coarse)").matches;
+  const canCopy=!!(blob&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  bt.innerHTML=(canNative?`<button class="btn primary wide" data-share="native">${svgI("share")} ${blob?"画像を共有（X・LINEなど）":"アプリで共有（X・LINEなど）"}</button>`:"")+
+    `<button class="btn${canNative?"":" primary"}" data-share="copylink">${svgI("link")} リンクをコピー</button><button class="btn" data-share="x">Xに投稿</button>`+
+    (blob?`<button class="btn" data-share="save">画像を保存</button>${canCopy?`<button class="btn" data-share="copyimg">画像をコピー</button>`:""}`:"")+
+    `<button class="btn" data-share="copytext">文とリンクをコピー</button>`;
+  hint.textContent=blob?(canNative?"「画像を共有」から X や LINE を選ぶと、画像とリンクがいっしょに送れます。":"「Xに投稿」は文とリンクが入った投稿画面が開きます。画像は「画像を保存」か「画像をコピー」してから貼り付けてください。"):"";
 }
 
 
@@ -3749,7 +3755,7 @@ function renderOwn(){
   const attrs=K==="s"?["SSR","SR","R"].filter(a=>items.some(c=>c.rar===a)):ATTRS.filter(a=>items.some(c=>c.attr===a)),roles=[...new Set(ROLES.concat(K==="s"?["ワイルド"]:[]))].filter(a=>items.some(c=>c.role===a)),ords=K==="s"?[]:ORDERS.filter(a=>items.some(c=>c.order===a));
   const by=(a)=>items.filter(c=>(K==="s"?c.rar:c.attr)===a);
   let sub="";if(K==="c"){const bases=[...new Set(items.map(c=>c.base).filter(Boolean))];const bOwned=bases.filter(b=>items.some(c=>c.base===b&&o[c.id])).length;sub=`<span>キャラクター ${bOwned} / ${bases.length}</span>`;const un=CH.filter(c=>c.unrel).length;if(un)sub+=`<span>未実装の${un}スタイルは数えません</span>`;}
-  let h=`${ownUndoBar()}${OSH.ret!=null?`<div class="oshback">${K==="s"?"スクリプト":"キャラ"}の所持を設定したら → <button class="btn small primary" data-ownret="1">編成を組んでもらうに戻る</button>${K==="c"?`<button class="aclink2" data-owngo="sown">スクリプトの所持も設定する</button>`:`<button class="aclink2" data-owngo="own">キャラの所持を設定する</button>`}</div>`:""}<div class="toolbar owntb"><h2><small>COLLECTION</small>${W}の所持率チェッカー</h2><div class="ownacts">${K==="c"?`<button class="btn small primary" data-act="ownlink">${svgI("link")} リンクで共有</button><button class="btn small" data-tbopen="own">${svgI("team")} 編成を組む</button>`:""}<button class="btn small" data-act="ownshare">${svgI("camera")} 画像で共有</button></div></div>
+  let h=`${ownUndoBar()}${OSH.ret!=null?`<div class="oshback">${K==="s"?"スクリプト":"キャラ"}の所持を設定したら → <button class="btn small primary" data-ownret="1">編成を組んでもらうに戻る</button>${K==="c"?`<button class="aclink2" data-owngo="sown">スクリプトの所持も設定する</button>`:`<button class="aclink2" data-owngo="own">キャラの所持を設定する</button>`}</div>`:""}<div class="toolbar owntb"><h2><small>COLLECTION</small>${W}の所持率チェッカー</h2><div class="ownacts">${K==="c"?`<button class="btn small primary" data-act="ownlink">${svgI("chat")} 編成を相談</button><button class="btn small" data-tbopen="own">${svgI("team")} 編成を組む</button>`:""}<button class="btn small" data-act="ownshare">${svgI("share")} 共有</button></div></div>
   <details class="ownheadbox"${OWNHEADOPEN?" open":""}><summary><span>所持率 <b>${all.p}%</b>（${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}）</span>${K==="c"?grpSum(gs):""}<span class="count">グラフを見る</span></summary>
   <div class="ownhead"><div class="ownrate"><small>所持率</small><b>${all.p}<span>%</span></b><span>${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}</span>${sub}</div>
   <div class="ownstars">${stars.map((n,i)=>`<div><span class="st">${"★".repeat(i+1)}</span><b>${n}</b></div>`).reverse().join("")}</div>
@@ -3799,7 +3805,7 @@ async function makeOwnImage(){
 }
 document.getElementById("dlgShare").addEventListener("click",async e=>{
   const b=e.target.closest("[data-share]");if(!b)return;const k=b.dataset.share;track("share",{method:k});
-  if(k==="native"){try{await navigator.share({files:[new File([SHARE.blob],SHARE.name,{type:"image/png"})],text:SHARE.text+"\n"+SHARE.link,title:"RxRwiki バベルTier表"});}catch(er){}return;}
+  if(k==="native"){try{await navigator.share(SHARE.blob?{files:[new File([SHARE.blob],SHARE.name,{type:"image/png"})],text:SHARE.text+"\n"+SHARE.link,title:SHARE.title}:{title:SHARE.text,text:SHARE.text+"\n"+SHARE.link});}catch(er){}return;}
   if(k==="x"){window.open(`https://x.com/intent/post?text=${encodeURIComponent(SHARE.text)}&url=${encodeURIComponent(SHARE.link)}`,"_blank","noopener");return;}
   if(k==="save"){const a=document.createElement("a");a.href=SHARE.url;a.download=SHARE.name;document.body.appendChild(a);a.click();a.remove();return;}
   if(k==="copyimg"){try{await navigator.clipboard.write([new ClipboardItem({"image/png":SHARE.blob})]);toast("画像をコピーしました。投稿欄に貼り付けられます");}catch(er){toast("コピーできませんでした。「画像を保存」を使ってください");}return;}
@@ -3809,17 +3815,14 @@ document.getElementById("dlgShare").addEventListener("click",async e=>{
 /* 共有リンク（?floor=種類|階層）で開いたときはその階層を表示 */
 /* ---------- リンクで共有：?char=キャラID ／ ?script=スクリプト名 ／ ?event=イベント名 ／ ?knight=騎士名 ／ ?floor=バベル種類|階層（封印戦は 封印戦|名前）／ ?tab=ctier ---------- */
 const LINKP={char:"char",script:"script",event:"event",knight:"knight",floor:"floor",tab:"tab"};
-const shareBtn=(k,v)=>`<button class="ibtn linkbtn2" data-sharelink="${k}|${esc(v)}" title="リンクを共有" aria-label="リンクを共有">${svgI("link")}<span class="lbl">リンクを共有</span></button>`;
+const shareBtn=(k,v)=>`<button class="ibtn linkbtn2" data-sharelink="${k}|${esc(v)}" title="共有" aria-label="共有">${svgI("share")}<span class="lbl">共有</span></button>`;
 function pageLinkBtn(){if(MODE==="admin")return "";if(ALLCTX())return shareBtn("tab","ctier");const f=curFloor();return f?shareBtn("floor",f.key):"";}
 function linkTitle(k,v){if(k==="char")return (CHMAP[v]?CHMAP[v].name:v);if(k==="floor"){const f=FLOORS.find(x=>x.key===v);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} ${f.floor}F`):v;}if(k==="tab")return "キャラクター全体Tier";if(k==="script"){const x=scOf(v);return x?x.name:v;}if(k==="event"){const x=eventOf(v);return x?x.name:v;}if(k==="knight"){const x=personOf(v);return x?x.name:v;}return v;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-sharelink]");if(!b)return;e.preventDefault();e.stopPropagation();
   const i=b.dataset.sharelink.indexOf("|"),k=b.dataset.sharelink.slice(0,i),v=b.dataset.sharelink.slice(i+1);
   shareUrl(location.origin+location.pathname+"?"+LINKP[k]+"="+encodeURIComponent(v),linkTitle(k,v)+" | RxRwiki");},true);
 /* スマホは共有メニュー、PCはコピー */
-async function shareUrl(url,title){
-  // url として渡すと、iPhone などの共有メニューの「コピー」がプレビュー付きのリンクになり、アプリによっては画像として貼られる。文字として渡す
-  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title,text:title+"\n"+url});return;}catch(er){if(er&&er.name==="AbortError")return;}}
-  try{await navigator.clipboard.writeText(url);toast("リンクをコピーしました");}catch(er){prompt("このリンクをコピーしてください",url);}}
+function shareUrl(url,title){showShare(null,String(title||"").replace(/ \| RxRwiki$/,""),url,"","共有");}
 /* ---------- 所持キャラの共有リンク ?own=コード&n=名前 ----------
    キャラの No ごとに 0〜5（0＝未所持、1〜5＝★の数）を 3bit ずつ、2人分を base64url の1文字に詰める（No が変わらない限り読める） */
 const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -3864,7 +3867,7 @@ function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);con
   <label class="oshl">課題（任意）<textarea id="oshMsg" class="autogrow" rows="1" maxlength="200" placeholder="例：ボスの全体攻撃で前線が崩れます">${esc(OSH.msg)}</textarea></label>
   <label class="oshl">名前（任意）<input id="oshName" maxlength="20" value="${esc(S.ownName||"")}" placeholder="例：ねぎ"></label>
   ${OSH.url?`<div class="oshres"><b>リンクを作りました</b><div class="addcol"><input id="oshUrl" readonly value="${esc(OSH.url)}"><button class="btn small" data-oshcopy="1">コピー</button></div></div>`:""}
-  <div class="foot"><button class="btn primary" data-oshgo="1">${svgI("link")} ${OSH.url?"もう一度送る":"リンクを送る"}</button></div>`);}
+  <div class="foot"><button class="btn primary" data-oshgo="1">${svgI("share")} ${OSH.url?"もう一度送る":"リンクを送る"}</button></div>`);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-oshtype],[data-oshfloor],[data-oshgo],[data-oshcopy],[data-ownhelp],[data-oshpick],[data-owngo],[data-ownret]");if(!b)return;const ds=b.dataset;
   const keep=()=>{if(!ds.oshcopy&&!ds.oshgo)OSH.url="";const n=document.getElementById("oshName"),m=document.getElementById("oshMsg"),sc=document.getElementById("oshSc");if(sc)OSH.sc=sc.checked;if(n)S.ownName=n.value.trim().slice(0,20);if(m)OSH.msg=m.value.trim().slice(0,200);};
   if(ds.ownhelp!==undefined){const f=curFloor();shareOwnLink(f?f.key:"");return;}
