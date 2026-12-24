@@ -1142,7 +1142,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
   body:not([data-tab="admin"]) #userTabs{display:none}
   body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
-  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs,body[data-tab="script"] #subTabs,body[data-tab="knight"] #subTabs,body[data-tab="sword"] #subTabs{position:absolute}
+  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs,body[data-tab="script"] #subTabs,body[data-tab="knight"] #subTabs,body[data-tab="sword"] #subTabs,body[data-tab="event"] #subTabs{position:absolute}
   body:not([data-tab="admin"]) .fjump{top:var(--hh);margin:0 -12px 10px}
   body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
@@ -1724,6 +1724,7 @@ function renderMain(){
   else if(tab==="script")renderScriptPage();
   else if(tab==="knight")renderKnightPage();
   else if(tab==="sword")renderSwordPage();
+  else if(tab==="event")renderEventPage();
   else if(tab==="knights")renderKnights();
   else if(tab==="events")renderEvents();
   else if(tab==="swords")renderSwords();
@@ -3201,14 +3202,14 @@ function openChar(id){
 /* ================= キャラ詳細のページ（タブ char、?char=ID） =================
    上にキャラの絵・名前、その下に くらべる・共有、ページの中へ飛ぶタブ（特徴・評価・ステータス・スキル・スクリプト。下へ進むとサブメニューと入れ替わって上に残る） */
 let PGID="",CPBACK=null;
-const PGTABS={char:"chars",script:"scripts",knight:"knights",sword:"swords"};
-const pgObj=(k,id)=>k==="char"?CHMAP[id]:k==="script"?scOf(id):k==="knight"?personOf(id):k==="sword"?(SWMAP[id]||SWORDS.find(y=>y.name===id)):null;
+const PGTABS={char:"chars",script:"scripts",knight:"knights",sword:"swords",event:"events"};
+const pgObj=(k,id)=>k==="char"?CHMAP[id]:k==="script"?scOf(id):k==="knight"?personOf(id):k==="sword"?(SWMAP[id]||SWORDS.find(y=>y.name===id)):k==="event"?eventOf(id):null;
 function goChar(id){return goPage("char",id);}
 function goPage(k,id){const o=pgObj(k,id);if(!o)return;id=k==="char"?id:o.id;
   document.querySelectorAll("dialog[open]").forEach(d=>{d._hp=0;if(d.id==="dlgDetail"){d._nb=1;DETAIL=null;DETPUSHED=false;}d.close();});
   if(!PGTABS[tab])CPBACK={tab,y:scrollY,floor:(tab==="tier"||tab==="seal"||tab==="ctier")?curFloor():null,rk:RK.t};
   track(k,{id});NAVSEQ++;PGID=id;tab=k;sel=null;render();window.scrollTo(0,0);}
-function cpBackLabel(){if(!CPBACK)return {char:"キャラ一覧",script:"スクリプト一覧",knight:"騎士",sword:"魔剣"}[tab]||"前のページ";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" "+CPBACK.floor.floor+"F"):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
+function cpBackLabel(){if(!CPBACK)return {char:"キャラ一覧",script:"スクリプト一覧",knight:"騎士",sword:"魔剣",event:"イベント"}[tab]||"前のページ";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" "+CPBACK.floor.floor+"F"):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
   for(const k in TOPS){const x=TOPS[k].find(([y])=>y===t||(t==="rank"&&y==="rank:"+CPBACK.rk));if(x)return x[1];}return "前のページ";}
 function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
@@ -3275,6 +3276,16 @@ function renderSwordPage(){const x=SWMAP[PGID]||SWORDS.find(y=>y.name===PGID);if
   const J=[["cpeff","効果",eff],["cpget","入手方法",get],["cpimg","画像",imgs]].filter(y=>y[2]);
   main.innerHTML=`<div class="cpage">${pgBack()}${pgHero(ft||sw,"center 20%",esc(x.yomi||""),esc(x.name),"")}${pgActs(null,x.id,"sword")}${pgJump(J)}
   ${pgSec("cpeff","効果",eff)}${pgSec("cpget","入手方法",get)}${pgSec("cpimg","画像",imgs)}</div>`;requestAnimationFrame(fjSpy);}
+function renderEventPage(){const ev=eventOf(PGID);if(!ev){tab="events";renderEvents();return;}const cs=ev.chars.map(id=>CHMAP[id]).filter(Boolean);
+  const info=`<p class="evdate">${svgI("cal")} ${evDates(ev)||"日程未登録"}</p>`+(ev.desc?`<p class="knprof">${esc(ev.desc)}</p>`:"");
+  const chars=cs.length?`<div class="ccards">${cs.map(charCard).join("")}</div>`:"";
+  const boss=ev.bosses.length?`<div class="evboss">${ev.bosses.map(b=>{const bm=bossOf(b);const nm=bm?bm.name:b;const im=BOSS[bm?bm.id:b];const fl=FLOORS.filter(f=>!f.seal&&(bm?f.bossId===bm.id:bnormI(f.boss)===bnormI(b)));
+    return `<div class="evbcard">${im?`<img src="${im}" alt="">`:'<span class="noimg"></span>'}<div><b>${esc(nm)}</b>${bm&&bm.desc?`<small>${esc(bm.desc)}</small>`:""}${fl.length?`<span class="evfl">${fl.map(f=>`<button class="chip" data-floor="${esc(f.key)}" data-go="1">${esc(f.type)} ${esc(f.floor)}F</button>`).join("")}</span>`:""}</div></div>`;}).join("")}</div>`:"";
+  const same=EVENTS.filter(x=>x!==ev&&bnormI(x.name.replace(/(復刻版?\d*|常設版?)$/,""))===bnormI(ev.name.replace(/(復刻版?\d*|常設版?)$/,"")));
+  const sm=same.length?`<div class="evrel">${same.sort((a,b)=>a.s-b.s).map(x=>`<button class="chip" data-event="${x.i}">${esc(x.name)}（${evd(x.start)}）</button>`).join("")}</div>`:"";
+  const J=[["cpinfo","概要",info],["cpchars",`実装キャラ（${cs.length}）`,chars],["cpboss","登場ボス",boss],["cpsame","同じイベント",sm]].filter(x=>x[2]);
+  main.innerHTML=`<div class="cpage">${pgBack()}${pgHero(EVTF[ev.id]||EVT[ev.id],"wide","",esc(ev.name),evBadges(ev))}${pgActs(null,ev.id,"event")}${pgJump(J)}
+  ${pgSec("cpinfo","概要",info)}${pgSec("cpchars",`実装キャラ（${cs.length}）`,chars)}${pgSec("cpboss","登場ボス",boss)}${pgSec("cpsame","同じイベントの開催",sm)}</div>`;requestAnimationFrame(fjSpy);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cpback],[data-cpmore]");if(!b)return;
   if(b.dataset.cpmore){const m=b.previousElementSibling;if(m)m.classList.add("all");b.remove();return;}
   if(CPBACK&&history.state&&history.state.cp)history.back();else{CPBACK=null;goSub(PGTABS[tab]||"chars");}});
@@ -3732,7 +3743,7 @@ function openSword(i){if(MODE!=="admin"){const x=SWORDS.find(y=>y.i===i);if(x)go
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sword]");if(!b)return;openSword(+b.dataset.sword);});
-function openEvent(i){document.getElementById("dlgDetail").classList.remove("cmpdlg");
+function openEvent(i){if(MODE!=="admin"){const x=EVENTS.find(y=>y.i===i);if(x)goPage("event",x.id);return;}document.getElementById("dlgDetail").classList.remove("cmpdlg");
   const ev=EVENTS.find(x=>x.i===i);if(!ev)return;const cs=ev.chars.map(id=>CHMAP[id]).filter(Boolean);
   let h=EVTF[ev.id]?`<img class="banner" src="${EVTF[ev.id]}" alt="">`:"";
   h+=`<h2>${esc(ev.name)}</h2><div class="evbs">${evBadges(ev)}</div><p class="evdate">${svgI("cal")} ${evDates(ev)||"日程未登録"}</p><div class="cdlinks">${shareBtn("event",ev.id)}</div>`;
@@ -3929,10 +3940,10 @@ document.getElementById("dlgShare").addEventListener("click",async e=>{
 });
 /* 共有リンク（?floor=種類|階層）で開いたときはその階層を表示 */
 /* ---------- リンクで共有：?char=キャラID ／ ?script=スクリプト名 ／ ?event=イベント名 ／ ?knight=騎士名 ／ ?floor=バベル種類|階層（封印戦は 封印戦|名前）／ ?tab=ctier ---------- */
-const LINKP={char:"char",script:"script",event:"event",knight:"knight",floor:"floor",tab:"tab"};
+const LINKP={char:"char",script:"script",event:"event",knight:"knight",sword:"sword",floor:"floor",tab:"tab"};
 const shareBtn=(k,v)=>`<button class="ibtn linkbtn2" data-sharelink="${k}|${esc(v)}" title="共有" aria-label="共有">${svgI("share")}<span class="lbl">共有</span></button>`;
 function pageLinkBtn(){if(MODE==="admin")return "";if(ALLCTX())return shareBtn("tab","ctier");const f=curFloor();return f?shareBtn("floor",f.key):"";}
-function linkTitle(k,v){if(k==="char")return (CHMAP[v]?CHMAP[v].name:v);if(k==="floor"){const f=FLOORS.find(x=>x.key===v);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} ${f.floor}F`):v;}if(k==="tab")return "キャラクター全体Tier";if(k==="script"){const x=scOf(v);return x?x.name:v;}if(k==="event"){const x=eventOf(v);return x?x.name:v;}if(k==="knight"){const x=personOf(v);return x?x.name:v;}return v;}
+function linkTitle(k,v){if(k==="char")return (CHMAP[v]?CHMAP[v].name:v);if(k==="floor"){const f=FLOORS.find(x=>x.key===v);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} ${f.floor}F`):v;}if(k==="tab")return "キャラクター全体Tier";if(k==="script"){const x=scOf(v);return x?x.name:v;}if(k==="event"){const x=eventOf(v);return x?x.name:v;}if(k==="knight"){const x=personOf(v);return x?x.name:v;}if(k==="sword"){const x=SWMAP[v];return x?x.name:v;}return v;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-sharelink]");if(!b)return;e.preventDefault();e.stopPropagation();
   const i=b.dataset.sharelink.indexOf("|"),k=b.dataset.sharelink.slice(0,i),v=b.dataset.sharelink.slice(i+1);
   shareUrl(location.origin+location.pathname+"?"+LINKP[k]+"="+encodeURIComponent(v),linkTitle(k,v)+" | RxRwiki");},true);
@@ -4047,7 +4058,7 @@ let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
   const c=q.get("char");if(c&&CHMAP[c]){tab="char";PGID=c;hit=true;}
   const sn=q.get("script");if(sn){const x=scOf(sn);if(x){tab="script";PGID=x.id;hit=true;}}
-  const en=q.get("event");if(en){const x=eventOf(en);if(x){tab="events";OPENLINK=()=>openEvent(x.i);hit=true;}}
+  const en=q.get("event");if(en){const x=eventOf(en);if(x){tab="event";PGID=x.id;hit=true;}}
   const kn=q.get("knight");if(kn&&personOf(kn)){tab="knight";PGID=personOf(kn).id;hit=true;}
   const sw=q.get("sword");if(sw){const x=SWMAP[sw]||SWORDS.find(y=>y.name===sw);if(x){tab="sword";PGID=x.id;hit=true;}}
   const tm=q.get("team");if(tm){OPENLINK=()=>openSharedTeam(tm);hit=true;}
@@ -4065,7 +4076,7 @@ function applyFloorParam(){applyLinkParam();try{const tp=new URLSearchParams(loc
    人が押して移ったときは履歴を足し（戻るボタンで前のページへ）、それ以外は置き換える。戻る・進むでは URL のページを開き直す */
 const URLTABS=["home","search","tips","guide","faq","updates","credits","own","sown","ctier","knights","events","chars","scripts","swords","rank","tier","sum","babel","feed","seal"];
 const TITLE0=document.title;let DETAIL=null,URLPOP=false,NAVPUSH=false,DETPUSHED=false,IGNOREPOP=false;
-const isDetQ=q=>/^\?(event|post)=/.test(q||"");
+const isDetQ=q=>/^\?(post)=/.test(q||"");
 document.addEventListener("click",()=>{NAVPUSH=true;},true);
 function urlState(){
   if(DETAIL&&document.getElementById("dlgDetail").open&&DETAIL.n===document.getElementById("detailBody").firstElementChild){const k=DETAIL.k,v=DETAIL.v;return {q:`?${k}=${encodeURIComponent(v)}`,t:DETAIL.t};}
@@ -4103,19 +4114,19 @@ function seoMeta(st){try{const q=new URLSearchParams(st.q),W="リバリバ（リ
 function syncUrl(){if(MODE==="admin"||URLPOP||!SITE_LOADED)return;try{const st=urlState();seoMeta(st);
   if(location.search===st.q)return;const u=location.pathname+st.q+location.hash;
   // 詳細を開いたときだけ履歴を足す（詳細から別の詳細へ移るときは置き換え）。閉じたときは「戻る」と同じにする
-  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet)&&!(PGTABS[tab]&&/^\?(char|script|knight|sword)=/.test(location.search));if(push)history.pushState(PGTABS[tab]?{cp:1}:null,"",u);else history.replaceState(history.state,"",u);
+  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet)&&!(PGTABS[tab]&&/^\?(char|script|knight|sword|event)=/.test(location.search));if(push)history.pushState(PGTABS[tab]?{cp:1}:null,"",u);else history.replaceState(history.state,"",u);
   if(isDetQ(st.q)&&!wasDet)DETPUSHED=push;NAVPUSH=false;}catch(e){}}
 // 詳細を開く関数に、URL の印を付ける
 // n＝そのとき詳細の中身の先頭の要素（ほかの画面＝キーワード一覧・比較などに入れ替わったら、ページのURLに戻す）
 const setDetail=(k,v,t)=>{DETAIL={k,v,t,n:document.getElementById("detailBody").firstElementChild};syncUrl();};
 new MutationObserver(()=>{if(DETAIL)queueMicrotask(syncUrl);}).observe(document.getElementById("detailBody"),{childList:true});
-{ const oe=openEvent;openEvent=function(i){const r=oe.apply(this,arguments);const x=EVENTS.find(y=>y.i===i);if(x)setDetail("event",x.id,x.name);return r;};
+{
  const opp=openPostById;openPostById=async function(pid){const r=await opp.apply(this,arguments);if(PCUR&&PCUR.id===pid&&document.getElementById("dlgDetail").open)setDetail("post",pid,PCUR.title||"攻略");return r;};}
 document.getElementById("dlgDetail").addEventListener("close",e=>{DETAIL=null;if(e.target._nb){e.target._nb=0;return;}if(URLPOP)return;if(DETPUSHED&&isDetQ(location.search)){DETPUSHED=false;IGNOREPOP=true;history.back();return;}syncUrl();});
 // 戻る・進む
 addEventListener("popstate",()=>{if(MODE==="admin"||!SITE_LOADED)return;if(IGNOREPOP){IGNOREPOP=false;const st=urlState();seoMeta(st);if(location.search!==st.q)history.replaceState(null,"",location.pathname+st.q+location.hash);return;}DETPUSHED=false;URLPOP=true;try{
   const q=new URLSearchParams(location.search),dl=document.getElementById("dlgDetail");
-  const det=["event","post"].find(k=>q.get(k));const pk=["char","script","knight","sword"].find(k=>q.get(k)&&pgObj(k,q.get(k)));const wasTab=tab;
+  const det=["post"].find(k=>q.get(k));const pk=["char","script","knight","sword","event"].find(k=>q.get(k)&&pgObj(k,q.get(k)));const wasTab=tab;
   if(dl.open){DETAIL=null;dl.close();}
   const fl=q.get("floor"),tp=q.get("tab"),tq=q.get("tip");TIPID="";
   if(pk){tab=pk;PGID=pk==="char"?q.get(pk):pgObj(pk,q.get(pk)).id;}
