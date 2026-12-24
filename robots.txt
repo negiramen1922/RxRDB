@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /tools/
+Disallow: /test/
 
 Sitemap: https://rxrwiki.com/sitemap.xml
