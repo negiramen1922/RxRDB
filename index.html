@@ -540,6 +540,7 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 .tcrit dl div{display:flex;gap:10px;align-items:baseline}
 .tcrit dt{flex:none;width:3.4em;text-align:center;color:#fff;font-family:var(--display);font-weight:700;font-style:italic;font-size:14px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .tcrit dd{margin:0;font-size:13px;line-height:1.5}
+.tcrit summary .tcat{float:right;font-weight:400;font-size:12px;color:var(--muted);letter-spacing:0}.tcrit .critnote{margin:0;padding:0 14px 8px;font-size:13px;color:var(--sub)}
 .tcrit .critedit{margin:0;padding:0 14px 12px}
 .critdlg .critrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
 .critdlg .critrow b{flex:none;width:3.4em;text-align:center;color:#fff;font-family:var(--display);font-style:italic;padding:4px 0;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
@@ -1127,6 +1128,8 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .ctcrit dt{flex:none;width:3.4em;text-align:center;color:#fff;font-family:var(--display);font-weight:700;font-style:italic;font-size:14px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .ctcrit dd{margin:0;font-size:13px;line-height:1.5}
 .ctbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px}
+.floorcard .head.fhd{display:flex;align-items:center;gap:14px;flex-wrap:nowrap}.fhd .bossimg{width:84px;height:84px;flex:none}.floorcard:not(.sealcard) .head.fhd{flex-wrap:nowrap}.floorcard:not(.sealcard) .head.fhd>div{flex:1 1 auto;min-width:0}.fhd .type{margin:0}.fhd .fhn{display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap}.fhd .num{font-size:40px!important;flex-direction:row!important;align-items:baseline;gap:6px}.fhd .num small{font-size:11px;letter-spacing:.25em}.fhd .type{font-size:12px;color:var(--muted)}.fhd h2{margin:2px 0 4px}
+.teams>.note-h{display:flex;align-items:center;gap:8px}.teams>.note-h .tbopenbtn{margin-left:auto}
 .ctbar .viewbar{margin:0;width:100%}
 .ctbar .tfilter{margin:0;width:100%;background:none;box-shadow:none;padding:0}
 .ctbar+.offnote.mine{font-size:12.5px;padding:6px 10px;margin:0 0 6px}
@@ -2288,7 +2291,7 @@ function renderTier(){
   const all=ALLCTX();
   if(!all&&!seal&&!FLOORS.some(x=>!x.seal)){patchMain(emptyBlock("babel"));return;}
   const f=curFloor();const P=place(f.key);
-  let h=all?"":viewSeg();
+  let h="";
   if(all){
     h+=`<div class="tierwrap allwrap"><section><div class="floorcard allcard"><div class="head"><div><h2>キャラクター全体Tier</h2><p class="sealboss">総合評価${OFFICIAL_AT&&!MINE()?`<span class="ctat">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}</p></div></div>
     <div class="fgrid"><div><details class="cthow"${S.critOpen?" open":""}><summary class="note-h">評価のしかた・評価基準</summary><p class="note-b">メインストーリー・バベル・封印戦・防衛戦・制圧戦など、いろいろなコンテンツでの<b>出番の多さ</b>・<b>使いやすさ</b>・<b>育成しても無駄になりにくいか</b>で総合的に評価しています。バベルの各階層の評価は「バベル」から見られます。</p><dl class="ctcrit">${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details></div><div>`;
@@ -2305,7 +2308,7 @@ function renderTier(){
   });
   h+=`</div><div class="base"></div></aside><section>`;
   h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="board">Tier表</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}${(f.waves||[]).length?`<button data-fjump="wavecard">WAVE情報</button>`:""}${f.all?"":`<button data-fjump="postsbox">みんなの攻略</button>`}</nav>`;
-  h+=`<div class="floorcard"><div class="head"><span class="num"><small>FLOOR</small>${esc(f.floor)}</span>${BOSS[f.bossId]?`<img class="bossimg" src="${BOSS[f.bossId]}" alt="">`:""}<div><div class="type">${esc(f.type)}</div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}`:""}</div></div>
+  h+=`<div class="floorcard"><div class="head fhd">${BOSS[f.bossId]?`<img class="bossimg" src="${BOSS[f.bossId]}" alt="">`:""}<div><div class="fhn"><span class="num"><small>FLOOR</small>${esc(f.floor)}</span><span class="type">${esc(f.type)}</span></div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}`:""}</div></div>
   <div class="fgrid"><div><p class="note-h">解析データ</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>`;
   }
   if(f.point)h+=clampBox("攻略のコツ",f.point,f.key+"|point");
@@ -2316,12 +2319,13 @@ function renderTier(){
   const tail=wavesHtml(f)+postsBoxHtml(f);
   if(!CH.length){h+=emptyBlock("chars")+`</section></div>`;patchMain(h);return;}
   const fits={};CH.forEach(c=>fits[c.id]=fit(c,f).score);
-  if(!all)h+=`<details class="tcrit"${S.critOpen?" open":""}><summary>評価基準</summary><dl>${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details>`;
-  const placed=Object.keys(P).length;
-  if(all)h+=`<div class="ctbar">${viewSeg()}${tierFilterBar()}</div>`+(MINE()?`<p class="offnote mine">キャラを選んでTierを押すか、ドラッグで配置。<b>この端末に保存</b>（運営のTier表は変わりません）</p>`:!placed&&!TIER_EDIT?`<p class="offnote">キャラクター全体Tierは準備中です。もうしばらくお待ちください。</p>`:"");
+  const placed=Object.keys(P).length,offc=placed&&!MINE()&&!TIER_EDIT;
+  if(!all)h+=`<details class="tcrit"${S.critOpen?" open":""}><summary>評価基準${offc&&OFFICIAL_AT?`<span class="tcat">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}</summary>${offc?`<p class="critnote">このTier表は運営メンバーが作成しています。キャラを押すと詳細が見られます。</p>`:""}<dl>${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details>`;
+  h+=`<div class="ctbar">${viewSeg()}${tierFilterBar()}</div>`;
+  if(all)h+=(MINE()?`<p class="offnote mine">キャラを選んでTierを押すか、ドラッグで配置。<b>この端末に保存</b>（運営のTier表は変わりません）</p>`:!placed&&!TIER_EDIT?`<p class="offnote">キャラクター全体Tierは準備中です。もうしばらくお待ちください。</p>`:"");
   else if(MINE())h+=`<p class="offnote mine">自分用のTier表です。キャラを選んでTierを押すか、ドラッグで配置できます。<b>このブラウザにだけ保存</b>され、運営のTier表には影響しません。</p>`;
-  else if(!TIER_EDIT)h+=`<p class="offnote">${placed?`このTier表は運営メンバーが作成しています。キャラを押すと詳細が見られます。${OFFICIAL_AT?`<span class="count">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}`:`${all?"キャラクター全体Tier":"この階層のTier表"}は準備中です。もうしばらくお待ちください。`}</p>`;
-  h+=(all?"":tierFilterBar())+`<div class="board" id="board">`;
+  else if(!TIER_EDIT&&!placed)h+=`<p class="offnote">${placed?`このTier表は運営メンバーが作成しています。キャラを押すと詳細が見られます。${OFFICIAL_AT?`<span class="count">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}`:`${all?"キャラクター全体Tier":"この階層のTier表"}は準備中です。もうしばらくお待ちください。`}</p>`;
+  h+=`<div class="board" id="board">`;
   TIERS.forEach((t,i)=>{
     const inT=rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)),fits);
     h+=`<div class="trow"><button class="tlabel" style="background:${TCOL[i]}" data-zone="${t}" aria-label="${t}に移動" title="${esc(tdesc(t,f.key))}"><span>${t}</span></button><div class="zone${sel?" armed":""}" data-zone="${t}">${inT.length?inT.map(e=>tile(e.c,f,fits,e)).join(""):`<span class="zhint">${esc(tdesc(t,f.key))}</span>`}</div></div>`;
@@ -2544,7 +2548,7 @@ function teamOneHtml(t,open,tk){if(tk&&TEAMOPEN.has(tk))open=true;const ms=t.mem
     <div class="tmbar">${tog}${hasOrd?`<span class="tmordn">右上の青い数字＝出撃順（出撃AUTOカスタマイズ）</span>`:""}${ho?`<span class="tmordn">グレー＝所持していない${hs?"キャラ・スクリプト":"キャラ"}</span>`:""}</div>${teamCardsHtml(ms,{nc,ns})}${swordLine(t.sword)}${t.comment?`<p class="note-b">${esc(t.comment)}</p>`:""}</details>`;}
 function teamsHtml(f){
   const ts=TEAMS[f.key]||[];
-  return `<div class="teams"><p class="note-h">編成例 ${ts.length?`<small class="count">（押すと開きます）</small>`:""}<button class="btn small tbopenbtn" data-tbopen="floor">🛠 自分で編成を組む</button></p>${ts.map(t=>teamOneHtml(t,false,f.key+"|"+t.name)).join("")}</div>`;
+  return `<div class="teams"><p class="note-h">編成例<button class="btn small tbopenbtn" data-tbopen="floor">🛠 自分で編成を組む</button></p>${ts.map(t=>teamOneHtml(t,false,f.key+"|"+t.name)).join("")}</div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tmv]");if(!b)return;TMV=b.dataset.tmv==="s"?"s":"c";try{localStorage.setItem("rxr-tmview",TMV);}catch(_){}
   document.querySelectorAll("details.team").forEach(d=>{d.classList.toggle("tv-c",TMV==="c");d.classList.toggle("tv-s",TMV==="s");d.querySelectorAll("[data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));});});
