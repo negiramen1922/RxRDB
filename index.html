@@ -1039,21 +1039,34 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 
 /* ---- スマホのヘッダー：☰メニュー（UI 見直し 2026-12）。上に固定し、ホームの一番上だけ大きく、スクロールすると細くなる ---- */
 .hmenu{display:none}
-.menudlg{width:min(560px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;border-radius:0;background:#f4f8ff;color:#0d1b3a;padding:0}
+.menudlg{width:min(560px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;border-radius:0;background:linear-gradient(180deg,#081634,#0b1d44);color:#fff;padding:0}
 .menudlg::backdrop{background:rgba(3,12,32,.55)}
-.mnhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;height:52px;padding:0 12px 0 16px;background:linear-gradient(90deg,#071433,#16336e);color:#fff}
+.mnhead{position:sticky;top:0;z-index:7;display:flex;align-items:center;height:62px;padding:0 16px;background:linear-gradient(90deg,#071433,#16336e);color:#fff}
 .mnhead b{font-size:15px;letter-spacing:.1em}
-.mnx{margin-left:auto;width:38px;height:34px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer;transform:skewX(-10deg)}
 #menuBody{padding:12px 14px 30px}
-.mnsearch{display:flex;width:100%;align-items:center;gap:8px;background:#fff;border:1px solid #c9d6ea;padding:11px 12px;color:#7a869e;font-size:14px;text-align:left;cursor:pointer}
+.mnsearch{display:flex;width:100%;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);padding:11px 12px;color:#9fb3d9;font-size:14px;text-align:left;cursor:pointer}
 .mnsearch svg{width:16px;height:16px;flex:none}
 .mntop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.mntop button{padding:12px 6px;font-weight:900;font-size:14px;cursor:pointer;border:1px solid #c9d6ea;background:#fff;color:#1565d8;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-.mntop button.on{background:linear-gradient(100deg,#0d3b8c,#1a86ff);color:#fff;border-color:transparent}
-.mngrp{margin:16px 2px 6px;font-size:12px;font-weight:800;color:#50607e;display:flex;align-items:center;gap:8px}.mngrp::after{content:"";flex:1;height:1px;background:#d5e0f0}
-.mngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.mngrid button{background:#fff;border:1px solid #d5e0f0;padding:11px 4px;font-size:13px;font-weight:800;color:#0d1b3a;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mngrid button.on{border-color:#1565d8;color:#1565d8;box-shadow:inset 0 -3px 0 #1565d8}
+.mntop button{display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 6px;font-weight:800;font-size:14px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#fff;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.mntop button.on{background:linear-gradient(100deg,#1565d8,#19b4ff);border-color:transparent}.mntop svg{width:18px;height:18px}
+.mncard{margin-top:14px;background:#0b1836;box-shadow:0 8px 22px rgba(0,0,0,.3);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.mnban{height:70px;background:linear-gradient(120deg,#0d3b8c,#1a86ff) center 25%/cover no-repeat;position:relative;display:flex;align-items:flex-end;padding:0 14px 8px;overflow:hidden}
+.mnban::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,24,54,.85) 15%,rgba(11,24,54,.05) 75%),linear-gradient(0deg,#0b1836,transparent 45%)}.mnban>*{position:relative}
+.mnban b{color:#fff;font-size:19px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.mnban .mnwm{position:absolute;right:-2px;top:8px;font:italic 900 30px/1 var(--display),Arial Black,sans-serif;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);transform:skewX(-8deg);white-space:nowrap;pointer-events:none}
+.mnrows{display:grid;grid-template-columns:1fr 1fr;padding:2px 0 8px}
+.mnrows button{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 12px;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;color:#fff;font-size:14px;text-align:left;position:relative;cursor:pointer;min-width:0}
+.mnrows button b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnrows .hri{width:26px;height:26px}.mnrows .hri svg{width:15px;height:15px}
+.mnrows button:hover{background:rgba(79,195,255,.1)}
+.mnrows button.hot,.mnmini.hot{background:linear-gradient(90deg,rgba(21,101,216,.35),transparent 90%)}
+.mnrows button.hot::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:#4fc3ff;box-shadow:0 0 10px #4fc3ff}
+.mnminis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mnmini{height:60px;border:0;background:#13307a center/cover no-repeat;position:relative;display:flex;align-items:flex-end;padding:8px 10px;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.mnmini::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,18,46,.92),rgba(6,18,46,.15))}.mnmini b{position:relative;color:#fff;font-size:14.5px;font-weight:900}
+.mnmini.hot{box-shadow:inset 0 -3px 0 #4fc3ff}
+.mngrp{margin:20px 2px 4px;font-size:12px;font-weight:800;color:#7f93ba;letter-spacing:.06em}
+.mnsite{display:flex;flex-wrap:wrap;gap:2px 16px;padding:2px}.mnsite button{border:0;background:none;padding:7px 0;font-size:13.5px;color:#cfe0ff;font-weight:700;cursor:pointer}
 @media (max-width:1199px),(pointer:coarse){
   body:not([data-tab="admin"]){--hh:52px;padding-top:98px}
   body[data-tab="home"]{padding-top:150px}
@@ -1296,7 +1309,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   <p class="hint" id="shareHint"></p>
   
 </div></dialog>
-<dialog id="dlgMenu" class="menudlg" aria-label="メニュー"><div class="mnhead"><b>メニュー</b><button class="mnx" data-mnclose aria-label="閉じる">✕</button></div><div id="menuBody"></div></dialog>
+<dialog id="dlgMenu" class="menudlg" aria-label="メニュー"><div class="mnhead"><b>メニュー</b><button class="btn small dlgx" data-mnclose aria-label="閉じる">✕</button></div><div id="menuBody"></div></dialog>
 <dialog id="dlgNews"><div class="dlg">
   <div class="newshead"><h2>お知らせ</h2></div>
   <div id="newsList"></div>
@@ -1608,10 +1621,22 @@ document.getElementById("subTabs").addEventListener("click",e=>{const b=e.target
 
 /* ---- スマホの☰メニュー（すべてのページ）。スクロールしたらヘッダーを細く ---- */
 const MENUG=[["キャラクター","chara"],["スクリプト","script"],["バベル","babel"],["封印戦・イベント・Tips",[["seal","封印戦"],["events","イベント"],["tips","Tips"]]],["このサイトのこと",[["guide","使い方ガイド"],["faq","Q&A"],["@news","お知らせ"],["updates","アップデート"],["credits","制作メンバー"],["@feedback","不具合・ご要望"]]]];
-function openMenu(){const cur=subKey();const b=(k,l)=>k[0]==="@"?`<button data-${k.slice(1)}="">${l}</button>`:`<button data-mnsub="${k}" class="${k===cur?"on":""}">${l}</button>`;
+/* メニュー（☰）：ホームと同じ紺のカード。キャラクター→スクリプト→バベルは絵の見出し＋2列の行、封印戦・イベント・Tips は絵の小さいカード、このサイトのことは文字リンク */
+const MNI={list:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',tier:'<path d="M4 6h16M4 12h11M4 18h6"/>',own:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="m8 12 3 3 5-6"/>',rank:'<path d="M6 20V10M12 20V4M18 20v-7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',home:'<path d="M3 11 12 4l9 7v9H3z"/>',sword:'<path d="M14 4h6v6L9 21l-6-6z"/>',post:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',sum:'<path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/>'};
+const MNIK={chars:"list",ctier:"tier",own:"own","rank:chars":"rank",knights:"user",scripts:"list",sown:"own","rank:scripts":"rank",swords:"sword",tier:"tier",sum:"sum",babel:"list",feed:"post"};
+const mnSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${MNI[k]||MNI.list}</svg>`;
+let MNIMG=null;
+function openMenu(){const cur=subKey();const rnd=a=>a.length?a[Math.floor(Math.random()*a.length)]:"";
+  if(!MNIMG)MNIMG={chara:rnd(CH.map(c=>BANNER[c.id]||IMG[c.id]).filter(Boolean)),script:rnd(SC.map(x=>SFULL[x.id]||SIMG[x.id]).filter(Boolean)),babel:HERO,
+    seal:SEALS.map(f=>SEALF[f.sid]||SEAL[f.sid]).find(Boolean)||"",events:rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean))};
+  const bg=u=>u?` style="background-image:url('${encU(u)}')"`:"";
+  const card=(k,wm,t)=>`<div class="mncard"><div class="mnban"${bg(MNIMG[k])}><span class="mnwm">${wm}</span><b>${t}</b></div><div class="mnrows">${TOPS[k].map(([sk,l])=>`<button data-mnsub="${sk}" class="${sk===cur?"hot":""}"><span class="hri">${mnSvg(MNIK[sk])}</span><b>${l}</b></button>`).join("")}</div></div>`;
+  const mini=(k,l)=>`<button class="mnmini${k===cur||(k==="seal"&&cur==="seal")?" hot":""}" data-mnsub="${k}"${bg(MNIMG[k])}><b>${l}</b></button>`;
   document.getElementById("menuBody").innerHTML=`<button class="mnsearch" data-gsearch="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>キャラ・スクリプト・階層をさがす</button>
-  <div class="mntop"><button data-mnsub="home" class="${tab==="home"?"on":""}">ホーム</button><button data-account="">ログイン／マイページ</button></div>
-  ${MENUG.map(([h,v])=>`<div class="mngrp">${h}</div><div class="mngrid">${(typeof v==="string"?TOPS[v]:v).map(([k,l])=>b(k,l)).join("")}</div>`).join("")}`;
+  <div class="mntop"><button data-mnsub="home" class="${tab==="home"?"on":""}">${mnSvg("home")}ホーム</button><button data-account="">${mnSvg("user")}ログイン</button></div>
+  ${card("chara","CHARACTERS","キャラクター")}${card("script","SCRIPTS","スクリプト")}${card("babel","BABEL","バベル")}
+  <div class="mnminis">${mini("seal","封印戦")}${EVENTS.length?mini("events","イベント"):""}${mini("tips","Tips")}</div>
+  <div class="mngrp">このサイトのこと</div><div class="mnsite"><button data-mnsub="guide">使い方ガイド</button><button data-mnsub="faq">Q&amp;A</button><button data-news="">お知らせ</button><button data-mnsub="updates">アップデート</button><button data-mnsub="credits">制作メンバー</button><button data-feedback="">不具合・ご要望</button></div>`;
   const d=document.getElementById("dlgMenu");if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{if(e.target.closest("[data-pchome]")){goSub("home");window.scrollTo(0,0);return;}if(e.target.closest("[data-menu]")){e.preventDefault();openMenu();return;}
   const d=document.getElementById("dlgMenu");if(!d||!d.open)return;
