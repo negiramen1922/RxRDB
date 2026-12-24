@@ -391,12 +391,12 @@ dialog.sheet.drag{animation:none;transition:none}
 .consult .cstxt{flex:1 1 220px;min-width:0}.consult b{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--accent-ink)}.consult b .ico{width:18px;height:18px}.consult p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
 .consult .csbtns{display:flex;gap:8px;margin-left:auto}
 .oshsum{border:1px solid var(--line);background:var(--field)}.oshrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}.oshrow:first-child{border-top:0}
-.oshk{width:5.5em;flex:none;font-size:12.5px;font-weight:800;color:var(--muted)}.oshrow>b{font-size:15px}.oshrow .aclink2{margin-left:auto}.oshv{flex:1 1 200px;min-width:0}.oshrow .oshchk{margin:0}
+.oshrow>b small{font-size:12px;color:var(--muted);font-weight:700}.oshrow{flex-wrap:nowrap!important}.oshrow>b{flex:1 1 auto;min-width:0}.oshrow .aclink2{flex:none}.oshk{width:7em;white-space:nowrap;font-size:12px!important;flex:none;font-size:12.5px;font-weight:800;color:var(--muted)}.oshrow>b{font-size:15px}.oshrow .aclink2{margin-left:auto}.oshv{flex:1 1 200px;min-width:0}.oshrow .oshchk{margin:0 0 0 auto}
 .sovreq2{margin:0 0 12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent)}
 .sovreq2 .srhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.srwho{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--muted)}.srwho .ico{width:15px;height:15px}
 .srfl{font-size:15px;font-weight:900;color:#fff;background:linear-gradient(100deg,#0d3b8c,#1a86ff);padding:3px 10px;transform:skewX(-8deg)}
 .srmsg{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink);white-space:pre-wrap}
-.sovhead>summary{padding:8px 12px!important;font-size:13.5px}.sovhead>summary b{font-size:16px}
+.sovcnt{display:flex;flex-wrap:wrap;gap:2px 16px}.sovcnt>span{white-space:nowrap}.sovhead>summary{padding:8px 12px!important;font-size:13.5px}.sovhead>summary b{font-size:16px}
 textarea.autogrow{resize:none;overflow:hidden;min-height:2.8em!important;line-height:1.5}
 .sovhero{padding:12px 14px;margin:0 0 12px;background:linear-gradient(100deg,#0d2a66,#1557c0);color:#fff}.sovhero p{margin:0;font-size:14.5px}.sovhero b{color:#fff}.sovhero .sovmsg{margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.12);font-size:13.5px}.sovhero .sovhow{margin-top:6px;font-size:12px;color:#b9cbea}
 .sovlh{margin-top:14px}.sovimp{text-align:center;margin:16px 0 4px}
@@ -3815,15 +3815,15 @@ function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);con
     <div class="oshwarn"><b>${svgI("warn")} まず持っているキャラを設定してください</b><p>キャラの画像を押していくだけです。終わったら上の「編成を組んでもらうに戻る」でここに戻れます。</p>
     <button class="btn primary oshgo" data-owngo="own">持っているキャラを設定する</button></div>
     `);return;}
-  const fixed=!OSH.pick&&OSH.floor,nOwn=Object.values(OWN()).filter(Boolean).length,nSc=Object.keys(S.sown||{}).length;
+  const fixed=!OSH.pick&&OSH.floor,cSt=ownStats(ownItems("c"),OWN()),sSt=ownStats(ownItems("s"),S.sown||{}),nSc=sSt.k;
   const pick=`<div class="seg oshseg"><button data-oshtype="" aria-pressed="${!t}">なし</button>${types.map(x=>`<button data-oshtype="${esc(x)}" aria-pressed="${t===x}">${esc(x)}</button>`).join("")}</div>
     ${fl.length?`<div class="oshfl">${fl.map(([k,l])=>`<button data-oshfloor="${esc(k)}" aria-pressed="${OSH.floor===k}">${esc(l)}</button>`).join("")}</div>`:""}`;
   setDlg("oshBody",`<h2>${OSH.floor||OSH.auto?"編成を相談する":"所持キャラを共有"}</h2>
   <p class="hint" style="margin:0 0 10px">リンクを送ると、相手はあなたの持っているキャラだけで編成を組んで、リンクで返せます。</p>
   <div class="oshsum">
     <div class="oshrow"><span class="oshk">階層</span>${fixed?`<b>${esc(floorName(OSH.floor))}</b><button class="aclink2" data-oshpick="1">変える</button>`:`<div class="oshv">${pick}${OSH.floor?"":`<p class="hint" style="margin:4px 0 0">選ばなくても送れます</p>`}</div>`}</div>
-    <div class="oshrow"><span class="oshk">所持キャラ</span><b>${nOwn}人</b><button class="aclink2" data-owngo="own">直す</button></div>
-    <div class="oshrow"><span class="oshk">スクリプト</span>${nSc?`<label class="oshchk"><input type="checkbox" id="oshSc" ${OSH.sc?"checked":""}> 入れる（${nSc}種類）</label>`:`<span class="count">未設定</span><button class="aclink2" data-owngo="sown">設定する</button>`}</div>
+    <div class="oshrow"><span class="oshk">所持キャラ</span><b>${cSt.k} <small>/ ${cSt.n}</small></b><button class="aclink2" data-owngo="own">直す</button></div>
+    <div class="oshrow"><span class="oshk">所持スクリプト</span>${nSc?`<b>${sSt.k} <small>/ ${sSt.n}</small></b><label class="oshchk"><input type="checkbox" id="oshSc" ${OSH.sc?"checked":""}> 送る</label>`:`<span class="count">未設定</span><button class="aclink2" data-owngo="sown">設定する</button>`}</div>
   </div>
   <label class="oshl">課題（任意）<textarea id="oshMsg" class="autogrow" rows="1" maxlength="200" placeholder="例：ボスの全体攻撃で前線が崩れます">${esc(OSH.msg)}</textarea></label>
   <label class="oshl">名前（任意）<input id="oshName" maxlength="20" value="${esc(S.ownName||"")}" placeholder="例：ねぎ"></label>
@@ -3861,7 +3861,7 @@ function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItem
   ${ask?`<div class="sovreq2"><div class="srhd"><span class="srwho">${svgI("user")} ${SOV.name?esc(SOV.name)+" さん":"共有した人"}から</span>${req?`<span class="srfl">${esc(floorName(SOV.floor))}</span>`:""}</div>${SOV.msg?`<p class="srmsg">${esc(SOV.msg)}</p>`:""}</div>`:""}
   ${req?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}
   ${ask?`<p class="note-h sovlh">共有された所持状況</p>`:""}
-  <details class="ownheadbox sovhead"${OWNHEADOPEN?" open":""}><summary><span>キャラ <b>${st.k}</b>人（${st.p}%）${SOV.so?`・スクリプト ${Object.keys(SOV.so).length}種類`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
+  <details class="ownheadbox sovhead"${OWNHEADOPEN?" open":""}><summary><span class="sovcnt"><span>所持キャラ <b>${st.k}</b> / ${st.n}</span>${SOV.so?`<span>所持スクリプト <b>${ownStats(ownItems("s"),SOV.so).k}</b> / ${SC.filter(x=>x.name&&!x.unrel).length}</span>`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
   <div class="ownhead sown"><div class="ownrate"><small>所持率</small><b>${st.p}<span>%</span></b><span>${st.k} / ${st.n} スタイル</span><span>キャラクター ${bOwned} / ${bases.length}</span>${hasOwn()?`<span>あなたも持っている：${both}</span>`:""}</div>
   <div class="ownbars"><div>${ATTRS.filter(a=>items.some(c=>c.attr===a)).map(a=>bar(a,ownStats(items.filter(c=>c.attr===a),o),ic(a))).join("")}</div><div>${ROLES.filter(a=>items.some(c=>c.role===a)).map(a=>bar(a,ownStats(items.filter(c=>c.role===a),o),ic(a))).join("")}</div>${grpBars(grpStats(items,o))}</div></div></details>
 
