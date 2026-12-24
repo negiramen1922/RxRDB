@@ -392,6 +392,12 @@ dialog.sheet.drag{animation:none;transition:none}
 .consult .csbtns{display:flex;gap:8px;margin-left:auto}
 .oshsum{border:1px solid var(--line);background:var(--field)}.oshrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}.oshrow:first-child{border-top:0}
 .oshk{width:5.5em;flex:none;font-size:12.5px;font-weight:800;color:var(--muted)}.oshrow>b{font-size:15px}.oshrow .aclink2{margin-left:auto}.oshv{flex:1 1 200px;min-width:0}.oshrow .oshchk{margin:0}
+.sovreq2{margin:0 0 12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent)}
+.sovreq2 .srhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.srwho{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--muted)}.srwho .ico{width:15px;height:15px}
+.srfl{font-size:15px;font-weight:900;color:#fff;background:linear-gradient(100deg,#0d3b8c,#1a86ff);padding:3px 10px;transform:skewX(-8deg)}
+.srmsg{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink);white-space:pre-wrap}
+.sovhead>summary{padding:8px 12px!important;font-size:13.5px}.sovhead>summary b{font-size:16px}
+textarea.autogrow{resize:none;overflow:hidden;min-height:2.8em!important;line-height:1.5}
 .sovhero{padding:12px 14px;margin:0 0 12px;background:linear-gradient(100deg,#0d2a66,#1557c0);color:#fff}.sovhero p{margin:0;font-size:14.5px}.sovhero b{color:#fff}.sovhero .sovmsg{margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.12);font-size:13.5px}.sovhero .sovhow{margin-top:6px;font-size:12px;color:#b9cbea}
 .sovlh{margin-top:14px}.sovimp{text-align:center;margin:16px 0 4px}
 dialog>.shx{position:absolute;right:14px;top:14px;z-index:6}dialog.hasx>:not(.shx)>:first-child{margin-right:48px}
@@ -1398,7 +1404,7 @@ const RANKS=["KING","QUEEN","FORTRESS","KNIGHT","WIZARD","JOKER"];
 const ORDERS=["ブレイドライン","千紫","MAZE LABORATORY","第六起源魔術教会","リンドヴルム","オッター貿易","アクシオンゲート","ORANGE","星の夢の終わりに"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* サイト用の線画アイコン（絵文字の代わり。文字の色に合わせる）。svgI("bookmark") など */
-const ICOS={bookmark:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',bookmarked:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="currentColor"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>',
+const ICOS={chat:'<path d="M4 5h16v11H9l-5 4z"/>',pin:'<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',cake:'<path d="M4 20h16v-8H4z"/><path d="M4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0"/><path d="M12 12V8"/><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/>',mail:'<rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/>',info:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',hand:'<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L9 14"/>',bookmark:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',bookmarked:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z" fill="currentColor"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>',
   pen:'<path d="M4 20h4.2L19.5 8.7l-4.2-4.2L4 15.8z"/><path d="M13.6 6.2l4.2 4.2"/>',plus:'<path d="M12 5v14M5 12h14"/>',
   link:'<path d="M10.2 13.8a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
   camera:'<path d="M4 8.5h3.2l1.8-3h6l1.8 3H20v11H4z"/><circle cx="12" cy="13.6" r="3.4"/>',
@@ -1463,7 +1469,7 @@ function fjSpy(){const n=document.querySelector("#main .fjump");if(!n)return;con
   cur=cur||bs[0];bs.forEach(x=>x.classList.toggle("on",x===cur));}
 let FJRAF=0;addEventListener("scroll",()=>{if(FJRAF)return;FJRAF=requestAnimationFrame(()=>{FJRAF=0;fjSpy();});},{passive:true});
 function wavesHtml(f){const w=(f&&f.waves)||[];if(!w.length)return "";
-  return `<div class="floorcard wavecard"><p class="note-h">🌊 WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvlist">${w.map((x,i)=>`<div class="wv"><b class="wvn">WAVE ${i+1}</b><div class="wvb">${x.f?clampBox("特徴",x.f,f.key+"|w"+i+"f"):""}${x.t?clampBox("立ち回りのコツ",x.t,f.key+"|w"+i+"t"):""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;}
+  return `<div class="floorcard wavecard"><p class="note-h">${svgI("wave")} WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvlist">${w.map((x,i)=>`<div class="wv"><b class="wvn">WAVE ${i+1}</b><div class="wvb">${x.f?clampBox("特徴",x.f,f.key+"|w"+i+"f"):""}${x.t?clampBox("立ち回りのコツ",x.t,f.key+"|w"+i+"t"):""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;}
 function buildModels(){
   const d=data("chars");
   const iId=Math.max(0,colOf(d,["ID","キャラID"])>=0?colOf(d,["ID","キャラID"]):colOf(d,["キャラ名","名前"]));
@@ -1724,7 +1730,7 @@ function renderHome(){
   </div>
   <div class="hbox hposts"><div class="hphead"><h3>${svgI("pen")} 新着のみんなの攻略</h3><button class="aclink2" data-gosub="feed">みんなの投稿へ ›</button></div><div data-hposts>${HP.list?"":'<p class="count">読み込んでいます…</p>'}</div></div>
   <div class="hgrid2">
-    <div class="hbox"><h3>お知らせ</h3>${news.length?news.map(n=>`<button class="hnews" data-news><span class="ndate">${fmtDate(n.date)}</span><b>${n.pin?"📌 ":""}${esc(n.title||"")}</b></button>`).join(""):'<p class="count">お知らせはまだありません。</p>'}<button class="btn small" data-news>すべて見る</button></div>
+    <div class="hbox"><h3>お知らせ</h3>${news.length?news.map(n=>`<button class="hnews" data-news><span class="ndate">${fmtDate(n.date)}</span><b>${n.pin?svgI("pin")+" ":""}${esc(n.title||"")}</b></button>`).join(""):'<p class="count">お知らせはまだありません。</p>'}<button class="btn small" data-news>すべて見る</button></div>
     <div class="hbox hlinks"><h3>はじめての方へ・サポート</h3>
       <button data-gosub="guide">${hli("guide")}<b>使い方ガイド</b><span>Tier表の見方、自分のTier表の作り方など</span></button>
       <button data-gosub="faq">${hli("faq")}<b>Q&amp;A</b><span>よくある質問</span></button>
@@ -1923,7 +1929,7 @@ function renderFaq(){
   main.innerHTML=`<section class="doc"><div class="toolbar"><h2><small>Q&amp;A</small>よくある質問</h2></div>
   ${DOCS.faq.length?"":'<div class="empty"><h2>準備中です</h2></div>'}
   ${DOCS.faq.map(x=>`<details class="faq"><summary>${esc(x.q)}</summary><div class="faqa">${docHtml(x.a)}</div></details>`).join("")}
-  <div class="hbox hlinks" style="margin-top:16px"><button data-feedback><b>✉ 解決しないときはお問い合わせ</b><span>不具合・データの間違い・ご要望を送れます</span></button></div></section>`;
+  <div class="hbox hlinks" style="margin-top:16px"><button data-feedback><b>${svgI("mail")} 解決しないときはお問い合わせ</b><span>不具合・データの間違い・ご要望を送れます</span></button></div></section>`;
 }
 document.addEventListener("click",e=>{
   if(MODE==="admin")return;
@@ -2160,7 +2166,7 @@ function scriptCard(s){const img=SFULL[s.id]||SIMG[s.id];
 
 /* 運用メモの入力（Tier表の編集ができるとき＝自分用Tier表・管理画面の運営Tier表） */
 function openTNote(k){const f=curFloor();if(!f)return;const e=eparse(k);const c=CHMAP[e.id];if(!c)return;
-  document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>💬 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}）</p>
+  document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>${svgI("chat")} 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}）</p>
   <textarea id="tnText" placeholder="このキャラのこの階層での使い方・運用方法（置き場所、スキルを使うタイミング、相性の良い編成など）">${esc(tnote(f.key,k))}</textarea>
   <p class="hint">${MINE()?"自分用のメモです。このブラウザにだけ保存されます。":"運営Tier表のメモです。保存すると公開サイトにそのまま出ます。"}空にして保存すると消えます。</p>
   <div class="foot"><button class="btn primary" data-tnsave="${esc(k)}">保存</button></div></div>`;
@@ -2422,7 +2428,7 @@ function renderTier(){
   {const ns=TIERS.flatMap(t=>rowSort(f.key,entries(P).filter(e=>e.t===t&&tierShow(e.c)&&tnote(f.key,e.k)),fits));
    // キャラごとに1行。最初はアイコンと名前だけで、押すとその行のメモが開く（開いた行は TNROW に覚える）
    if(ns.length)h+=`<details class="tnotes"${TNOPEN?" open":""}><summary><h3>キャラごとの使い方のコツ <span class="count">${ns.length}</span><small class="count tnhint">キャラを押すとメモが開きます</small></h3></summary><div class="tnlist">${ns.map(e=>{const rk=f.key+"|"+e.k;return `<details class="tnrow" data-tnrow="${esc(rk)}"${TNROW.has(rk)?" open":""}><summary><span class="tnic">${IMG[e.id]?`<img src="${IMG[e.id]}" alt="">`:`<span class="noth">${esc([...e.c.name][0]||"")}</span>`}${badge(e.t)}</span><span class="tnn"><b>${esc(e.c.name)}</b>${e.star?` <small>★${esc(e.star)}</small>`:""}</span></summary><div class="tnbody"><p>${esc(tnote(f.key,e.k)).replace(/\n/g,"<br>")}</p><div class="tnacts"><button class="btn small" data-detail="${esc(e.id)}">キャラの詳細</button>${CANEDIT()?`<button class="btn small" data-tnedit="${esc(e.k)}">編集</button>`:""}</div></div></details>`;}).join("")}</div></details>`;
-   else if(CANEDIT())h+=`<p class="hint">キャラを選んで下のバーの「💬 使い方のコツ」から、そのキャラの使い方・運用方法を書けます。</p>`;}
+   else if(CANEDIT())h+=`<p class="hint">キャラを選んで下のバーの「使い方のコツ」から、そのキャラの使い方・運用方法を書けます。</p>`;}
   if(!CANEDIT()){h+=tail+`</section></div>`;patchMain(h);bindMemo(f);return;}
   const placedIds=new Set(entries(P).map(e=>e.id));
   let list=CH.filter(c=>!placedIds.has(c.id));
@@ -2456,7 +2462,7 @@ const starLabel=st=>st?"★"+st:"";
 function tile(c,f,fits,e){
   const img=IMG[c.id];
   const k=e?e.k:c.id,st=e?e.star:"";
-  return `<button class="tile ticon${limDim(c)}" draggable="${CANEDIT()}" data-id="${esc(k)}" aria-pressed="${sel===k}" style="--gc:${attrColor(c.attr)}" title="${esc(c.name)}${st?" "+starLabel(st):""}（${esc(c.attr)}・${esc(c.role)}）" aria-label="${esc(c.name)}${st?" "+starLabel(st):""}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="nm">${esc(c.name)}</span>`}${st?`<span class="tstar">★${esc(st)}</span>`:""}${f&&tnote(f.key,k)?'<span class="tnb" title="使い方のコツあり">💬</span>':""}</button>`;
+  return `<button class="tile ticon${limDim(c)}" draggable="${CANEDIT()}" data-id="${esc(k)}" aria-pressed="${sel===k}" style="--gc:${attrColor(c.attr)}" title="${esc(c.name)}${st?" "+starLabel(st):""}（${esc(c.attr)}・${esc(c.role)}）" aria-label="${esc(c.name)}${st?" "+starLabel(st):""}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="nm">${esc(c.name)}</span>`}${st?`<span class="tstar">★${esc(st)}</span>`:""}${f&&tnote(f.key,k)?'<span class="tnb" title="使い方のコツあり">'+svgI("chat")+'</span>':""}</button>`;
 }
 function ptile(c){
   const img=IMG[c.id];
@@ -2492,7 +2498,7 @@ function renderActionBar(){
   const stars=cur?`<span class="abstars"><small>星</small>${["",1,2,3,4,5].map(n=>`<button class="btn small ghost-dark" data-star="${n}" aria-pressed="${String(n)===se.star}">${n?"★"+n:"なし"}</button>`).join("")}<button class="btn small ghost-dark" data-act="addstar" title="同じキャラを星違いでもう1枠置く">＋星違い</button></span>`:"";
   const lr=cur?`<span class="abstars"><small>並び</small><button class="btn small ghost-dark" data-act="tleft" aria-label="左へ">◀</button><button class="btn small ghost-dark" data-act="tright" aria-label="右へ">▶</button></span>`:"";
   bar.innerHTML=`<b>${esc(CHMAP[se.id].name)}${se.star?" ★"+esc(se.star):""}</b>`+TIERS.map((t,i)=>`<button class="tb" style="background:${TCOL[i]};${cur===t?"outline:2px solid #fff;outline-offset:-3px":""}" data-moveto="${t}">${t}</button>`).join("")+
-  lr+stars+(cur?`<button class="btn small ghost-dark" data-tnedit="${esc(sel)}">💬 使い方のコツ${tnote(curFloor().key,sel)?" ✓":""}</button>`:"")+`<button class="btn small ghost-dark" data-moveto="">未配置へ</button><button class="btn small ghost-dark" data-detail="${esc(se.id)}">詳細</button><button class="btn small ghost-dark" data-act="unsel" aria-label="選択解除">✕</button>`;
+  lr+stars+(cur?`<button class="btn small ghost-dark" data-tnedit="${esc(sel)}">${svgI("chat")} 使い方のコツ${tnote(curFloor().key,sel)?" ✓":""}</button>`:"")+`<button class="btn small ghost-dark" data-moveto="">未配置へ</button><button class="btn small ghost-dark" data-detail="${esc(se.id)}">詳細</button><button class="btn small ghost-dark" data-act="unsel" aria-label="選択解除">✕</button>`;
   bar.classList.remove("hidden");
 }
 
@@ -2748,12 +2754,12 @@ function floorInfoHtml(key,pool,label){const f=floorObj(key);if(!f)return "";con
   const ts=TEAMS[key]||[];const W=f.seal?"封印戦":"階層";
   // 邪魔にならないよう、情報・編成例・Tier表はそれぞれ閉じたトグル（開いた状態は FLOPEN）
   const box=(id,sum,inner)=>`<details class="flinfo" data-fl="${esc(fk+"|"+id)}"${FLOPEN.has(fk+"|"+id)?" open":""}><summary>${sum}</summary><div class="flbody">${inner}</div></details>`;
-  return `<div class="flinfos">`+box("info",`📋 ${f.seal?"ステージ効果":"解析データ"}・攻略のコツ`,
+  return `<div class="flinfos">`+box("info",`${svgI("info")} ${f.seal?"ステージ効果":"解析データ"}・攻略のコツ`,
     `<p class="flboss">${BOSS[f.bossId]||BOSS[f.boss]?`<img src="${BOSS[f.bossId]||BOSS[f.boss]}" alt="">`:""}<span><b>${esc(f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}</b>${f.boss?` ${esc(f.boss)}`:""}${f.attr?` <span class="count">（推奨 ${esc(f.attr)}）</span>`:""}</span></p>
     ${ef?`<p class="note-h">${f.seal?"ステージ効果":"解析データ"}</p><ul class="effects">${ef}</ul>`:""}
     ${f.point?`<p class="note-h">攻略のコツ</p><p class="note-b">${esc(f.point)}</p>`:""}${(f.waves||[]).length?`<p class="note-h">WAVE情報（全${f.waves.length} wave）</p>${f.waves.map((x,i)=>`<p class="note-b"><b>WAVE ${i+1}</b>${x.f?`\n${esc(x.f)}`:""}${x.t?`\n【立ち回り】${esc(x.t)}`:""}</p>`).join("")}`:""}${f.comment?`<p class="note-h">コメント</p><p class="note-b">${esc(f.comment)}</p>`:""}${!ef&&!f.point&&!f.comment?'<p class="count">まだ情報がありません</p>':""}`)
-  +box("teams",`🧩 クリア編成例 <small class="count">${ts.length}件</small>`,ts.length?ts.map(t=>teamOneHtml(t,false,"fi|"+key+"|"+t.name)).join(""):`<p class="count">この${W}の編成例はまだありません</p>`)
-  +box("tier",`📊 運営Tier表${pool&&rows.length?` <small class="count">グレー＝未所持</small>`:""}`,rows.length?`<div class="fltier">${rows.map(([t,ks])=>`<div><b class="t-${esc(t)}">${esc(t)}</b><span>${ks.map(k=>{const e=eparse(k),c=CHMAP[e.id];if(!c)return "";return `<span class="fltc${pool&&!pool[c.id]?" tmnot":""}" title="${esc(c.name)}${e.star?" ★"+e.star:""}">${cth(c)}${e.star?`<i>★${esc(e.star)}</i>`:""}</span>`;}).join("")}</span></div>`).join("")}</div>`:`<p class="count">この${W}の運営Tier表はまだありません</p>`)
+  +box("teams",`${svgI("team")} クリア編成例 <small class="count">${ts.length}件</small>`,ts.length?ts.map(t=>teamOneHtml(t,false,"fi|"+key+"|"+t.name)).join(""):`<p class="count">この${W}の編成例はまだありません</p>`)
+  +box("tier",`${svgI("tier")} 運営Tier表${pool&&rows.length?` <small class="count">グレー＝未所持</small>`:""}`,rows.length?`<div class="fltier">${rows.map(([t,ks])=>`<div><b class="t-${esc(t)}">${esc(t)}</b><span>${ks.map(k=>{const e=eparse(k),c=CHMAP[e.id];if(!c)return "";return `<span class="fltc${pool&&!pool[c.id]?" tmnot":""}" title="${esc(c.name)}${e.star?" ★"+e.star:""}">${cth(c)}${e.star?`<i>★${esc(e.star)}</i>`:""}</span>`;}).join("")}</span></div>`).join("")}</div>`:`<p class="count">この${W}の運営Tier表はまだありません</p>`)
   +`</div>`;}
 /* ---------- 自分のTier表をリンクで共有：?tl=コード（{v,f:階層キー,r:[[Tier,[キー…]]…]} を JSON→base64url。並びは見えている順）。
    スマホの共有メニューは押した直後でないと開けないので、圧縮せずにその場で作る ---------- */
@@ -2996,11 +3002,17 @@ function renderRank(){
 /* 下から出る画面：dl を下から出る形にする（always＝PC でも。でなければスマホ・タブレット・幅1199px以下のとき）。
    上の帯（白い線）を下へ引くと閉じる。close() は閉じるアニメーションのあとで本当に閉じる */
 const SHEETMQ=matchMedia("(max-width:1199px),(pointer:coarse)");
+/* 入力に合わせて高さが変わる欄（textarea.autogrow） */
+const agrow=t=>{t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";};
+document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches("textarea.autogrow"))agrow(e.target);});
 /* 下から出る画面の右上の ✕（中身を描き直しても付け直す。下へ引いて閉じるのもそのまま） */
 function sheetX(dl){const add=()=>{const cur=dl.querySelector(":scope>.shx");if(dl.id==="dlgCrop"||dl.querySelector(".dlgx:not(.shx),.mnx")){cur?.remove();dl.classList.remove("hasx");return;}dl.classList.add("hasx");if(cur)return;
     const b=document.createElement("button");b.type="button";b.className="btn small dlgx shx";b.setAttribute("aria-label","閉じる");b.title="閉じる";b.textContent="✕";b.onclick=()=>dl.close();dl.appendChild(b);};
   add();if(!dl._shxo){dl._shxo=new MutationObserver(add);dl._shxo.observe(dl,{childList:true,subtree:true});}}
-{const P0=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){P0.call(this);try{sheetX(this);}catch(e){}};}
+{const P0=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){
+  /* 画面はすべて下から出す形にそろえる（メニューは横から・管理画面の切り抜きは真ん中のまま） */
+  if(!this._sheet&&MODE!=="admin"&&!this.classList.contains("menudlg")&&this.id!=="dlgCrop"){sheetize(this,1);return this.showModal();}
+  P0.call(this);try{sheetX(this);}catch(e){}};}
 function sheetize(dl,always){if(!dl||dl._sheet)return;dl._sheet=1;const P=HTMLDialogElement.prototype;
   dl.showModal=function(){if(this._ct){clearTimeout(this._ct);this._ct=0;this.classList.remove("shut");return;}
     this.classList.toggle("sheet",!!(always||SHEETMQ.matches));this.style.transform="";P.showModal.call(this);sheetX(this);};
@@ -3566,7 +3578,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sword]");i
 function openEvent(i){document.getElementById("dlgDetail").classList.remove("cmpdlg");
   const ev=EVENTS.find(x=>x.i===i);if(!ev)return;const cs=ev.chars.map(id=>CHMAP[id]).filter(Boolean);
   let h=EVTF[ev.id]?`<img class="banner" src="${EVTF[ev.id]}" alt="">`:"";
-  h+=`<h2>${esc(ev.name)}</h2><div class="evbs">${evBadges(ev)}</div><p class="evdate">📅 ${evDates(ev)||"日程未登録"}</p><div class="cdlinks">${shareBtn("event",ev.id)}</div>`;
+  h+=`<h2>${esc(ev.name)}</h2><div class="evbs">${evBadges(ev)}</div><p class="evdate">${svgI("cal")} ${evDates(ev)||"日程未登録"}</p><div class="cdlinks">${shareBtn("event",ev.id)}</div>`;
   if(ev.desc)h+=`<p class="knprof">${esc(ev.desc)}</p>`;
   if(cs.length)h+=`<h3>実装キャラ（${cs.length}）</h3><div class="ccards">${cs.map(charCard).join("")}</div>`;
   if(ev.bosses.length){h+=`<h3>登場ボス</h3><div class="evboss">${ev.bosses.map(b=>{const bm=bossOf(b);const nm=bm?bm.name:b;const im=BOSS[bm?bm.id:b];const fl=FLOORS.filter(f=>!f.seal&&(bm?f.bossId===bm.id:bnormI(f.boss)===bnormI(b)));
@@ -3588,10 +3600,10 @@ const KN_RANK=["KING","QUEEN","FORTRESS","KNIGHT","WIZARD","JOKER"];
 /* 顔アイコンはキャラ（DEFAULT スタイル）のサムネイルを優先。立ち絵は全身のシートなので、無いときだけ立ち絵から切り抜いたもの */
 const knFace=k=>IMG[`${k.id}_DEFAULT`]||CH.filter(c=>c.base===k.id).map(c=>IMG[c.id]).find(Boolean)||KN[k.id]||"";
 const knStyles=k=>CH.filter(c=>c.base===k.id).sort((a,b)=>a.date-b.date);
-function knCard(k){const f=knFace(k);return `<button class="kncard" data-knight="${esc(k.id)}">${f?`<img src="${f}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span><b>${esc(k.name)}</b><small>${esc(k.kana)}</small><span class="kntags">${k.order?`<span title="${esc(k.order)}">${ic(k.order,"ord")||esc(k.order)}</span>`:""}${k.rank?`<span>${ic(k.rank)}${esc(k.rank)}</span>`:""}${k.bday?`<span class="knbd">🎂 ${esc(k.bday)}</span>`:""}</span></span></button>`;}
+function knCard(k){const f=knFace(k);return `<button class="kncard" data-knight="${esc(k.id)}">${f?`<img src="${f}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span><b>${esc(k.name)}</b><small>${esc(k.kana)}</small><span class="kntags">${k.order?`<span title="${esc(k.order)}">${ic(k.order,"ord")||esc(k.order)}</span>`:""}${k.rank?`<span>${ic(k.rank)}${esc(k.rank)}</span>`:""}${k.bday?`<span class="knbd">${svgI("cake")} ${esc(k.bday)}</span>`:""}</span></span></button>`;}
 function jstToday(){const d=new Date(Date.now()+9*3600e3);return {m:d.getUTCMonth()+1,d:d.getUTCDate(),y:d.getUTCFullYear()};}
 function daysUntil(k){const t=jstToday();const now=Date.UTC(t.y,t.m-1,t.d);let b=Date.UTC(t.y,k.bm-1,k.bd);if(b<now)b=Date.UTC(t.y+1,k.bm-1,k.bd);return Math.round((b-now)/864e5);}
-function bdCard(k,left){const f=knFace(k);const n=daysUntil(k);return `<button class="bdcard${n===0?" today":""}" data-knight="${esc(k.id)}"><span class="bdd">${k.bm}/${k.bd}</span>${f?`<img src="${f}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span><b>${esc(k.name)}</b>${n===0?' 🎂<small class="bdleft">今日が誕生日！</small>':left?`<small class="bdleft">あと${n}日</small>`:`<small class="bdleft">${esc(k.order||"")}</small>`}</span></button>`;}
+function bdCard(k,left){const f=knFace(k);const n=daysUntil(k);return `<button class="bdcard${n===0?" today":""}" data-knight="${esc(k.id)}"><span class="bdd">${k.bm}/${k.bd}</span>${f?`<img src="${f}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span><b>${esc(k.name)}</b>${n===0?' '+svgI("cake")+'<small class="bdleft">今日が誕生日！</small>':left?`<small class="bdleft">あと${n}日</small>`:`<small class="bdleft">${esc(k.order||"")}</small>`}</span></button>`;}
 function renderKnights(){
   if(!PEOPLE.length){main.innerHTML=`<div class="empty"><h2>騎士のデータがまだありません</h2><p>運営がデータを登録すると、ここに表示されます。</p></div>`;return;}
   let h=`<div class="toolbar"><h2><small>KNIGHTS</small>騎士</h2><div class="seg"><button data-kview="list" aria-pressed="${KNFL.view==="list"}">騎士一覧</button><button data-kview="bday" aria-pressed="${KNFL.view==="bday"}">誕生日一覧</button></div>`;
@@ -3620,7 +3632,7 @@ function openKnight(name){document.getElementById("dlgDetail").classList.remove(
   const cell=(l,val)=>`<div><small>${esc(l)}</small><span>${val||'<span class="dash">—</span>'}</span></div>`;
   let h=KNF[k.id]?`<img class="knart" src="${KNF[k.id]}" alt="">`:"";
   h+=`<div class="knhead">${f?`<img src="${f}" alt="">`:""}<div><div class="type">KNIGHT</div><h2>${esc(k.name)}</h2><small class="count">${esc(k.kana)}</small><div class="cdlinks" style="margin-top:6px">${shareBtn("knight",k.id)}</div></div></div>
-  <div class="prof">${cell("騎士団",k.order?`${ic(k.order,"ord")} ${esc(k.order)}`:"")}${cell("階級",k.rank?`${ic(k.rank)} ${esc(k.rank)}`:"")}${cell("性別",esc(k.gender))}${cell("誕生日",k.bday?esc(k.bday)+(k.bm&&daysUntil(k)===0?" 🎂":""):"")}${cell("CV",esc(k.cv))}</div>`;
+  <div class="prof">${cell("騎士団",k.order?`${ic(k.order,"ord")} ${esc(k.order)}`:"")}${cell("階級",k.rank?`${ic(k.rank)} ${esc(k.rank)}`:"")}${cell("性別",esc(k.gender))}${cell("誕生日",k.bday?esc(k.bday)+(k.bm&&daysUntil(k)===0?" "+svgI("cake"):""):"")}${cell("CV",esc(k.cv))}</div>`;
   if(k.profile)h+=`<h3>プロフィール</h3><p class="knprof">${esc(k.profile)}</p>`;
   if(st.length)h+=`<h3>スタイル（${st.length}）</h3><div class="ccards">${st.map(charCard).join("")}</div>`;
   h+=`<div class="foot"><button class="btn" data-kgo="knights">騎士一覧へ</button></div>`;
@@ -3701,7 +3713,7 @@ function renderOwn(){
   const attrs=K==="s"?["SSR","SR","R"].filter(a=>items.some(c=>c.rar===a)):ATTRS.filter(a=>items.some(c=>c.attr===a)),roles=[...new Set(ROLES.concat(K==="s"?["ワイルド"]:[]))].filter(a=>items.some(c=>c.role===a)),ords=K==="s"?[]:ORDERS.filter(a=>items.some(c=>c.order===a));
   const by=(a)=>items.filter(c=>(K==="s"?c.rar:c.attr)===a);
   let sub="";if(K==="c"){const bases=[...new Set(items.map(c=>c.base).filter(Boolean))];const bOwned=bases.filter(b=>items.some(c=>c.base===b&&o[c.id])).length;sub=`<span>キャラクター ${bOwned} / ${bases.length}</span>`;const un=CH.filter(c=>c.unrel).length;if(un)sub+=`<span>未実装の${un}スタイルは数えません</span>`;}
-  let h=`${OSH.ret!=null?`<div class="oshback">${K==="s"?"スクリプト":"キャラ"}の所持を設定したら → <button class="btn small primary" data-ownret="1">編成を組んでもらうに戻る</button>${K==="c"?`<button class="aclink2" data-owngo="sown">スクリプトの所持も設定する</button>`:`<button class="aclink2" data-owngo="own">キャラの所持を設定する</button>`}</div>`:""}<div class="toolbar owntb"><h2><small>COLLECTION</small>${W}の所持率チェッカー</h2><div class="ownacts">${K==="c"?`<button class="btn small primary" data-act="ownlink">${svgI("link")} リンクで共有</button><button class="btn small" data-tbopen="own">🛠 編成を組む</button>`:""}<button class="btn small" data-act="ownshare">${svgI("camera")} 画像で共有</button></div></div>
+  let h=`${OSH.ret!=null?`<div class="oshback">${K==="s"?"スクリプト":"キャラ"}の所持を設定したら → <button class="btn small primary" data-ownret="1">編成を組んでもらうに戻る</button>${K==="c"?`<button class="aclink2" data-owngo="sown">スクリプトの所持も設定する</button>`:`<button class="aclink2" data-owngo="own">キャラの所持を設定する</button>`}</div>`:""}<div class="toolbar owntb"><h2><small>COLLECTION</small>${W}の所持率チェッカー</h2><div class="ownacts">${K==="c"?`<button class="btn small primary" data-act="ownlink">${svgI("link")} リンクで共有</button><button class="btn small" data-tbopen="own">${svgI("team")} 編成を組む</button>`:""}<button class="btn small" data-act="ownshare">${svgI("camera")} 画像で共有</button></div></div>
   <details class="ownheadbox"${OWNHEADOPEN?" open":""}><summary><span>所持率 <b>${all.p}%</b>（${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}）</span>${K==="c"?grpSum(gs):""}<span class="count">グラフを見る</span></summary>
   <div class="ownhead"><div class="ownrate"><small>所持率</small><b>${all.p}<span>%</span></b><span>${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}</span>${sub}</div>
   <div class="ownstars">${stars.map((n,i)=>`<div><span class="st">${"★".repeat(i+1)}</span><b>${n}</b></div>`).reverse().join("")}</div>
@@ -3795,12 +3807,12 @@ const floorName=k=>{const f=floorObj(k);return f?(f.seal?`封印戦 ${f.floor}`:
 function shareOwnLink(floor){OSH.url="";if(!floor&&!hasOwn()){toast("まず所持率チェッカーで持っているキャラを選んでください",5000);return;}
   OSH.floor=floor||"";OSH.auto=!!floor;OSH.pick=!floor;const f=floorObj(OSH.floor);OSH.type=f?(f.seal?"封印戦":f.type):"";
   let dl=document.getElementById("dlgOSH");if(!dl){dl=document.createElement("dialog");dl.id="dlgOSH";dl.innerHTML=`<div class="dlg" id="oshBody"></div>`;document.body.appendChild(dl);}
-  oshRender();if(!dl.open)dl.showModal();}
+  oshRender();if(!dl.open)dl.showModal();const m=document.getElementById("oshMsg");if(m)agrow(m);}
 function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);const t=OSH.type;
   const fl=t==="封印戦"?SEALS.map(f=>[f.key,f.floor]):t?FLOORS.filter(f=>!f.seal&&f.type===t).map(f=>[f.key,f.floor+"F"]):[];
   if(!hasOwn()){setDlg("oshBody",`<h2>編成を相談する</h2>
     <p class="hint" style="margin:0 0 8px">持っているキャラと「${esc(floorName(OSH.floor))}」を入れたリンクを詳しい人に送ると、そのキャラだけで編成を組んでもらえます。</p>
-    <div class="oshwarn"><b>⚠ まず持っているキャラを設定してください</b><p>キャラの画像を押していくだけです。終わったら上の「編成を組んでもらうに戻る」でここに戻れます。</p>
+    <div class="oshwarn"><b>${svgI("warn")} まず持っているキャラを設定してください</b><p>キャラの画像を押していくだけです。終わったら上の「編成を組んでもらうに戻る」でここに戻れます。</p>
     <button class="btn primary oshgo" data-owngo="own">持っているキャラを設定する</button></div>
     `);return;}
   const fixed=!OSH.pick&&OSH.floor,nOwn=Object.values(OWN()).filter(Boolean).length,nSc=Object.keys(S.sown||{}).length;
@@ -3813,12 +3825,12 @@ function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);con
     <div class="oshrow"><span class="oshk">所持キャラ</span><b>${nOwn}人</b><button class="aclink2" data-owngo="own">直す</button></div>
     <div class="oshrow"><span class="oshk">スクリプト</span>${nSc?`<label class="oshchk"><input type="checkbox" id="oshSc" ${OSH.sc?"checked":""}> 入れる（${nSc}種類）</label>`:`<span class="count">未設定</span><button class="aclink2" data-owngo="sown">設定する</button>`}</div>
   </div>
-  <label class="oshl">課題（任意）<input id="oshMsg" maxlength="80" value="${esc(OSH.msg)}" placeholder="例：ボスの全体攻撃で前線が崩れます"></label>
+  <label class="oshl">課題（任意）<textarea id="oshMsg" class="autogrow" rows="1" maxlength="200" placeholder="例：ボスの全体攻撃で前線が崩れます">${esc(OSH.msg)}</textarea></label>
   <label class="oshl">名前（任意）<input id="oshName" maxlength="20" value="${esc(S.ownName||"")}" placeholder="例：ねぎ"></label>
   ${OSH.url?`<div class="oshres"><b>リンクを作りました</b><div class="addcol"><input id="oshUrl" readonly value="${esc(OSH.url)}"><button class="btn small" data-oshcopy="1">コピー</button></div></div>`:""}
   <div class="foot"><button class="btn primary" data-oshgo="1">${svgI("link")} ${OSH.url?"もう一度送る":"リンクを送る"}</button></div>`);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-oshtype],[data-oshfloor],[data-oshgo],[data-oshcopy],[data-ownhelp],[data-oshpick],[data-owngo],[data-ownret]");if(!b)return;const ds=b.dataset;
-  const keep=()=>{if(!ds.oshcopy&&!ds.oshgo)OSH.url="";const n=document.getElementById("oshName"),m=document.getElementById("oshMsg"),sc=document.getElementById("oshSc");if(sc)OSH.sc=sc.checked;if(n)S.ownName=n.value.trim().slice(0,20);if(m)OSH.msg=m.value.trim().slice(0,80);};
+  const keep=()=>{if(!ds.oshcopy&&!ds.oshgo)OSH.url="";const n=document.getElementById("oshName"),m=document.getElementById("oshMsg"),sc=document.getElementById("oshSc");if(sc)OSH.sc=sc.checked;if(n)S.ownName=n.value.trim().slice(0,20);if(m)OSH.msg=m.value.trim().slice(0,200);};
   if(ds.ownhelp!==undefined){const f=curFloor();shareOwnLink(f?f.key:"");return;}
   if(ds.owngo){keep();OSH.ret=OSH.floor||"";document.getElementById("dlgOSH").close();goSub(ds.owngo==="sown"?"sown":"own");window.scrollTo(0,0);return;}
   if(ds.ownret!==undefined){const k=OSH.ret;OSH.ret=null;const f=floorObj(k);if(f){if(f.seal){S.curSeal=f.key;switchTab("seal");}else{S.curType=f.type;S.curFloor=f.key;switchTab("tier");}}shareOwnLink(k);return;}
@@ -3844,18 +3856,20 @@ function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItem
   list=sortList("chars",list.slice());
   const b=cfBar("sov");
   const req=SOV.floor&&floorObj(SOV.floor);
-  let h=`<h2>${req?"編成の相談":(SOV.name?esc(SOV.name)+" さんの":"共有された")+"所持キャラ"}</h2>
-  ${req||SOV.msg?`<div class="sovhero"><p><b>${SOV.name?esc(SOV.name)+" さん":"共有した人"}</b>が${req?` <b>${esc(floorName(SOV.floor))}</b> の`:""}編成を相談しています</p>${SOV.msg?`<p class="sovmsg">課題：${esc(SOV.msg)}</p>`:""}<p class="sovhow">下の「この所持キャラで編成を組む」から、持っているキャラだけで組んでリンクで返せます。</p></div>`:""}
-  <details class="ownheadbox"${OWNHEADOPEN?" open":""}><summary><span>所持率 <b>${st.p}%</b>（${st.k} / ${st.n} スタイル）${SOV.so?`・所持スクリプト ${Object.keys(SOV.so).length}種類`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
+  const ask=req||SOV.msg;
+  let h=`<h2>${ask?"編成の相談":"共有された所持状況"}</h2>
+  ${ask?`<div class="sovreq2"><div class="srhd"><span class="srwho">${svgI("user")} ${SOV.name?esc(SOV.name)+" さん":"共有した人"}から</span>${req?`<span class="srfl">${esc(floorName(SOV.floor))}</span>`:""}</div>${SOV.msg?`<p class="srmsg">${esc(SOV.msg)}</p>`:""}</div>`:""}
+  ${req?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}
+  ${ask?`<p class="note-h sovlh">共有された所持状況</p>`:""}
+  <details class="ownheadbox sovhead"${OWNHEADOPEN?" open":""}><summary><span>キャラ <b>${st.k}</b>人（${st.p}%）${SOV.so?`・スクリプト ${Object.keys(SOV.so).length}種類`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
   <div class="ownhead sown"><div class="ownrate"><small>所持率</small><b>${st.p}<span>%</span></b><span>${st.k} / ${st.n} スタイル</span><span>キャラクター ${bOwned} / ${bases.length}</span>${hasOwn()?`<span>あなたも持っている：${both}</span>`:""}</div>
   <div class="ownbars"><div>${ATTRS.filter(a=>items.some(c=>c.attr===a)).map(a=>bar(a,ownStats(items.filter(c=>c.attr===a),o),ic(a))).join("")}</div><div>${ROLES.filter(a=>items.some(c=>c.role===a)).map(a=>bar(a,ownStats(items.filter(c=>c.role===a),o),ic(a))).join("")}</div>${grpBars(grpStats(items,o))}</div></div></details>
-  ${req?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}
-  <p class="note-h sovlh">${SOV.name?esc(SOV.name)+" さんの":""}所持キャラ</p>
+
   <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
   ${b.chips}
   <div class="owngrid">${list.map(c=>{const v=o[c.id]||0;return `<div class="ocard${v?" on":""}" style="--gc:${attrColor(c.attr)}"><span class="oimg" title="${esc(c.name)}">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(c.name)}</span><span class="ostars ro">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}">★</i>`).join("")}</span></div>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div>
-  <p class="sovimp"><button class="aclink2" data-sovimport="1">この所持キャラを自分の所持データとして読み込む</button></p>
-  <div class="foot"><button class="btn primary" data-tbopen="sov">${svgI("team")} この所持キャラで編成を組む</button></div>`;
+  <p class="sovimp"><button class="aclink2" data-sovimport="1">この所持状況を自分の記録として読み込む</button></p>
+  <div class="foot"><button class="btn primary" data-tbopen="sov">${svgI("team")} ${ask?"編成を組んで返す":"このキャラで編成を組む"}</button></div>`;
   const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(dl.open&&sovOpen())setDlg("detailBody",h);else document.getElementById("detailBody").innerHTML=h;if(!dl.open)dl.showModal();}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[data-sovimport]");if(!b)return;
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
@@ -3954,7 +3968,7 @@ function newsSorted(list){return (list||NEWS).slice().sort((a,b)=>(b.pin?1:0)-(a
 function newsSeen(){try{return +localStorage.getItem("rxr-news-seen")||0;}catch(e){return 0;}}
 function linkify(t){return esc(t).replace(/https?:\/\/[^\s<>"']+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,"<br>");}
 function fmtDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?`${m[1]}.${m[2]}.${m[3]}`:esc(d||"");}
-function newsItemHtml(n,seen,open){const isNew=(n.at||0)>seen;return `<details class="news cat-${esc(n.cat||"info")}"${open?" open":""}><summary><span class="ncat">${esc(NCAT[n.cat]||NCAT.info)}</span><span class="ndate">${fmtDate(n.date)}</span><b class="ntitle">${n.pin?"📌 ":""}${esc(n.title||"")}</b>${isNew?'<span class="nnew">NEW</span>':""}</summary><div class="nbody">${linkify(n.body||"")}</div></details>`;}
+function newsItemHtml(n,seen,open){const isNew=(n.at||0)>seen;return `<details class="news cat-${esc(n.cat||"info")}"${open?" open":""}><summary><span class="ncat">${esc(NCAT[n.cat]||NCAT.info)}</span><span class="ndate">${fmtDate(n.date)}</span><b class="ntitle">${n.pin?svgI("pin")+" ":""}${esc(n.title||"")}</b>${isNew?'<span class="nnew">NEW</span>':""}</summary><div class="nbody">${linkify(n.body||"")}</div></details>`;}
 function renderNewsBadge(){
   const seen=newsSeen();const unread=NEWS.filter(n=>(n.at||0)>seen).length;
   const c=document.getElementById("newsCount");if(c){c.hidden=!unread;c.textContent=unread;}
@@ -4008,7 +4022,7 @@ document.getElementById("fbSend").addEventListener("click",async e=>{
   e.target.disabled=true;e.target.textContent="送信中…";
   try{const id=await sendFeedback({kind,text,contact,page:feedbackPage(),ua:navigator.userAgent.slice(0,180)});
     try{localStorage.setItem("fb-last",String(Date.now()));localStorage.setItem("fb-sent",JSON.stringify([{id,at:Date.now(),kind,text:text.slice(0,300)}].concat(fbSent()).slice(0,20)));}catch(_){}
-    const dn=document.getElementById("fbDone");dn.innerHTML=`<div class="fbok"><b>✅ 送信しました。運営に届いています</b><p>受付番号：<b>${esc(fbNo(id))}</b>（${esc(FBKL[kind]||"")}）</p><p class="fbq">${esc(text.length>200?text.slice(0,200)+"…":text)}</p>
+    const dn=document.getElementById("fbDone");dn.innerHTML=`<div class="fbok"><b>${svgI("check")} 送信しました。運営に届いています</b><p>受付番号：<b>${esc(fbNo(id))}</b>（${esc(FBKL[kind]||"")}）</p><p class="fbq">${esc(text.length>200?text.slice(0,200)+"…":text)}</p>
       <p class="hint">いただいた内容は管理メンバーが確認します。${contact?"返信が必要な内容は、書いていただいた連絡先にご連絡することがあります。":"返信はしていません（返信がほしいときは連絡先を書いて送ってください）。"}</p></div>
       <div class="foot"><button class="btn" data-fbagain="1">続けて送る</button></div>`;
     dn.hidden=false;document.getElementById("fbForm").hidden=true;track("feedback_sent",{kind});}
@@ -4066,7 +4080,7 @@ function swipeGuide(el){
   const top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight);
   const g=document.createElement("div");g.className="swipeguide";
   g.style.cssText=`left:${r.left}px;width:${r.width}px;top:${top}px;height:${bot-top}px`;
-  g.innerHTML=`<div class="sg-box"><span class="sg-hand" aria-hidden="true">👆</span><b>${touch?"左右にスワイプ":"横にスクロール"}</b><small>表の続きが見られます${touch?"":"（◀ ▶ ボタンでも動かせます）"}</small></div>`;
+  g.innerHTML=`<div class="sg-box"><span class="sg-hand" aria-hidden="true">${svgI("hand")}</span><b>${touch?"左右にスワイプ":"横にスクロール"}</b><small>表の続きが見られます${touch?"":"（◀ ▶ ボタンでも動かせます）"}</small></div>`;
   document.body.appendChild(g);requestAnimationFrame(()=>g.classList.add("on"));
   let t1,t2;
   const end=e=>{if(e&&e.type==="scroll"&&e.target===el)return;clearTimeout(t1);clearTimeout(t2);removeEventListener("touchstart",end,true);removeEventListener("wheel",end,true);removeEventListener("scroll",end,true);removeEventListener("keydown",end,true);removeEventListener("pointerdown",end,true);g.classList.remove("on");setTimeout(()=>g.remove(),300);SH.busy=false;};
