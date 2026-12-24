@@ -868,7 +868,8 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
   @keyframes drift{from{transform:translate(0,-40px) rotate(0)}to{transform:translate(-120px,260px) rotate(220deg)}}
 }
 .tabs.admin button[aria-selected="true"]{background:linear-gradient(180deg,#fff7df,#ffe9ad);color:#7a4a00}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:50;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
+.tundo{margin-left:14px;padding:3px 12px;background:#fff;color:var(--accent-ink);border:0;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:1000;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
 .rowth{width:28px;height:28px;object-fit:cover;vertical-align:middle;margin-right:7px}
 .sart{display:block;width:calc(100% + 44px);margin:-22px -22px 14px;max-width:none;max-height:340px;object-fit:contain;background:var(--soft)}
 .astatus{padding:8px 14px;margin-bottom:14px;font-size:13.5px;border-left:4px solid var(--accent);background:var(--panel)}
@@ -3019,7 +3020,16 @@ function sheetX(dl){const add=()=>{const cur=dl.querySelector(":scope>.shx");if(
 {const P0=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){
   /* 画面はすべて下から出す形にそろえる（メニューは横から・管理画面の切り抜きは真ん中のまま） */
   if(!this._sheet&&MODE!=="admin"&&!this.classList.contains("menudlg")&&this.id!=="dlgCrop"){sheetize(this,1);return this.showModal();}
-  P0.call(this);try{sheetX(this);}catch(e){}};}
+  P0.call(this);try{sheetX(this);}catch(e){}
+  /* スマホの「戻る」（ボタン・スワイプ）で、開いている画面を閉じる（サイトから出たり前のページに移ったりしない）。詳細は URL で別に扱う */
+  try{if(MODE!=="admin"&&this.id!=="dlgDetail"&&this.id!=="dlgCrop"&&!this._hp){this._hp=1;history.pushState({dlg:this.id},"",location.href);
+    if(!this._hpc){this._hpc=1;this.addEventListener("close",()=>{if(this._hp){this._hp=0;if(history.state&&history.state.dlg===this.id){DLGPOP++;history.back();}}});}}}catch(e){}};}
+let DLGPOP=0;
+addEventListener("popstate",e=>{if(DLGPOP>0){DLGPOP--;e.stopImmediatePropagation();return;}
+  const ds=[...document.querySelectorAll("dialog[open]")].filter(d=>d._hp);const d=ds[ds.length-1];
+  if(d){d._hp=0;d.close();e.stopImmediatePropagation();return;}
+  // 画面を閉じたあとにページを移ったため残った印だけの履歴は飛ばす
+  if(e.state&&e.state.dlg){e.stopImmediatePropagation();history.back();}});
 function sheetize(dl,always){if(!dl||dl._sheet)return;dl._sheet=1;const P=HTMLDialogElement.prototype;
   dl.showModal=function(){if(this._ct){clearTimeout(this._ct);this._ct=0;this.classList.remove("shut");return;}
     this.classList.toggle("sheet",!!(always||SHEETMQ.matches));this.style.transform="";P.showModal.call(this);sheetX(this);};
@@ -3270,6 +3280,10 @@ document.getElementById("expCopy").addEventListener("click",async e=>{
 /* ================= site core ================= */
 let ADMIN=false,MODE="user";const DLCAP=null;
 let CROPS={};const CROPURL={};
+/* 「元に戻す」付きのお知らせ（まちがえて押したときに戻せる。8秒） */
+let UNDOOWN=null;
+function toastUndo(msg){const el=document.getElementById("toast");el.innerHTML=`${esc(msg)}<button type="button" class="tundo" data-undoown="1">元に戻す</button>`;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;UNDOOWN=null;},8000);}
+document.addEventListener("click",e=>{if(!e.target.closest("[data-undoown]")||!UNDOOWN)return;S.own=UNDOOWN.own||{};S.sown=UNDOOWN.sown||{};UNDOOWN=null;save();toast("元に戻しました");render();});
 function toast(msg,ms){const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},ms||2600);}
 function setHero(){showHero(HERO);HEROKEY=null;}
 function showHero(u,kind,key){const el=document.getElementById("hero");el.style.setProperty("--hero",u?`url("${encodeURI(u)}")`:"none");el.style.removeProperty("--heropos");HEROFOCUS=u&&kind?{u,kind,key}:null;heroFocus();}
@@ -3892,7 +3906,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[
   if(b.dataset.sovk){SOV.k=b.dataset.sovk;render();return;}
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
   if(b.dataset.sovimport){if(hasOwn()&&!confirm("いまこのブラウザに記録している所持キャラを、共有された内容で置き換えます。よろしいですか？"))return;
-    S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toast(SOV.so?"所持キャラ・所持スクリプトを読み込みました":"所持キャラを読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
+    UNDOOWN={own:S.own,sown:S.sown};S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toastUndo(SOV.so?"所持キャラ・所持スクリプトを読み込みました":"所持キャラを読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
 /* 開いたときに URL の指定どおりのページ・詳細を開く（URL からは消す） */
 let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
@@ -3953,7 +3967,7 @@ function seoMeta(st){try{const q=new URLSearchParams(st.q),W="リバリバ（リ
 function syncUrl(){if(MODE==="admin"||URLPOP||!SITE_LOADED)return;try{const st=urlState();seoMeta(st);
   if(location.search===st.q)return;const u=location.pathname+st.q+location.hash;
   // 詳細を開いたときだけ履歴を足す（詳細から別の詳細へ移るときは置き換え）。閉じたときは「戻る」と同じにする
-  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet);if(push)history.pushState(null,"",u);else history.replaceState(null,"",u);
+  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet);if(push)history.pushState(null,"",u);else history.replaceState(history.state,"",u);
   if(isDetQ(st.q)&&!wasDet)DETPUSHED=push;NAVPUSH=false;}catch(e){}}
 // 詳細を開く関数に、URL の印を付ける
 // n＝そのとき詳細の中身の先頭の要素（ほかの画面＝キーワード一覧・比較などに入れ替わったら、ページのURLに戻す）
