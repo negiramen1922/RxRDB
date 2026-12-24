@@ -882,6 +882,7 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .cphn h1{margin:2px 0 6px;font-size:26px;line-height:1.2;color:#fff}.cphn h1 .limimg{height:34px;vertical-align:middle}
 .cpm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;font-weight:700}.cpm span{display:inline-flex;align-items:center;gap:4px}.cpm .ic{width:20px;height:20px}.cpm .ccstar{color:#ffc93c}
 .cpacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cpact{display:flex!important;justify-content:center;align-items:center;gap:6px;min-height:40px;font-weight:800}.cpact svg{width:17px;height:17px}.cpact.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cpacts.one{grid-template-columns:1fr}.cpall{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:0 0 10px}
 .cpwith{width:100%;margin:0 0 10px;min-height:38px}
 .cpsec{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:0 0 10px;scroll-margin-top:110px}.cpsec>h3:first-of-type{margin-top:4px}
 .cpst{font-size:16px;margin:0 0 10px;padding-left:9px;border-left:4px solid var(--accent);color:var(--ink)}
@@ -1137,7 +1138,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
   body:not([data-tab="admin"]) #userTabs{display:none}
   body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
-  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs{position:absolute}
+  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs,body[data-tab="script"] #subTabs,body[data-tab="knight"] #subTabs,body[data-tab="sword"] #subTabs{position:absolute}
   body:not([data-tab="admin"]) .fjump{top:var(--hh);margin:0 -12px 10px}
   body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
@@ -1651,8 +1652,8 @@ function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||t
 /* ---- メニュー：キャラクター／スクリプト／バベル ＋ サブメニュー ---- */
 const TOPS={home:[["home","ホーム"],["search","検索"],["guide","使い方ガイド"],["faq","Q&A"],["updates","アップデート"],["credits","制作メンバー"]],chara:[["chars","キャラ一覧"],["ctier","全体Tier"],["own","所持率"],["rank:chars","ランキング"],["knights","騎士"]],script:[["scripts","スクリプト一覧"],["sown","所持率"],["rank:scripts","ランキング"],["swords","魔剣"]],babel:[["tier","攻略・Tier表"],["sum","全階層まとめ"],["babel","階層一覧"],["feed","みんなの投稿"]],seal:[["seal","攻略・Tier表"]],event:[["events","イベント"]],tips:[["tips","Tips"]]};
 const LASTSUB={};
-function topOf(t){if(t==="rank")return RK.t==="scripts"?"script":"chara";for(const k in TOPS)if(TOPS[k].some(([x])=>x===t))return k;return "chara";}
-function subKey(){return tab==="rank"?"rank:"+RK.t:tab==="char"?"chars":tab;}
+function topOf(t){if(PGTABS[t])t=PGTABS[t];if(t==="rank")return RK.t==="scripts"?"script":"chara";for(const k in TOPS)if(TOPS[k].some(([x])=>x===t))return k;return "chara";}
+function subKey(){return tab==="rank"?"rank:"+RK.t:PGTABS[tab]||tab;}
 function renderNav(){
   const top=topOf(tab);LASTSUB[top]=subKey();
   document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.top===top)));
@@ -1716,6 +1717,9 @@ function renderMain(){
   else if(tab==="own"||tab==="sown")renderOwn();
   else if(tab==="sov")renderSov();
   else if(tab==="char")renderCharPage();
+  else if(tab==="script")renderScriptPage();
+  else if(tab==="knight")renderKnightPage();
+  else if(tab==="sword")renderSwordPage();
   else if(tab==="knights")renderKnights();
   else if(tab==="events")renderEvents();
   else if(tab==="swords")renderSwords();
@@ -2241,7 +2245,7 @@ const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" 
 const cmpDBtn=(k,id)=>{const others=CMP(k).filter(x=>x!==id).length;
   return `<button class="btn small cmpdbtn${inCmp(k,id)?" on":""}" data-cmp="${k}|${esc(id)}">${inCmp(k,id)?"✓ くらべるに入れた":"＋くらべる"}</button>${others?`<button class="btn small primary" data-cmpwith="${k}|${esc(id)}">⇄ くらべるの${others}${k==="c"?"人":"枚"}と比べる</button>`:""}`;};
 /* いま見ているページで使うトレイ（キャラのページ＝キャラ、スクリプトのページ＝スクリプト） */
-function cmpKind(){if(tab==="scripts"||tab==="sown"||(tab==="rank"&&RK.t==="scripts"))return "s";if(["chars","char","own","knights","ctier"].includes(tab)||(tab==="rank"&&RK.t==="chars"))return "c";return null;}
+function cmpKind(){if(tab==="scripts"||tab==="script"||tab==="sown"||(tab==="rank"&&RK.t==="scripts"))return "s";if(["chars","char","own","knights","ctier"].includes(tab)||(tab==="rank"&&RK.t==="chars"))return "c";return null;}
 function renderCmpBar(){let bar=document.getElementById("cmpbar");if(!bar){bar=document.createElement("div");bar.id="cmpbar";bar.className="cmpbar";document.body.appendChild(bar);}
   const k=cmpKind();const l=k?CMP(k):[];const show=MODE!=="admin"&&SITE_LOADED&&k&&l.length;
   bar.hidden=!show;if(!show){bar.innerHTML="";document.body.classList.remove("hascmp");return;}document.body.classList.add("hascmp");
@@ -2317,7 +2321,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pickc],[da
 /* カードの中の「＋」は、カード（詳細を開く）より先に受け取る */
 const cmpSplit=x=>{const i=x.indexOf("|");return [x.slice(0,i),x.slice(i+1)];};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cmp],[data-cmprm],[data-cmpopen],[data-cmpclear],[data-cmpwith]");if(!b)return;const ds=b.dataset;const dl=document.getElementById("dlgDetail");
-  const relist=()=>{if(tab==="scripts"||tab==="chars"||tab==="char")render();};
+  const relist=()=>{if(tab==="scripts"||tab==="chars"||tab==="char"||tab==="script")render();};
   if(ds.cmp!==undefined){e.stopPropagation();e.preventDefault();const [k,id]=cmpSplit(ds.cmp);if(cmpToggle(k,id)){const on=inCmp(k,id);b.classList.toggle("on",on);if(b.closest(".ccard"))b.textContent=on?"✓":"＋";else b.textContent=on?"✓ くらべるに入れた":"＋くらべる";if(!b.closest("dialog"))render();renderCmpBar();}return;}
   if(ds.cmprm){e.stopPropagation();const [k,id]=cmpSplit(ds.cmprm);const l=S[cmpKey(k)]||[];const i=l.indexOf(id);if(i>=0)l.splice(i,1);save();renderCmpBar();if(dl.classList.contains("cmpdlg")){if(CMP(k).length>=2)openCompare(k);else dl.close();}relist();return;}
   if(ds.cmpopen){openCompare(ds.cmpopen);return;}
@@ -2611,7 +2615,7 @@ ${sortBar("scripts")}
   const sq=document.getElementById("sq");
   liveInput(sq,()=>{st.q=sq.value;const p=sq.selectionStart;renderScripts();const n=document.getElementById("sq");n.focus();n.setSelectionRange(p,p);});
 }
-function openScript(i){document.getElementById("dlgDetail").classList.remove("cmpdlg");
+function openScript(i){if(MODE!=="admin"){const x=SC.find(y=>y.i===i);if(x)goPage("script",x.id);return;}document.getElementById("dlgDetail").classList.remove("cmpdlg");
   const s=SC.find(x=>x.i===i);if(!s)return;const d=data("scripts");
   const v=n=>{const k=d.headers.indexOf(n);return k>=0?(s.row[k]||"").trim():"";};
   let h=SFULL[s.id]?`<img class="sart" src="${SFULL[s.id]}" alt="">`:"";
@@ -3192,14 +3196,17 @@ function openChar(id){
 }
 /* ================= キャラ詳細のページ（タブ char、?char=ID） =================
    上にキャラの絵・名前、その下に くらべる・共有、ページの中へ飛ぶタブ（特徴・評価・ステータス・スキル・スクリプト。下へ進むとサブメニューと入れ替わって上に残る） */
-let CPID="",CPBACK=null;
-function goChar(id){const c=CHMAP[id];if(!c)return;
+let PGID="",CPBACK=null;
+const PGTABS={char:"chars",script:"scripts",knight:"knights",sword:"swords"};
+const pgObj=(k,id)=>k==="char"?CHMAP[id]:k==="script"?scOf(id):k==="knight"?personOf(id):k==="sword"?(SWMAP[id]||SWORDS.find(y=>y.name===id)):null;
+function goChar(id){return goPage("char",id);}
+function goPage(k,id){const o=pgObj(k,id);if(!o)return;id=k==="char"?id:o.id;
   document.querySelectorAll("dialog[open]").forEach(d=>{d._hp=0;if(d.id==="dlgDetail"){d._nb=1;DETAIL=null;DETPUSHED=false;}d.close();});
-  if(tab!=="char")CPBACK={tab,y:scrollY,floor:(tab==="tier"||tab==="seal"||tab==="ctier")?curFloor():null,rk:RK.t};
-  track("char",{id});NAVSEQ++;CPID=id;tab="char";sel=null;render();window.scrollTo(0,0);}
-function cpBackLabel(){if(!CPBACK)return "キャラ一覧";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" "+CPBACK.floor.floor+"F"):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
+  if(!PGTABS[tab])CPBACK={tab,y:scrollY,floor:(tab==="tier"||tab==="seal"||tab==="ctier")?curFloor():null,rk:RK.t};
+  track(k,{id});NAVSEQ++;PGID=id;tab=k;sel=null;render();window.scrollTo(0,0);}
+function cpBackLabel(){if(!CPBACK)return {char:"キャラ一覧",script:"スクリプト一覧",knight:"騎士",sword:"魔剣"}[tab]||"前のページ";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" "+CPBACK.floor.floor+"F"):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
   for(const k in TOPS){const x=TOPS[k].find(([y])=>y===t||(t==="rank"&&y==="rank:"+CPBACK.rk));if(x)return x[1];}return "前のページ";}
-function renderCharPage(){const c=CHMAP[CPID];if(!c){tab="chars";renderChars();return;}
+function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
   const sec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
   const evalb=P.note+P.sw+(P.evalRows?`<div class="cpers">${P.evalRows}</div>`:"")+P.fit+(P.allTop?`<button class="cplk" data-goctier="1"><span>全体Tierを見る</span><b>›</b></button>`:"");
@@ -3217,9 +3224,55 @@ function renderCharPage(){const c=CHMAP[CPID];if(!c){tab="chars";renderChars();r
   h+=sec("cpeval","評価",evalb)+sec("cpskill","スキル・BLADE・特性",skill)+sec("cpstat","ステータス",P.stat)+sec("cpfit","相性（スクリプト・キャラ）",fitb)+sec("cpinfo","情報",info)+`</div>`;
   main.innerHTML=h;requestAnimationFrame(fjSpy);}
 const CMPSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/></svg>';
+/* ページ共通の部品：戻る・絵と名前・くらべる／共有・ページの中へ飛ぶタブ・項目 */
+const pgSec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
+const pgJump=J=>`<nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
+const pgActs=(ck,id,sk)=>`<div class="cpacts${ck?"":" one"}">${ck?`<button class="btn cpact${inCmp(ck,id)?" on":""}" data-cmp="${ck}|${esc(id)}">${CMPSVG}${inCmp(ck,id)?"くらべるに入れた":"くらべる"}</button>`:""}<button class="btn cpact" data-sharelink="${sk}|${esc(id)}">${svgI("share")}共有</button></div>${ck?(()=>{const o=CMP(ck).filter(x=>x!==id).length;return o?`<button class="btn primary cpwith" data-cmpwith="${ck}|${esc(id)}">くらべるの${o}${ck==="c"?"人":"枚"}と比べる</button>`:"";})():""}`;
+const pgHero=(img,pos,small,name,meta,extra)=>`<div class="cphero"${img?` style="background-image:url('${encU(img)}');background-position:${pos}"`:""}><div class="cphn">${small?`<small>${small}</small>`:""}<h1>${name}</h1>${meta?`<div class="cpm">${meta}</div>`:""}</div>${extra||""}</div>`;
+const pgBack=()=>`<button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>`;
+const clipList=(items,n)=>`<div class="mini cpclip">${items.map((x,i)=>i>=n?x.replace(/^<button class="scard/,'<button class="scard cpx'):x).join("")}</div>${items.length>n?`<button class="btn cpmore" data-cpmore="1">すべて見る（${items.length}）</button>`:""}`;
+function renderScriptPage(){const s=scOf(PGID);if(!s){tab="scripts";renderScripts();return;}const d=data("scripts");
+  const v=n=>{const k=d.headers.indexOf(n);return k>=0?(s.row[k]||"").trim():"";};
+  let eff="";if(v("スキル1効果"))eff+=`<dt>常時</dt><dd>${kwHtml(v("スキル1効果"))}</dd>`;
+  [["条件2","スキル2効果"],["条件3","スキル3効果"]].forEach(([c,e])=>{if(v(c)||v(e))eff+=`<dt>${v(c)?ic(ALIAS[v(c)]||v(c),ORDERS.includes(v(c))?"ord":"")+" "+esc(v(c)):"—"}</dt><dd>${kwHtml(v(e))}</dd>`;});
+  eff=eff?`<dl class="lv">${eff}</dl>`:"";
+  const stats=["HP初期値","Lv200 HP","完凸 HP","攻撃力初期値","Lv200 攻撃力","完凸 攻撃力","物理防御","特殊防御"].filter(n=>v(n));let stat="";
+  if(stats.length){const col=n=>{const i=d.headers.indexOf(n);return SC.map(x=>i>=0?num(x.row[i]):null);};const ok=x=>x&&x!=="—";
+    const mt=(lab,a,b,c)=>{const top=ok(v(c))?c:b;return meterBlock(lab+(top===c?"（完凸）":"（Lv200）"),v(top),[ok(v(a))&&"初期 "+esc(v(a)),top===c&&ok(v(b))&&"Lv200 "+esc(v(b))].filter(Boolean).join("・"),col(top),`scripts|${top}|${s.i}`);};
+    const m=mt("HP","HP初期値","Lv200 HP","完凸 HP")+mt("攻撃力","攻撃力初期値","Lv200 攻撃力","完凸 攻撃力");
+    const g=kvGroup("防御",[["物理防御",esc(v("物理防御")),`scripts|物理防御|${s.i}`],["特殊防御",esc(v("特殊防御")),`scripts|特殊防御|${s.i}`]]);
+    stat=(m?`<div class="meters">${m}</div>`:"")+(g?`<div class="kvs">${g}</div>`:"");}
+  let fitb="";{const d2=data("chars");const ci=n=>d2.headers.indexOf(n);const has=(c,n)=>{const i=ci(n);return i>=0&&String(c.row[i]||"").split(/\n/).map(x=>x.trim()).some(x=>x===s.id||x===s.name);};
+   const mo=CH.filter(c=>has(c,"持ちスク")),rc=CH.filter(c=>has(c,"おすすめスクリプト")&&!mo.includes(c));
+   const cb=(c,cls,extra)=>`<button data-detail="${esc(c.id)}" class="scard${cls||""}">${IMG[c.id]?`<img class="th" src="${IMG[c.id]}" alt="">`:""}<b class="sn">${esc(c.name)}</b>${extra||""}</button>`;
+   if(mo.length)fitb+=`<h3>このスクリプトが持ちスクのキャラ</h3><div class="mini">${mo.map(c=>cb(c)).join("")}</div>`;
+   if(rc.length)fitb+=`<h3>このスクリプトをおすすめしているキャラ</h3><div class="mini">${rc.map(c=>cb(c)).join("")}</div>`;
+   if(s.conds.length){const m=CH.filter(c=>!c.unrel).map(c=>Object.assign({c},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||b.c.date-a.c.date);
+     fitb+=`<h3>条件に合うキャラ（${m.length}）</h3><p class="hint" style="margin:0 0 6px">ロールが同じ（スクリプトがワイルドならどのロールでも）で、条件2・条件3に合うキャラ。</p>${m.length?clipList(m.map(x=>cb(x.c,"",`<span class="eff">${ic(x.c.role)} ${x.n}条件</span>`)),5):'<span class="count">該当なし</span>'}`;}}
+  const used=new Set(["名前","ID","よみ","ロール","レアリティ","実装日","実装","限定","スキル1効果","条件2","スキル2効果","条件3","スキル3効果",...stats]);
+  const rest=d.headers.map((n,k)=>[n,k]).filter(([n,k])=>!used.has(n)&&(s.row[k]||"").trim());
+  const kv=(l,val)=>val?`<i>${esc(l)}</i><span>${val}</span>`:"";
+  const info=`<div class="cpkv">${kv("レアリティ",`<span class="rar ${esc(s.rar)}">${esc(s.rar)}</span>`)}${kv("ロール",s.role?ic(s.role)+esc(s.role):"")}${kv("実装日",esc(v("実装日")))}${kv("限定",s.limit?limBadge(s.limit):"通常")}${kv("実装",s.unrel?'<span class="limb unrel">未実装</span>':"実装済み")}</div>`+(rest.length?`<dl class="lv">${rest.map(([n,k])=>`<dt>${esc(n)}</dt><dd>${esc(s.row[k])}</dd>`).join("")}</dl>`:"")+`<p class="cpnoid">ID ${esc(s.id)}</p>`;
+  const J=[["cpeff","効果",eff],["cpstat","ステータス",stat],["cpfit","相性",fitb],["cpinfo","情報",info]].filter(x=>x[2]);
+  main.innerHTML=`<div class="cpage">${pgBack()}${pgHero(SFULL[s.id]||SIMG[s.id],"center 30%",esc(v("よみ")),`${esc(s.name)} ${limBadge(s.limit,"inh")}${unrelBadge(s,"inh")}`,`<span class="rar ${esc(s.rar)}">${esc(s.rar)}</span>${s.role?`<span>${ic(s.role)}${esc(s.role)}</span>`:""}`)}${pgActs("s",s.id,"script")}${pgJump(J)}
+  ${pgSec("cpeff","効果",eff)}${pgSec("cpstat","ステータス",stat)}${pgSec("cpfit","相性（キャラ）",fitb)}${pgSec("cpinfo","情報",info)}</div>`;requestAnimationFrame(fjSpy);}
+function renderKnightPage(){const k=personOf(PGID);if(!k){tab="knights";renderKnights();return;}const f=knFace(k),st=knStyles(k);
+  const kv=(l,val)=>val?`<i>${esc(l)}</i><span>${val}</span>`:"";
+  const prof=`<div class="cpkv">${kv("騎士団",k.order?`${ic(k.order,"ord")}${esc(k.order)}`:"")}${kv("階級",k.rank?`${ic(k.rank)}${esc(k.rank)}`:"")}${kv("性別",esc(k.gender))}${kv("誕生日",k.bday?esc(k.bday)+(k.bm&&daysUntil(k)===0?" "+svgI("cake"):""):"")}${kv("CV",esc(k.cv))}</div>`+(k.profile?`<p class="knprof">${esc(k.profile)}</p>`:"");
+  const sty=st.length?`<div class="ccards">${st.map(charCard).join("")}</div>`:"";
+  const J=[["cpprof","プロフィール",prof],["cpsty",`スタイル（${st.length}）`,sty]].filter(x=>x[2]);
+  main.innerHTML=`<div class="cpage">${pgBack()}${pgHero(KNF[k.id]||f,"center 15%",esc(k.kana),esc(k.name),`${k.order?`<span>${ic(k.order,"ord")}${esc(k.order)}</span>`:""}${k.rank?`<span>${ic(k.rank)}${esc(k.rank)}</span>`:""}`)}${pgActs(null,k.id,"knight")}${pgJump(J)}
+  ${pgSec("cpprof","プロフィール",prof)}${pgSec("cpsty",`スタイル（${st.length}）`,sty)}<button class="cplk cpall" data-kgo="knights"><span>騎士の一覧へ</span><b>›</b></button></div>`;requestAnimationFrame(fjSpy);}
+function renderSwordPage(){const x=SWMAP[PGID]||SWORDS.find(y=>y.name===PGID);if(!x){tab="swords";renderSwords();return;}const sw=SWDF[x.id]||SWD[x.id],ft=FATEF[x.id]||FATE[x.id];
+  const imgs=(sw||ft)?`<div class="swimgs">${sw?`<figure><img src="${sw}" alt=""><figcaption>魔剣</figcaption></figure>`:""}${ft?`<figure><img src="${ft}" alt=""><figcaption>運命の立ち絵</figcaption></figure>`:""}</div>`:"";
+  const eff=(x.main?`<h3>メイン効果</h3><p class="note-b">${kwHtml(x.main)}</p>`:"")+(x.sub?`<h3>サブ効果</h3><p class="note-b">${kwHtml(x.sub)}</p>`:"");
+  const get=x.get?`<p class="note-b">${kwHtml(x.get)}</p>`:"";
+  const J=[["cpeff","効果",eff],["cpget","入手方法",get],["cpimg","画像",imgs]].filter(y=>y[2]);
+  main.innerHTML=`<div class="cpage">${pgBack()}${pgHero(ft||sw,"center 20%",esc(x.yomi||""),esc(x.name),"")}${pgActs(null,x.id,"sword")}${pgJump(J)}
+  ${pgSec("cpeff","効果",eff)}${pgSec("cpget","入手方法",get)}${pgSec("cpimg","画像",imgs)}</div>`;requestAnimationFrame(fjSpy);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cpback],[data-cpmore]");if(!b)return;
   if(b.dataset.cpmore){const m=b.previousElementSibling;if(m)m.classList.add("all");b.remove();return;}
-  if(CPBACK&&history.state&&history.state.cp)history.back();else{CPBACK=null;goSub("chars");}});
+  if(CPBACK&&history.state&&history.state.cp)history.back();else{CPBACK=null;goSub(PGTABS[tab]||"chars");}});
 function openRow(kind,i){
   const d=data(kind),r=d.rows[i];
   let h=`<h2>${esc(r[0]||"詳細")}</h2><dl class="lv">${d.headers.map((n,j)=>(r[j]||"").trim()?`<dt>${esc(n)}</dt><dd>${esc(r[j])}</dd>`:"").join("")}</dl>`;
@@ -3665,7 +3718,7 @@ function renderSwords(){
   <div class="swgrid">${list.map(swordCard).join("")||'<p class="count">該当する魔剣がありません</p>'}</div>`;
   liveInput(document.getElementById("swq"),()=>{SWF.q=document.getElementById("swq").value;const p=document.getElementById("swq").selectionStart;renderSwords();const n=document.getElementById("swq");n.focus();n.setSelectionRange(p,p);});
 }
-function openSword(i){document.getElementById("dlgDetail").classList.remove("cmpdlg");
+function openSword(i){if(MODE!=="admin"){const x=SWORDS.find(y=>y.i===i);if(x)goPage("sword",x.id);return;}document.getElementById("dlgDetail").classList.remove("cmpdlg");
   const x=SWORDS.find(y=>y.i===i);if(!x)return;const sw=SWDF[x.id]||SWD[x.id],ft=FATEF[x.id]||FATE[x.id];
   let h=`<button class="btn small dlgx" data-close aria-label="閉じる">✕</button><h2 style="margin-right:48px">${esc(x.name)}</h2><div class="cdlinks">${shareBtn("sword",x.id)}</div>`;
   if(sw||ft)h+=`<div class="swimgs">${sw?`<figure><img src="${sw}" alt=""><figcaption>魔剣</figcaption></figure>`:""}${ft?`<figure><img src="${ft}" alt=""><figcaption>運命の立ち絵</figcaption></figure>`:""}</div>`;
@@ -3726,7 +3779,7 @@ function renderKnights(){
   main.innerHTML=h;
   const qi=document.getElementById("knQ");liveInput(qi,()=>{KNFL.q=qi.value;const p=qi.selectionStart;renderKnights();const n=document.getElementById("knQ");n.focus();n.setSelectionRange(p,p);});
 }
-function openKnight(name){document.getElementById("dlgDetail").classList.remove("cmpdlg");
+function openKnight(name){if(MODE!=="admin")return goPage("knight",name);document.getElementById("dlgDetail").classList.remove("cmpdlg");
   const k=personOf(name);if(!k)return;const f=knFace(k);const st=knStyles(k);
   const cell=(l,val)=>`<div><small>${esc(l)}</small><span>${val||'<span class="dash">—</span>'}</span></div>`;
   let h=KNF[k.id]?`<img class="knart" src="${KNF[k.id]}" alt="">`:"";
@@ -3740,7 +3793,7 @@ function openKnight(name){document.getElementById("dlgDetail").classList.remove(
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-knight],[data-kview],[data-korder],[data-kgo]");if(!b||(MODE==="admin"&&!b.closest("#dlgDetail")))return;const ds=b.dataset;
   if(ds.knight){e.stopPropagation();openKnight(ds.knight);return;}
-  if(ds.kgo){document.getElementById("dlgDetail").close();if(tab!=="knights")goSub("knights");return;}
+  if(ds.kgo){const dl=document.getElementById("dlgDetail");if(dl.open)dl.close();if(tab!=="knights")goSub("knights");return;}
   if(ds.kview){KNFL.view=ds.kview;renderKnights();return;}
   if(ds.korder){KNFL.order=KNFL.order===ds.korder?null:ds.korder;renderKnights();return;}
 });
@@ -3987,11 +4040,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[
 /* 開いたときに URL の指定どおりのページ・詳細を開く（URL からは消す） */
 let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
-  const c=q.get("char");if(c&&CHMAP[c]){tab="char";CPID=c;hit=true;}
-  const sn=q.get("script");if(sn){const x=scOf(sn);if(x){tab="scripts";OPENLINK=()=>openScript(x.i);hit=true;}}
+  const c=q.get("char");if(c&&CHMAP[c]){tab="char";PGID=c;hit=true;}
+  const sn=q.get("script");if(sn){const x=scOf(sn);if(x){tab="script";PGID=x.id;hit=true;}}
   const en=q.get("event");if(en){const x=eventOf(en);if(x){tab="events";OPENLINK=()=>openEvent(x.i);hit=true;}}
-  const kn=q.get("knight");if(kn&&personOf(kn)){tab="knights";OPENLINK=()=>openKnight(kn);hit=true;}
-  const sw=q.get("sword");if(sw){const x=SWMAP[sw]||SWORDS.find(y=>y.name===sw);if(x){tab="swords";OPENLINK=()=>openSword(x.i);hit=true;}}
+  const kn=q.get("knight");if(kn&&personOf(kn)){tab="knight";PGID=personOf(kn).id;hit=true;}
+  const sw=q.get("sword");if(sw){const x=SWMAP[sw]||SWORDS.find(y=>y.name===sw);if(x){tab="sword";PGID=x.id;hit=true;}}
   const tm=q.get("team");if(tm){OPENLINK=()=>openSharedTeam(tm);hit=true;}
   const tl=q.get("tl");if(tl){OPENLINK=()=>openSharedTier(tl);hit=true;}
   const pp=q.get("post");if(pp){OPENLINK=()=>openPostById(pp);hit=true;}
@@ -4007,11 +4060,11 @@ function applyFloorParam(){applyLinkParam();try{const tp=new URLSearchParams(loc
    人が押して移ったときは履歴を足し（戻るボタンで前のページへ）、それ以外は置き換える。戻る・進むでは URL のページを開き直す */
 const URLTABS=["home","search","tips","guide","faq","updates","credits","own","sown","ctier","knights","events","chars","scripts","swords","rank","tier","sum","babel","feed","seal"];
 const TITLE0=document.title;let DETAIL=null,URLPOP=false,NAVPUSH=false,DETPUSHED=false,IGNOREPOP=false;
-const isDetQ=q=>/^\?(script|event|knight|post|sword)=/.test(q||"");
+const isDetQ=q=>/^\?(event|post)=/.test(q||"");
 document.addEventListener("click",()=>{NAVPUSH=true;},true);
 function urlState(){
   if(DETAIL&&document.getElementById("dlgDetail").open&&DETAIL.n===document.getElementById("detailBody").firstElementChild){const k=DETAIL.k,v=DETAIL.v;return {q:`?${k}=${encodeURIComponent(v)}`,t:DETAIL.t};}
-  if(tab==="char"&&CHMAP[CPID])return {q:`?char=${encodeURIComponent(CPID)}`,t:CHMAP[CPID].name};
+  if(PGTABS[tab]){const o=pgObj(tab,PGID);if(o)return {q:`?${tab}=${encodeURIComponent(PGID)}`,t:o.name};}
   if(tab==="tier"&&S.curFloor){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`${f.type} ${f.floor}F${f.boss?" "+f.boss:""}`};}
   if(tab==="seal"&&S.curSeal){const f=FLOORS.find(x=>x.key===S.curSeal);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`封印戦 ${f.floor}`};}
   if(tab==="home")return {q:"",t:""};
@@ -4045,32 +4098,29 @@ function seoMeta(st){try{const q=new URLSearchParams(st.q),W="リバリバ（リ
 function syncUrl(){if(MODE==="admin"||URLPOP||!SITE_LOADED)return;try{const st=urlState();seoMeta(st);
   if(location.search===st.q)return;const u=location.pathname+st.q+location.hash;
   // 詳細を開いたときだけ履歴を足す（詳細から別の詳細へ移るときは置き換え）。閉じたときは「戻る」と同じにする
-  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet)&&!(tab==="char"&&/^\?char=/.test(location.search));if(push)history.pushState(tab==="char"?{cp:1}:null,"",u);else history.replaceState(history.state,"",u);
+  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet)&&!(PGTABS[tab]&&/^\?(char|script|knight|sword)=/.test(location.search));if(push)history.pushState(PGTABS[tab]?{cp:1}:null,"",u);else history.replaceState(history.state,"",u);
   if(isDetQ(st.q)&&!wasDet)DETPUSHED=push;NAVPUSH=false;}catch(e){}}
 // 詳細を開く関数に、URL の印を付ける
 // n＝そのとき詳細の中身の先頭の要素（ほかの画面＝キーワード一覧・比較などに入れ替わったら、ページのURLに戻す）
 const setDetail=(k,v,t)=>{DETAIL={k,v,t,n:document.getElementById("detailBody").firstElementChild};syncUrl();};
 new MutationObserver(()=>{if(DETAIL)queueMicrotask(syncUrl);}).observe(document.getElementById("detailBody"),{childList:true});
-{ const os=openScript;openScript=function(i){const r=os.apply(this,arguments);const x=SC.find(y=>y.i===i);if(x)setDetail("script",x.id,x.name);return r;};
- const oe=openEvent;openEvent=function(i){const r=oe.apply(this,arguments);const x=EVENTS.find(y=>y.i===i);if(x)setDetail("event",x.id,x.name);return r;};
- const ok=openKnight;openKnight=function(n){const r=ok.apply(this,arguments);const k=personOf(n);if(k)setDetail("knight",k.id,k.name);return r;};
- const osw=openSword;openSword=function(i){const r=osw.apply(this,arguments);const x=SWORDS.find(y=>y.i===i);if(x)setDetail("sword",x.id,x.name);return r;};
+{ const oe=openEvent;openEvent=function(i){const r=oe.apply(this,arguments);const x=EVENTS.find(y=>y.i===i);if(x)setDetail("event",x.id,x.name);return r;};
  const opp=openPostById;openPostById=async function(pid){const r=await opp.apply(this,arguments);if(PCUR&&PCUR.id===pid&&document.getElementById("dlgDetail").open)setDetail("post",pid,PCUR.title||"攻略");return r;};}
 document.getElementById("dlgDetail").addEventListener("close",e=>{DETAIL=null;if(e.target._nb){e.target._nb=0;return;}if(URLPOP)return;if(DETPUSHED&&isDetQ(location.search)){DETPUSHED=false;IGNOREPOP=true;history.back();return;}syncUrl();});
 // 戻る・進む
 addEventListener("popstate",()=>{if(MODE==="admin"||!SITE_LOADED)return;if(IGNOREPOP){IGNOREPOP=false;const st=urlState();seoMeta(st);if(location.search!==st.q)history.replaceState(null,"",location.pathname+st.q+location.hash);return;}DETPUSHED=false;URLPOP=true;try{
   const q=new URLSearchParams(location.search),dl=document.getElementById("dlgDetail");
-  const det=["script","event","knight","post","sword"].find(k=>q.get(k));const cq=q.get("char");const wasTab=tab;
+  const det=["event","post"].find(k=>q.get(k));const pk=["char","script","knight","sword"].find(k=>q.get(k)&&pgObj(k,q.get(k)));const wasTab=tab;
   if(dl.open){DETAIL=null;dl.close();}
   const fl=q.get("floor"),tp=q.get("tab"),tq=q.get("tip");TIPID="";
-  if(cq&&CHMAP[cq]){tab="char";CPID=cq;}
+  if(pk){tab=pk;PGID=pk==="char"?q.get(pk):pgObj(pk,q.get(pk)).id;}
   else if(tq){tab="tips";TIPID=tq;}
   else if(q.get("own")&&SOV.o&&SOV.q===location.search)tab="sov";
   else if(fl){const f=FLOORS.find(x=>x.key===fl);if(f){if(f.seal){S.curSeal=f.key;tab="seal";}else{S.curType=f.type;S.curFloor=f.key;tab="tier";}}}
   else if(tp&&URLTABS.includes(tp)){tab=tp;if(tp==="rank"){const rk=q.get("rk");if(rk==="chars"||rk==="scripts")RK.t=rk;}if(tp==="tips")TIPTAG=q.get("tag")||"";if(tp==="search")SQ=q.get("q")||"";}
   else if(!det)tab="home";
   sel=null;HEROKEY=null;render();
-  if(wasTab==="char"&&tab!=="char"&&CPBACK&&CPBACK.tab===tab){const y=CPBACK.y;CPBACK=null;[0,60,200].forEach(t=>setTimeout(()=>scrollTo(0,y),t));}else if(tab==="char")scrollTo(0,0);
+  if(PGTABS[wasTab]&&!PGTABS[tab]&&CPBACK&&CPBACK.tab===tab){const y=CPBACK.y;CPBACK=null;[0,60,200].forEach(t=>setTimeout(()=>scrollTo(0,y),t));}else if(PGTABS[tab])scrollTo(0,0);
   if(det){const v=q.get(det);if(det==="script"){const x=scOf(v);if(x)openScript(x.i);}else if(det==="event"){const x=eventOf(v);if(x)openEvent(x.i);}else if(det==="knight"&&personOf(v))openKnight(v);else if(det==="post")openPostById(v);else if(det==="sword"){const x=SWMAP[v]||SWORDS.find(y=>y.name===v);if(x)openSword(x.i);}}
 }catch(e){}finally{URLPOP=false;seoMeta(urlState());}});
 
