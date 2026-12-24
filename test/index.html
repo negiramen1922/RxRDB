@@ -3289,15 +3289,15 @@ let CROPS={};const CROPURL={};
 const UNDOK="rxr-own-undo";
 const ownUndo=()=>{try{return JSON.parse(localStorage.getItem(UNDOK)||"null");}catch(e){return null;}};
 /* u＝{name,at,own,sown（自分の記録）,sh:{own,sown}（共有された記録）,cur:"sh"|"me"}。切り替えるときは今の記録を元の側に書き戻すので、どちらで直した分も消えない */
-function ownUndoBar(){const u=ownUndo();if(!u)return "";const nm=u.name?esc(u.name)+" さん":"共有された人";const sh=u.cur!=="me";
-  return `<div class="impbar${sh?"":" me"}"><div class="imptx"><b>${svgI(sh?"link":"user")} ${sh?`${nm}の所持状況を使っています`:"自分の記録を使っています"}</b><span>${sh?`${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み。自分の記録も残っています`:`${nm}の所持状況も残っています`}</span></div>
-  <div class="impbtns">${sh?`<button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="me">自分の記録に切り替える</button>`:`<button class="btn small" data-undoown="drop">${nm}の分を消す</button><button class="btn small primary" data-undoown="sh">${nm}の方に切り替える</button>`}</div></div>`;}
+function ownUndoBar(){const u=ownUndo();if(!u)return "";const sh=u.cur!=="me";
+  return `<div class="impbar${sh?"":" me"}"><div class="imptx"><b>${svgI(sh?"link":"user")} ${sh?"共有された所持状況を使っています":"自分の記録を使っています"}</b><span>${sh?`${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み。自分の記録も残っています`:"共有された所持状況も残っています"}</span></div>
+  <div class="impbtns">${sh?`<button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="me">自分の記録に切り替える</button>`:`<button class="btn small" data-undoown="drop">共有データを消す</button><button class="btn small primary" data-undoown="sh">共有データに切り替える</button>`}</div></div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-undoown]");if(!b)return;const u=ownUndo();if(!u)return;const a=b.dataset.undoown;
   const put=()=>{try{localStorage.setItem(UNDOK,JSON.stringify(u));}catch(x){}};
   if(a==="me"||a==="sh"){const cur={own:S.own,sown:S.sown};if(u.cur==="me"){u.own=cur.own;u.sown=cur.sown;}else u.sh=cur;
-    const nx=a==="me"?{own:u.own,sown:u.sown}:(u.sh||{});S.own=nx.own||{};S.sown=nx.sown||{};u.cur=a;put();save();toast(a==="me"?"自分の記録に切り替えました":"共有された所持状況に切り替えました");}
+    const nx=a==="me"?{own:u.own,sown:u.sown}:(u.sh||{});S.own=nx.own||{};S.sown=nx.sown||{};u.cur=a;put();save();toast(a==="me"?"自分の記録に切り替えました":"共有データに切り替えました");}
   else if(a==="keep"){if(!confirm("共有された所持状況を自分の記録にします。読み込む前の自分の記録は消えます。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有された所持状況を自分の記録にしました");}
-  else if(a==="drop"){if(!confirm("共有された所持状況を消して、自分の記録だけにします。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有された所持状況を消しました");}
+  else if(a==="drop"){if(!confirm("共有データを消して、自分の記録だけにします。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有データを消しました");}
   render();});
 function toast(msg,ms){const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},ms||2600);}
 function setHero(){showHero(HERO);HEROKEY=null;}
