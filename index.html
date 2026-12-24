@@ -874,8 +874,9 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .sharepv.lnk{padding:0;border:0;background:none}.shcard{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent)}.shcard b{font-size:15px;line-height:1.5;white-space:pre-wrap}.shcard span{font-size:12px;color:var(--muted);word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #shareBtns .wide{flex-basis:100%;justify-content:center}
 .cpage{max-width:900px;margin:0 auto}.cpback{border:0;background:none;color:var(--accent-ink);font-weight:800;font-size:13px;padding:4px 0 8px;cursor:pointer}
-.cphero{position:relative;aspect-ratio:16/10;max-height:420px;width:100%;background:#0b1c45 center 22%/cover no-repeat;overflow:hidden}
-.cphero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(6,18,46,.92))}
+.cphero{position:relative;width:100%;background:#0b1c45;overflow:hidden}.cphero.noimg{min-height:150px}.cpbg{position:absolute;inset:-20px;background:center/cover no-repeat;filter:blur(16px) brightness(.55)}.cpimg{position:relative;display:block}.cphero.wide .cpimg{width:100%;height:auto}.cphero.tall .cpimg{height:min(460px,62vh);width:auto;max-width:100%;margin:0 auto;object-fit:contain}
+.cphero>.cptier{position:absolute;right:10px;top:10px;bottom:auto;z-index:2;color:#fff}
+.cphero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(6,18,46,.9));pointer-events:none}
 .cphn{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff}.cphn small{font-size:12px;opacity:.85}
 .cphn h1{margin:2px 0 6px;font-size:26px;line-height:1.2;color:#fff}.cphn h1 .limimg{height:34px;vertical-align:middle}
 .cpm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;font-weight:700}.cpm span{display:inline-flex;align-items:center;gap:4px}.cpm .ic{width:20px;height:20px}.cpm .ccstar{color:#ffc93c}
@@ -3215,7 +3216,7 @@ function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();r
   const J=[["cpeval","評価",evalb],["cpskill","スキル",skill],["cpstat","ステータス",P.stat],["cpfit","相性",fitb],["cpinfo","情報",info]].filter(x=>x[2]);
   const rar=P.rar&&RAR[P.rar]?`<span class="rar ${esc(P.rar)}">${esc(P.rar)}</span><span class="ccstar">${"★".repeat(RAR[P.rar])}</span>`:"";
   let h=`<div class="cpage"><button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>
-  <div class="cphero"${BANNER[c.id]?` style="background-image:url('${encU(BANNER[c.id])}')"`:""}><div class="cphn">${kana?`<small>${esc(kana)}</small>`:""}<h1>${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}</h1>${P.allTop?`<span class="cptier">全体Tier${badge(P.allTop)}</span>`:""}<div class="cpm">${rar}${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}</div></div></div>
+  ${pgHero(BANNER[c.id]||IMG[c.id],BANNER[c.id]?"wide":"tall",kana?esc(kana):"",`${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}`,`${rar}${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}`,P.allTop?`<span class="cptier">全体Tier${badge(P.allTop)}</span>`:"")}
   <div class="cpacts"><button class="btn cpact${inCmp("c",c.id)?" on":""}" data-cmp="c|${esc(c.id)}">${CMPSVG}${inCmp("c",c.id)?"くらべるに入れた":"くらべる"}</button><button class="btn cpact" data-sharelink="char|${esc(c.id)}">${svgI("share")}共有</button></div>
   ${(()=>{const o=CMP("c").filter(x=>x!==c.id).length;return o?`<button class="btn primary cpwith" data-cmpwith="c|${esc(c.id)}">くらべるの${o}人と比べる</button>`:"";})()}
   <nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
@@ -3226,7 +3227,8 @@ const CMPSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentCo
 const pgSec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
 const pgJump=J=>`<nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
 const pgActs=(ck,id,sk)=>`<div class="cpacts${ck?"":" one"}">${ck?`<button class="btn cpact${inCmp(ck,id)?" on":""}" data-cmp="${ck}|${esc(id)}">${CMPSVG}${inCmp(ck,id)?"くらべるに入れた":"くらべる"}</button>`:""}<button class="btn cpact" data-sharelink="${sk}|${esc(id)}">${svgI("share")}共有</button></div>${ck?(()=>{const o=CMP(ck).filter(x=>x!==id).length;return o?`<button class="btn primary cpwith" data-cmpwith="${ck}|${esc(id)}">くらべるの${o}${ck==="c"?"人":"枚"}と比べる</button>`:"";})():""}`;
-const pgHero=(img,pos,small,name,meta,extra)=>`<div class="cphero"${img?` style="background-image:url('${encU(img)}');background-position:${pos}"`:""}><div class="cphn">${small?`<small>${small}</small>`:""}<h1>${name}</h1>${meta?`<div class="cpm">${meta}</div>`:""}</div>${extra||""}</div>`;
+/* 絵は切らずに全部見せる（横長はそのままの比率、縦長は高さをそろえて真ん中に。左右は同じ絵をぼかして埋める） */
+const pgHero=(img,pos,small,name,meta,extra)=>`<div class="cphero${img?"":" noimg"}${pos==="wide"?" wide":" tall"}">${img?`<div class="cpbg" style="background-image:url('${encU(img)}')"></div><img class="cpimg" src="${img}" alt="">`:""}<div class="cphn">${small?`<small>${small}</small>`:""}<h1>${name}</h1>${meta?`<div class="cpm">${meta}</div>`:""}</div>${extra||""}</div>`;
 const pgBack=()=>`<button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>`;
 const clipList=(items,n)=>`<div class="mini cpclip">${items.map((x,i)=>i>=n?x.replace(/^<button class="scard/,'<button class="scard cpx'):x).join("")}</div>${items.length>n?`<button class="btn cpmore" data-cpmore="1">すべて見る（${items.length}）</button>`:""}`;
 function renderScriptPage(){const s=scOf(PGID);if(!s){tab="scripts";renderScripts();return;}const d=data("scripts");
