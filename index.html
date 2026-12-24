@@ -1630,7 +1630,7 @@ function openMenu(){const cur=subKey();const rnd=a=>a.length?a[Math.floor(Math.r
   if(!MNIMG)MNIMG={chara:rnd(CH.map(c=>BANNER[c.id]||IMG[c.id]).filter(Boolean)),script:rnd(SC.map(x=>SFULL[x.id]||SIMG[x.id]).filter(Boolean)),babel:HERO,
     seal:SEALS.map(f=>SEALF[f.sid]||SEAL[f.sid]).find(Boolean)||"",events:rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean))};
   const bg=u=>u?` style="background-image:url('${encU(u)}')"`:"";
-  const card=(k,wm,t)=>`<div class="mncard"><div class="mnban"${bg(MNIMG[k])}><span class="mnwm">${wm}</span><b>${t}</b></div><div class="mnrows">${TOPS[k].map(([sk,l])=>`<button data-mnsub="${sk}" class="${sk===cur?"hot":""}"><span class="hri">${mnSvg(MNIK[sk])}</span><b>${l}</b></button>`).join("")}</div></div>`;
+  const card=(k,wm,t)=>`<div class="mncard"><div class="mnban"${bg(MNIMG[k])}><span class="mnwm">${wm}</span><b>${t}</b></div><div class="mnrows">${TOPS[k].filter(([sk])=>sk!=="knights").map(([sk,l])=>`<button data-mnsub="${sk}" class="${sk===cur?"hot":""}"><span class="hri">${mnSvg(MNIK[sk])}</span><b>${l}</b></button>`).join("")}</div></div>`;
   const mini=(k,l)=>`<button class="mnmini${k===cur||(k==="seal"&&cur==="seal")?" hot":""}" data-mnsub="${k}"${bg(MNIMG[k])}><b>${l}</b></button>`;
   document.getElementById("menuBody").innerHTML=`<button class="mnsearch" data-gsearch="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>キャラ・スクリプト・階層をさがす</button>
   <div class="mntop"><button data-mnsub="home" class="${tab==="home"?"on":""}">${mnSvg("home")}ホーム</button><button data-account="">${mnSvg("user")}ログイン</button></div>
