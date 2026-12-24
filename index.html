@@ -171,6 +171,10 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .pdsec{margin-bottom:16px}.pdsec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;padding-left:8px;border-left:3px solid var(--accent)}.pdtmv{margin-left:auto}.pdbody{margin:0;font-size:15px;line-height:1.75}
 .pdsub{display:flex;gap:16px;justify-content:flex-end;margin:4px 0 8px}.pdsub .aclink2{font-size:12px;color:var(--muted)}.pdsub .pddel{color:#d33}
 .pdfoot{position:sticky;bottom:-1px;z-index:3;display:flex;gap:6px;background:#eef4fd;box-shadow:0 -6px 12px rgba(13,59,140,.12);padding-left:8px!important;padding-right:8px!important;margin:0 -16px!important;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin:0 -2px}.pdfoot .btn{flex:1;white-space:nowrap;padding-left:4px;padding-right:4px;justify-content:center}
+.prhead{display:flex;gap:12px;align-items:center;margin:0 40px 12px 0}.prav{width:56px;height:56px;font-size:24px}.prhead small{font-size:11px;color:var(--muted);font-weight:700}.prhead h2{margin:0!important;font-size:21px}
+.prfid{margin:4px 0 0;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.prfid b{font-family:var(--en,inherit)}
+.prstat{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.prstat span{display:flex;flex-direction:column;align-items:center;padding:8px 0;font-size:11px;color:var(--muted)}.prstat span+span{border-left:1px solid var(--line)}.prstat b{font-size:19px;color:var(--accent-ink);font-family:var(--display);font-style:italic}
+.prback{margin-bottom:12px}
 .pslist{display:flex;flex-direction:column;gap:8px}.psmore{display:flex;justify-content:center;margin-top:10px}
 /* Tips・サイト内検索 */
 .hsearch{display:inline-flex;align-items:center;gap:4px}
@@ -3011,10 +3015,16 @@ function bookmarksHtml(){const l=Object.entries(PBM()).sort((a,b)=>(b[1].at||0)-
   return l.length?`<div class="pslist">${l.map(([id,x])=>`<div class="pbmrow"><button class="pscard" data-post="${esc(id)}"><b class="pst">${esc(x.t||"（タイトルなし）")}</b><span class="psmeta"><span>${esc(floorName(x.f)||"")}</span><span>${esc(x.n||"")}</span></span></button><button class="btn small" data-pbmrm="${esc(id)}" aria-label="ブックマークを外す">✕</button></div>`).join("")}</div>`:'<p class="count">まだありません。投稿の詳細の「ブックマーク」で追加できます。</p>';}
 function openBookmarks(){document.getElementById("detailBody").innerHTML=`<h2>${svgI("bookmark")} ブックマークした攻略</h2><p class="hint">このブラウザに保存されます（ログインしていればアカウントにも保存され、ほかの端末でも見られます）。</p>${bookmarksHtml()}`;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();}
 // 投稿者のページ（フレンドIDは本人が公開にしたときだけ）
-async function openProfile(uid){let pm,pr,l;try{pm=await loadPostsR();[pr,l]=await Promise.all([pm.getProfile(uid),pm.listByUser(uid)]);}catch(er){toast("読み込めませんでした");return;}
-  const h=`<h2>${esc((pr&&pr.name)||"投稿者")}</h2>${pr&&pr.fpub&&pr.fid?`<p class="psfid">フレンドID：<b>${esc(pr.fid)}</b> <button class="btn small" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pr.fid))}).then(()=>RXR.toast('コピーしました'))">コピー</button></p>`:""}
-  <p class="note-h">投稿（${l.length}件）</p><div class="pslist">${l.sort((a,b)=>b.at-a.at).map(postCardHtml).join("")||'<p class="count">まだ投稿がありません</p>'}</div>`;
-  document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;}
+let PRBACK=null;   // 投稿の画面から開いたときの元の中身（「‹ 投稿に戻る」で戻す）
+async function openProfile(uid){const db=document.getElementById("detailBody"),dl0=document.getElementById("dlgDetail");PRBACK=dl0.open&&db.querySelector(".pdfoot")?{h:db.innerHTML,t:PCUR&&PCUR.title||""}:null;
+  let pm,pr,l;try{pm=await loadPostsR();[pr,l]=await Promise.all([pm.getProfile(uid),pm.listByUser(uid)]);}catch(er){toast("読み込めませんでした");return;}
+  // 上に投稿者（頭文字の丸・名前・フレンドID）と合計（投稿・いいね・閲覧）、下に投稿の一覧（新しい順・階層名つき）
+  const nm=(pr&&pr.name)||(l[0]&&l[0].name)||"投稿者",tl=l.reduce((a,p)=>a+p.likes,0),tv=l.reduce((a,p)=>a+p.views,0);
+  const h=`${PRBACK?`<button class="cpback prback" data-prback="1">‹ 投稿に戻る</button>`:""}<div class="prhead"><span class="pdav prav">${esc([...nm][0])}</span><div><small>投稿者</small><h2>${esc(nm)}</h2>${pr&&pr.fpub&&pr.fid?`<p class="prfid">フレンドID <b>${esc(pr.fid)}</b><button class="btn small" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pr.fid))}).then(()=>RXR.toast('コピーしました'))">コピー</button></p>`:""}</div></div>
+  <div class="prstat"><span><b>${l.length}</b>投稿</span><span><b>${tl}</b>いいね</span><span><b>${tv}</b>閲覧</span></div>
+  <section class="pdsec"><h3>投稿（新しい順）</h3><div class="pslist">${l.sort((a,b)=>b.at-a.at).map(p=>postCardHtml(p,true)).join("")||'<p class="count">まだ投稿がありません</p>'}</div></section>`;
+  db.innerHTML=h;const dl=dl0;dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-prback]");if(!b||!PRBACK)return;const db=document.getElementById("detailBody");db.innerHTML=PRBACK.h;PRBACK=null;document.getElementById("dlgDetail").scrollTop=0;});
 // マイページ：投稿者名・フレンドID（公開するか）・自分の投稿（閲覧数・いいね・編集・削除）
 async function openMyPage(){let pm;try{pm=await loadPosts();}catch(er){return;}const u=pm.user();if(!u){needLogin();return;}
   let pr,l;try{[pr,l]=await Promise.all([pm.getProfile(u.uid),pm.listByUser(u.uid,true)]);}catch(er){toast("読み込めませんでした");return;}pr=pr||{};
