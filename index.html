@@ -3283,19 +3283,19 @@ document.getElementById("expCopy").addEventListener("click",async e=>{
 let ADMIN=false,MODE="user";const DLCAP=null;
 let CROPS={};const CROPURL={};
 /* 共有された所持状況を読み込んだら、所持率チェッカーの上に「共有された記録を使っています」と「元に戻す」を出し続ける
-   （自分の記録か共有されたものか分かるように。読み込む前の記録はこの端末の localStorage rxr-own-undo＝{name,at,own,sown}） */
+   （自分のデータか共有されたものか分かるように。読み込む前の記録はこの端末の localStorage rxr-own-undo＝{name,at,own,sown}） */
 const UNDOK="rxr-own-undo";
 const ownUndo=()=>{try{return JSON.parse(localStorage.getItem(UNDOK)||"null");}catch(e){return null;}};
-/* u＝{name,at,own,sown（自分の記録）,sh:{own,sown}（共有された記録）,cur:"sh"|"me"}。切り替えるときは今の記録を元の側に書き戻すので、どちらで直した分も消えない */
+/* u＝{name,at,own,sown（自分のデータ）,sh:{own,sown}（共有された記録）,cur:"sh"|"me"}。切り替えるときは今の記録を元の側に書き戻すので、どちらで直した分も消えない */
 function ownUndoBar(){const u=ownUndo();if(!u)return "";const sh=u.cur!=="me";
-  return `<div class="impbar${sh?"":" me"}"><div class="imptx"><b>${svgI(sh?"link":"user")} ${sh?"共有された所持状況を使っています":"自分の記録を使っています"}</b><span>${sh?`${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み。自分の記録も残っています`:"共有された所持状況も残っています"}</span></div>
-  <div class="impbtns">${sh?`<button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="me">自分の記録に切り替える</button>`:`<button class="btn small" data-undoown="drop">共有データを消す</button><button class="btn small primary" data-undoown="sh">共有データに切り替える</button>`}</div></div>`;}
+  return `<div class="impbar${sh?"":" me"}"><div class="imptx"><b>${svgI(sh?"link":"user")} ${sh?"共有データを使っています":"自分のデータを使っています"}</b><span>${sh?`${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み。自分のデータも残っています`:"共有データも残っています"}</span></div>
+  <div class="impbtns">${sh?`<button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="me">自分のデータに切り替える</button>`:`<button class="btn small" data-undoown="drop">共有データを消す</button><button class="btn small primary" data-undoown="sh">共有データに切り替える</button>`}</div></div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-undoown]");if(!b)return;const u=ownUndo();if(!u)return;const a=b.dataset.undoown;
   const put=()=>{try{localStorage.setItem(UNDOK,JSON.stringify(u));}catch(x){}};
   if(a==="me"||a==="sh"){const cur={own:S.own,sown:S.sown};if(u.cur==="me"){u.own=cur.own;u.sown=cur.sown;}else u.sh=cur;
-    const nx=a==="me"?{own:u.own,sown:u.sown}:(u.sh||{});S.own=nx.own||{};S.sown=nx.sown||{};u.cur=a;put();save();toast(a==="me"?"自分の記録に切り替えました":"共有データに切り替えました");}
-  else if(a==="keep"){if(!confirm("共有された所持状況を自分の記録にします。読み込む前の自分の記録は消えます。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有された所持状況を自分の記録にしました");}
-  else if(a==="drop"){if(!confirm("共有データを消して、自分の記録だけにします。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有データを消しました");}
+    const nx=a==="me"?{own:u.own,sown:u.sown}:(u.sh||{});S.own=nx.own||{};S.sown=nx.sown||{};u.cur=a;put();save();toast(a==="me"?"自分のデータに切り替えました":"共有データに切り替えました");}
+  else if(a==="keep"){if(!confirm("共有データを自分のデータにします。読み込む前の自分のデータは消えます。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有データを自分のデータにしました");}
+  else if(a==="drop"){if(!confirm("共有データを消して、自分のデータだけにします。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有データを消しました");}
   render();});
 function toast(msg,ms){const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},ms||2600);}
 function setHero(){showHero(HERO);HEROKEY=null;}
@@ -3904,7 +3904,7 @@ function renderSov(){if(!SOV.o){tab="home";renderHome();return;}const o=SOV.o,mi
 
   ${SOV.so?`<div class="seg sovkind"><button data-sovk="c" aria-pressed="${SOV.k!=="s"}">キャラ</button><button data-sovk="s" aria-pressed="${SOV.k==="s"}">スクリプト</button></div>`:""}
   ${SOV.k==="s"&&SOV.so?sovScripts(so):sovChars(list,o,b)}
-  <p class="sovimp"><button class="aclink2" data-sovimport="1">この所持状況を自分の記録として読み込む</button></p>
+  <p class="sovimp"><button class="aclink2" data-sovimport="1">この所持状況を自分のデータとして読み込む</button></p>
   <div class="sovbar"><span class="sovbt">${ask?`${SOV.name?esc(SOV.name)+" さんの":""}持っているキャラだけで組んで返します`:`${SOV.name?esc(SOV.name)+" さんの":""}持っているキャラだけで組めます`}</span><button class="btn primary" data-tbopen="sov">${svgI("team")} ${ask?"編成を組んで返す":"このキャラで編成を組む"}</button></div></section>`;
   main.innerHTML=h;}
 function sovChars(list,o,b){return `  <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
