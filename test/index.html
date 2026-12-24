@@ -870,8 +870,10 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
   @keyframes drift{from{transform:translate(0,-40px) rotate(0)}to{transform:translate(-120px,260px) rotate(220deg)}}
 }
 .tabs.admin button[aria-selected="true"]{background:linear-gradient(180deg,#fff7df,#ffe9ad);color:#7a4a00}
-.tundo{margin-left:14px;padding:3px 12px;background:#fff;color:var(--accent-ink);border:0;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:1000;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
+.impbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;background:#fff8e1;border:1px solid #f0d58a;border-left:4px solid #e0a100}
+.imptx{flex:1 1 220px;min-width:0}.imptx b{display:flex;align-items:center;gap:6px;font-size:14px;color:#6b4a00}.imptx b .ico{width:16px;height:16px}.imptx span{display:block;font-size:12px;color:#8a6d1f;margin-top:2px}
+.impbtns{display:flex;gap:8px;margin-left:auto}
+.toast{width:max-content;text-align:center;position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:1000;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
 .rowth{width:28px;height:28px;object-fit:cover;vertical-align:middle;margin-right:7px}
 .sart{display:block;width:calc(100% + 44px);margin:-22px -22px 14px;max-width:none;max-height:340px;object-fit:contain;background:var(--soft)}
 .astatus{padding:8px 14px;margin-bottom:14px;font-size:13.5px;border-left:4px solid var(--accent);background:var(--panel)}
@@ -3282,10 +3284,15 @@ document.getElementById("expCopy").addEventListener("click",async e=>{
 /* ================= site core ================= */
 let ADMIN=false,MODE="user";const DLCAP=null;
 let CROPS={};const CROPURL={};
-/* 「元に戻す」付きのお知らせ（まちがえて押したときに戻せる。8秒） */
-let UNDOOWN=null;
-function toastUndo(msg){const el=document.getElementById("toast");el.innerHTML=`${esc(msg)}<button type="button" class="tundo" data-undoown="1">元に戻す</button>`;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;UNDOOWN=null;},8000);}
-document.addEventListener("click",e=>{if(!e.target.closest("[data-undoown]")||!UNDOOWN)return;S.own=UNDOOWN.own||{};S.sown=UNDOOWN.sown||{};UNDOOWN=null;save();toast("元に戻しました");render();});
+/* 共有された所持状況を読み込んだら、所持率チェッカーの上に「共有された記録を使っています」と「元に戻す」を出し続ける
+   （自分の記録か共有されたものか分かるように。読み込む前の記録はこの端末の localStorage rxr-own-undo＝{name,at,own,sown}） */
+const UNDOK="rxr-own-undo";
+const ownUndo=()=>{try{return JSON.parse(localStorage.getItem(UNDOK)||"null");}catch(e){return null;}};
+function ownUndoBar(){const u=ownUndo();if(!u)return "";return `<div class="impbar"><div class="imptx"><b>${svgI("link")} ${u.name?esc(u.name)+" さんの":"共有された"}所持状況を使っています</b><span>${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み</span></div><div class="impbtns"><button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="back">自分の記録に戻す</button></div></div>`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-undoown]");if(!b)return;const u=ownUndo();
+  if(b.dataset.undoown==="back"&&u){S.own=u.own||{};S.sown=u.sown||{};save();toast("自分の記録に戻しました");}
+  else toast("共有された所持状況を自分の記録にしました");
+  try{localStorage.removeItem(UNDOK);}catch(x){}render();});
 function toast(msg,ms){const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},ms||2600);}
 function setHero(){showHero(HERO);HEROKEY=null;}
 function showHero(u,kind,key){const el=document.getElementById("hero");el.style.setProperty("--hero",u?`url("${encodeURI(u)}")`:"none");el.style.removeProperty("--heropos");HEROFOCUS=u&&kind?{u,kind,key}:null;heroFocus();}
@@ -3736,7 +3743,7 @@ function renderOwn(){
   const attrs=K==="s"?["SSR","SR","R"].filter(a=>items.some(c=>c.rar===a)):ATTRS.filter(a=>items.some(c=>c.attr===a)),roles=[...new Set(ROLES.concat(K==="s"?["ワイルド"]:[]))].filter(a=>items.some(c=>c.role===a)),ords=K==="s"?[]:ORDERS.filter(a=>items.some(c=>c.order===a));
   const by=(a)=>items.filter(c=>(K==="s"?c.rar:c.attr)===a);
   let sub="";if(K==="c"){const bases=[...new Set(items.map(c=>c.base).filter(Boolean))];const bOwned=bases.filter(b=>items.some(c=>c.base===b&&o[c.id])).length;sub=`<span>キャラクター ${bOwned} / ${bases.length}</span>`;const un=CH.filter(c=>c.unrel).length;if(un)sub+=`<span>未実装の${un}スタイルは数えません</span>`;}
-  let h=`${OSH.ret!=null?`<div class="oshback">${K==="s"?"スクリプト":"キャラ"}の所持を設定したら → <button class="btn small primary" data-ownret="1">編成を組んでもらうに戻る</button>${K==="c"?`<button class="aclink2" data-owngo="sown">スクリプトの所持も設定する</button>`:`<button class="aclink2" data-owngo="own">キャラの所持を設定する</button>`}</div>`:""}<div class="toolbar owntb"><h2><small>COLLECTION</small>${W}の所持率チェッカー</h2><div class="ownacts">${K==="c"?`<button class="btn small primary" data-act="ownlink">${svgI("link")} リンクで共有</button><button class="btn small" data-tbopen="own">${svgI("team")} 編成を組む</button>`:""}<button class="btn small" data-act="ownshare">${svgI("camera")} 画像で共有</button></div></div>
+  let h=`${ownUndoBar()}${OSH.ret!=null?`<div class="oshback">${K==="s"?"スクリプト":"キャラ"}の所持を設定したら → <button class="btn small primary" data-ownret="1">編成を組んでもらうに戻る</button>${K==="c"?`<button class="aclink2" data-owngo="sown">スクリプトの所持も設定する</button>`:`<button class="aclink2" data-owngo="own">キャラの所持を設定する</button>`}</div>`:""}<div class="toolbar owntb"><h2><small>COLLECTION</small>${W}の所持率チェッカー</h2><div class="ownacts">${K==="c"?`<button class="btn small primary" data-act="ownlink">${svgI("link")} リンクで共有</button><button class="btn small" data-tbopen="own">${svgI("team")} 編成を組む</button>`:""}<button class="btn small" data-act="ownshare">${svgI("camera")} 画像で共有</button></div></div>
   <details class="ownheadbox"${OWNHEADOPEN?" open":""}><summary><span>所持率 <b>${all.p}%</b>（${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}）</span>${K==="c"?grpSum(gs):""}<span class="count">グラフを見る</span></summary>
   <div class="ownhead"><div class="ownrate"><small>所持率</small><b>${all.p}<span>%</span></b><span>${all.k} / ${all.n} ${K==="s"?"種類":"スタイル"}</span>${sub}</div>
   <div class="ownstars">${stars.map((n,i)=>`<div><span class="st">${"★".repeat(i+1)}</span><b>${n}</b></div>`).reverse().join("")}</div>
@@ -3908,7 +3915,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[
   if(b.dataset.sovk){SOV.k=b.dataset.sovk;render();return;}
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
   if(b.dataset.sovimport){if(hasOwn()&&!confirm("いまこのブラウザに記録している所持キャラを、共有された内容で置き換えます。よろしいですか？"))return;
-    UNDOOWN={own:S.own,sown:S.sown};S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toastUndo(SOV.so?"所持キャラ・所持スクリプトを読み込みました":"所持キャラを読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
+    {const u0=ownUndo();try{localStorage.setItem(UNDOK,JSON.stringify({name:SOV.name,at:Date.now(),own:u0?u0.own:S.own,sown:u0?u0.sown:S.sown}));}catch(x){}}
+    S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toast("読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
 /* 開いたときに URL の指定どおりのページ・詳細を開く（URL からは消す） */
 let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
