@@ -873,6 +873,21 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .impbar .imptx{flex:1 1 100%}.impbtns{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.impbtns .btn{justify-content:center;white-space:nowrap;margin:0}@media(min-width:721px){.impbtns{max-width:460px;margin-left:auto}}.impbar.me{background:#eef5ff;border-color:#c9dcf5;border-left-color:var(--accent)}.impbar.me .imptx b{color:var(--accent-ink)}.impbar.me .imptx span{color:var(--muted)}
 .sharepv.lnk{padding:0;border:0;background:none}.shcard{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent)}.shcard b{font-size:15px;line-height:1.5;white-space:pre-wrap}.shcard span{font-size:12px;color:var(--muted);word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #shareBtns .wide{flex-basis:100%;justify-content:center}
+.cpage{max-width:900px;margin:0 auto}.cpback{border:0;background:none;color:var(--accent-ink);font-weight:800;font-size:13px;padding:4px 0 8px;cursor:pointer}
+.cphero{position:relative;aspect-ratio:16/10;max-height:420px;width:100%;background:#0b1c45 center 22%/cover no-repeat;overflow:hidden}
+.cphero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(6,18,46,.92))}
+.cphn{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff}.cphn small{font-size:12px;opacity:.85}
+.cphn h1{margin:2px 0 6px;font-size:26px;line-height:1.2;color:#fff}.cphn h1 .limimg{height:34px;vertical-align:middle}
+.cpm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;font-weight:700}.cpm span{display:inline-flex;align-items:center;gap:4px}.cpm .ic{width:20px;height:20px}.cpm .ccstar{color:#ffc93c}
+.cpacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cpact{display:flex!important;justify-content:center;align-items:center;gap:6px;min-height:40px;font-weight:800}.cpact svg{width:17px;height:17px}.cpact.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cpwith{width:100%;margin:0 0 10px;min-height:38px}
+.cpsec{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:0 0 10px;scroll-margin-top:110px}.cpsec>h3:first-of-type{margin-top:4px}
+.cpst{font-size:16px;margin:0 0 10px;padding-left:9px;border-left:4px solid var(--accent);color:var(--ink)}
+.cpkv{max-width:560px;display:grid;grid-template-columns:4.2em minmax(0,1.3fr) 3.4em minmax(0,1fr);gap:9px 6px;font-size:13.5px;align-items:center}.cpkv i{font-style:normal;color:var(--muted);font-size:12px}.cpkv span{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpkv .ic{width:18px;height:18px}
+.cplk{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-top:1px solid var(--line);margin-top:10px;padding:11px 0 2px;background:none;color:var(--accent-ink);font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.cpnoid{font-size:11px;color:var(--muted);margin:8px 0 0}
+.cpclip .cpx{display:none}.cpclip.all .cpx{display:flex}.cpmore{width:100%;margin-top:8px;justify-content:center}
+@media (max-width:720px){.cpage{margin:0 -2px}.cphn h1{font-size:23px}}
 .toast{width:max-content;text-align:center;position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:1000;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
 .rowth{width:28px;height:28px;object-fit:cover;vertical-align:middle;margin-right:7px}
 .sart{display:block;width:calc(100% + 44px);margin:-22px -22px 14px;max-width:none;max-height:340px;object-fit:contain;background:var(--soft)}
@@ -1117,7 +1132,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
   body:not([data-tab="admin"]) #userTabs{display:none}
   body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
-  body[data-tab="tier"]:has(.fjump) #subTabs{position:absolute}
+  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs{position:absolute}
   body:not([data-tab="admin"]) .fjump{top:var(--hh);margin:0 -12px 10px}
   body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
@@ -1632,7 +1647,7 @@ function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||t
 const TOPS={home:[["home","ホーム"],["search","検索"],["guide","使い方ガイド"],["faq","Q&A"],["updates","アップデート"],["credits","制作メンバー"]],chara:[["chars","キャラ一覧"],["ctier","全体Tier"],["own","所持率"],["rank:chars","ランキング"],["knights","騎士"]],script:[["scripts","スクリプト一覧"],["sown","所持率"],["rank:scripts","ランキング"],["swords","魔剣"]],babel:[["tier","攻略・Tier表"],["sum","全階層まとめ"],["babel","階層一覧"],["feed","みんなの投稿"]],seal:[["seal","攻略・Tier表"]],event:[["events","イベント"]],tips:[["tips","Tips"]]};
 const LASTSUB={};
 function topOf(t){if(t==="rank")return RK.t==="scripts"?"script":"chara";for(const k in TOPS)if(TOPS[k].some(([x])=>x===t))return k;return "chara";}
-function subKey(){return tab==="rank"?"rank:"+RK.t:tab;}
+function subKey(){return tab==="rank"?"rank:"+RK.t:tab==="char"?"chars":tab;}
 function renderNav(){
   const top=topOf(tab);LASTSUB[top]=subKey();
   document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.top===top)));
@@ -1695,6 +1710,7 @@ function renderMain(){
   else if(tab==="tier"||tab==="seal"||tab==="ctier")renderTier();
   else if(tab==="own"||tab==="sown")renderOwn();
   else if(tab==="sov")renderSov();
+  else if(tab==="char")renderCharPage();
   else if(tab==="knights")renderKnights();
   else if(tab==="events")renderEvents();
   else if(tab==="swords")renderSwords();
@@ -2220,7 +2236,7 @@ const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" 
 const cmpDBtn=(k,id)=>{const others=CMP(k).filter(x=>x!==id).length;
   return `<button class="btn small cmpdbtn${inCmp(k,id)?" on":""}" data-cmp="${k}|${esc(id)}">${inCmp(k,id)?"✓ くらべるに入れた":"＋くらべる"}</button>${others?`<button class="btn small primary" data-cmpwith="${k}|${esc(id)}">⇄ くらべるの${others}${k==="c"?"人":"枚"}と比べる</button>`:""}`;};
 /* いま見ているページで使うトレイ（キャラのページ＝キャラ、スクリプトのページ＝スクリプト） */
-function cmpKind(){if(tab==="scripts"||tab==="sown"||(tab==="rank"&&RK.t==="scripts"))return "s";if(["chars","own","knights","ctier"].includes(tab)||(tab==="rank"&&RK.t==="chars"))return "c";return null;}
+function cmpKind(){if(tab==="scripts"||tab==="sown"||(tab==="rank"&&RK.t==="scripts"))return "s";if(["chars","char","own","knights","ctier"].includes(tab)||(tab==="rank"&&RK.t==="chars"))return "c";return null;}
 function renderCmpBar(){let bar=document.getElementById("cmpbar");if(!bar){bar=document.createElement("div");bar.id="cmpbar";bar.className="cmpbar";document.body.appendChild(bar);}
   const k=cmpKind();const l=k?CMP(k):[];const show=MODE!=="admin"&&SITE_LOADED&&k&&l.length;
   bar.hidden=!show;if(!show){bar.innerHTML="";document.body.classList.remove("hascmp");return;}document.body.classList.add("hascmp");
@@ -2296,7 +2312,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pickc],[da
 /* カードの中の「＋」は、カード（詳細を開く）より先に受け取る */
 const cmpSplit=x=>{const i=x.indexOf("|");return [x.slice(0,i),x.slice(i+1)];};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cmp],[data-cmprm],[data-cmpopen],[data-cmpclear],[data-cmpwith]");if(!b)return;const ds=b.dataset;const dl=document.getElementById("dlgDetail");
-  const relist=()=>{if(tab==="scripts"||tab==="chars")render();};
+  const relist=()=>{if(tab==="scripts"||tab==="chars"||tab==="char")render();};
   if(ds.cmp!==undefined){e.stopPropagation();e.preventDefault();const [k,id]=cmpSplit(ds.cmp);if(cmpToggle(k,id)){const on=inCmp(k,id);b.classList.toggle("on",on);if(b.closest(".ccard"))b.textContent=on?"✓":"＋";else b.textContent=on?"✓ くらべるに入れた":"＋くらべる";if(!b.closest("dialog"))render();renderCmpBar();}return;}
   if(ds.cmprm){e.stopPropagation();const [k,id]=cmpSplit(ds.cmprm);const l=S[cmpKey(k)]||[];const i=l.indexOf(id);if(i>=0)l.splice(i,1);save();renderCmpBar();if(dl.classList.contains("cmpdlg")){if(CMP(k).length>=2)openCompare(k);else dl.close();}relist();return;}
   if(ds.cmpopen){openCompare(ds.cmpopen);return;}
@@ -3112,31 +3128,29 @@ function openKeyword(kw){
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
   track("keyword",{kw});
 }
-function openChar(id){document.getElementById("dlgDetail").classList.remove("cmpdlg");
-  const c=CHMAP[id];if(!c)return;const d=data("chars");
+/* キャラ詳細の中身：部品ごとに作る（公開サイトはページ＝renderCharPage、管理画面は今までどおりダイアログ） */
+function charParts(c,ctx){const d=data("chars");const P={};
   const v=n=>{const i=d.headers.indexOf(n);return i>=0?(c.row[i]||"").trim():"";};
-  const used=new Set();const take=n=>{used.add(n);return v(n);};
-  let h=BANNER[c.id]?`<img class="banner" src="${BANNER[c.id]}" alt="">`:"";
-  h+=`<h2>${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}</h2>`;
-  /* 基本情報：No・ID・キャラ名・ひらがな／キャラ・スタイル・レアリティ・ロール／属性・ダメージタイプ・実装日・実装／限定、続けて騎士の情報 */
-  {const cell=(l,val)=>`<div><small>${esc(l)}</small><span>${val||'<span class="dash">—</span>'}</span></div>`;const t=n=>esc(take(n));const kn=PMAP[c.base];
-   const rar=take("レアリティ");take("限定");take("実装");
-   h+=`<div class="prof">${cell("No",t("No"))}${cell("ID",t("ID"))}${cell("キャラ名",t("キャラ名"))}${cell("なまえ（ひらがな）",t("名前 ひらがな"))}
+  const used=new Set();const take=n=>{used.add(n);return v(n);};const kn=PMAP[c.base];P.kn=kn;
+  {const cell=(l,val)=>`<div><small>${esc(l)}</small><span>${val||'<span class="dash">—</span>'}</span></div>`;const t=n=>esc(take(n));
+   const rar=take("レアリティ");take("限定");take("実装");P.rar=rar;
+   P.profOld=`<div class="prof">${cell("No",t("No"))}${cell("ID",t("ID"))}${cell("キャラ名",t("キャラ名"))}${cell("なまえ（ひらがな）",t("名前 ひらがな"))}
    ${cell("キャラ",t("キャラ"))}${cell("スタイル",t("スタイル"))}${cell("レアリティ",rar?`<span class="rar ${esc(rar)}">${esc(rar)}</span>${RAR[rar]?` <span class="ccstar">${"★".repeat(RAR[rar])}</span>`:""}`:"")}${cell("ロール",take("ロール")?`${ic(c.role)} ${esc(c.role)}`:"")}
    ${cell("属性",take("属性")?`${ic(c.attr)} <span class="attr ${esc(c.attr)}">${esc(c.attr)}</span>`:"")}${cell("ダメージタイプ",t("ダメージタイプ"))}${cell("実装日",t("実装日"))}${cell("実装",c.unrel?'<span class="limb unrel">未実装</span>':"実装済み")}
    ${cell("限定",c.limit?limBadge(c.limit):"通常")}</div>
-   <div class="prof prof2">${cell("騎士団",take("騎士団")?`${ic(c.order,"ord")} ${esc(c.order)}`:"")}${cell("階級",take("階級")?`${ic(c.rank)} ${esc(c.rank)}`:"")}${cell("性別",t("性別"))}</div>
-   <div class="cdlinks">${kn?`<button class="linkbtn knlink" data-knight="${esc(kn.id)}">騎士情報を見る（${esc(kn.name)}）›</button>`:""}${MODE==="admin"?"":cmpDBtn("c",c.id)+shareBtn("char",c.id)}</div>`;
-   const evs=EVENTS.filter(ev=>ev.chars.includes(c.id));if(evs.length)h+=`<div class="evrel" style="margin:0 0 10px"><small class="count">実装イベント</small>${evs.map(ev=>`<button class="chip" data-event="${ev.i}">${esc(ev.name)}（${evd(ev.start)}）</button>`).join("")}</div>`;}
+   <div class="prof prof2">${cell("騎士団",take("騎士団")?`${ic(c.order,"ord")} ${esc(c.order)}`:"")}${cell("階級",take("階級")?`${ic(c.rank)} ${esc(c.rank)}`:"")}${cell("性別",t("性別"))}</div>`;
+   const kv=(l,val)=>val?`<i>${esc(l)}</i><span>${val}</span>`:"";
+   P.prof=`<div class="cpkv">${kv("騎士団",c.order?`${ic(c.order,"ord")}${esc(c.order)}`:"")}${kv("階級",c.rank?`${ic(c.rank)}${esc(c.rank)}`:"")}${kv("スタイル",esc(v("スタイル")))}${kv("性別",esc(v("性別")))}${kv("ダメージ",esc(v("ダメージタイプ")))}${kv("限定",c.limit?limBadge(c.limit):"通常")}${kv("実装日",esc(v("実装日")))}${kv("実装",c.unrel?'<span class="limb unrel">未実装</span>':"実装済み")}</div>`;
+   P.noid=`No ${esc(v("No"))} ／ ID ${esc(c.id)}`;
+   const evs=EVENTS.filter(ev=>ev.chars.includes(c.id));P.evs=evs.length?`<div class="evrel" style="margin:0 0 10px"><small class="count">実装イベント</small>${evs.map(ev=>`<button class="chip" data-event="${ev.i}">${esc(ev.name)}（${evd(ev.start)}）</button>`).join("")}</div>`:"";}
   {const sg=take("強いところ"),wk=take("弱いところ");
-   if(sg||wk)h+=`<div class="sw">${sg?`<div class="sw-s"><b>強いところ</b><p>${esc(sg).replace(/\n/g,"<br>")}</p></div>`:""}${wk?`<div class="sw-w"><b>弱いところ</b><p>${esc(wk).replace(/\n/g,"<br>")}</p></div>`:""}</div>`;}
-  take("効果タグ");if(c.tags.length)h+=`<div class="ctags">${c.tags.map(t=>`<button class="chip" data-tagfilter="${esc(t)}" title="この効果を持つキャラを一覧で見る">${esc(t)}</button>`).join("")}</div>`;
-  h+=synergyHtml(c,take("おすすめセット"));
-  /* 持ちスク（そのキャラ用に実装されたスクリプト）・おすすめスクリプト（運営が選んだもの） */
+   P.sw=(sg||wk)?`<div class="sw">${sg?`<div class="sw-s"><b>強いところ</b><p>${esc(sg).replace(/\n/g,"<br>")}</p></div>`:""}${wk?`<div class="sw-w"><b>弱いところ</b><p>${esc(wk).replace(/\n/g,"<br>")}</p></div>`:""}</div>`:"";}
+  take("効果タグ");P.tags=c.tags.length?`<div class="ctags">${c.tags.map(t=>`<button class="chip" data-tagfilter="${esc(t)}" title="この効果を持つキャラを一覧で見る">${esc(t)}</button>`).join("")}</div>`:"";
+  take("おすすめセット");P.syn=synergyHtml(c);
   {const nm=n=>String(v(n)||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const sid=x=>{const o=scOf(x);return o?o.id:x;};const mo=nm("持ちスク").map(sid),rc=nm("おすすめスクリプト").map(sid).filter(x=>!mo.includes(x));take("持ちスク");take("おすすめスクリプト");
    const list=ns=>`<div class="mini">${ns.map(n=>{const s=scOf(n);return s?scard(s,c):`<span class="scard">${esc(n)}</span>`;}).join("")}</div>`;
-   if(mo.length)h+=`<h3>持ちスク（${mo.length}）</h3>${list(mo)}`;if(rc.length)h+=`<h3>おすすめスクリプト（${rc.length}）</h3>${list(rc)}`;}
-  ["No","キャラ名","ID","名前 ひらがな","キャラ","属性"].forEach(n=>used.add(n));
+   P.scr=(mo.length?`<h3>持ちスク（${mo.length}）</h3>${list(mo)}`:"")+(rc.length?`<h3>おすすめスクリプト（${rc.length}）</h3>${list(rc)}`:"");}
+  ["No","キャラ名","ID","名前 ひらがな","キャラ","属性","ロール","騎士団","階級","スタイル","性別","ダメージタイプ","実装日"].forEach(n=>used.add(n));
   ["完凸 HP","完凸 攻撃力","HP初期値","攻撃力初期値","Lv200 HP","Lv200 攻撃力","物理防御","特殊防御","攻撃速度","抵抗値","初期コスト","育成後コスト","再出撃コスト","再出撃時間(S)"].forEach(n=>used.add(n));
   {const col=n=>{const i=d.headers.indexOf(n);return CH.map(x=>i>=0?num(x.row[i]):null);};
    const sub=(a,b)=>[v(a)&&`初期 ${esc(v(a))}`,v(b)&&`Lv200 ${esc(v(b))}`].filter(Boolean).join("・");
@@ -3144,23 +3158,60 @@ function openChar(id){document.getElementById("dlgDetail").classList.remove("cmp
    const m=meterBlock("HP（完凸）",v("完凸 HP"),sub("HP初期値","Lv200 HP"),col("完凸 HP"),R("完凸 HP"))+meterBlock("攻撃力（完凸）",v("完凸 攻撃力"),sub("攻撃力初期値","Lv200 攻撃力"),col("完凸 攻撃力"),R("完凸 攻撃力"));
    const cost=v("初期コスト")?esc(v("初期コスト"))+(v("育成後コスト")?` <span class="arw">→</span> ${esc(v("育成後コスト"))}`:""):"";
    const g=kvGroup("防御・速度",[["物理防御",esc(v("物理防御")),R("物理防御")],["特殊防御",esc(v("特殊防御")),R("特殊防御")],["攻撃速度",esc(v("攻撃速度")),R("攻撃速度")],["抵抗値",esc(v("抵抗値")),R("抵抗値")]])+kvGroup("コスト",[["出撃コスト",cost,R("初期コスト")],["再出撃コスト",esc(v("再出撃コスト"))],["再出撃時間",v("再出撃時間(S)")?esc(v("再出撃時間(S)"))+"秒":"",R("再出撃時間(S)")]]);
-   if(m||g)h+=`<h3>ステータス</h3>${m?`<div class="meters">${m}</div>`:""}${g?`<div class="kvs">${g}</div>`:""}`;}
+   P.stat=(m||g)?`${m?`<div class="meters">${m}</div>`:""}${g?`<div class="kvs">${g}</div>`:""}`:"";}
   const block=(title,name,sub,levels)=>{const lv=levels.filter(([n])=>take(n));take(name);take(sub);if(!lv.length&&!v(name))return "";return `<h3>${title}</h3><div class="sname">${esc(v(name))}${v(sub)?`<small>${esc(sub.replace(/名$/,""))} ${esc(v(sub))}</small>`:""}</div><dl class="lv">${lv.map(([n,l])=>`<dt>${l}</dt><dd>${kwHtml(v(n))}</dd>`).join("")}</dl>`;};
-  h+=block("スキル","スキル名","スキルクールタイム",[["覚醒1 スキル効果","覚醒1"],["覚醒7 スキル効果","覚醒7"],["覚醒13 スキル効果","覚醒13"]]);
-  h+=block("BLADE","BLADE名","BLADEゲージ",[["Lv1 BLADE効果","Lv1"],["Lv7 BLADE効果","Lv7"],["Lv13 BLADE効果","Lv13"]]);
-  h+=block("特性","特性名称","",[["Lv1 特性効果","Lv1"],["Lv3 特性効果","Lv3"],["Lv5 特性効果","Lv5"],["特性開放 ★4","★4"],["特性開放 ★5","★5"]]);
+  P.skill=block("スキル","スキル名","スキルクールタイム",[["覚醒1 スキル効果","覚醒1"],["覚醒7 スキル効果","覚醒7"],["覚醒13 スキル効果","覚醒13"]])
+    +block("BLADE","BLADE名","BLADEゲージ",[["Lv1 BLADE効果","Lv1"],["Lv7 BLADE効果","Lv7"],["Lv13 BLADE効果","Lv13"]])
+    +block("特性","特性名称","",[["Lv1 特性効果","Lv1"],["Lv3 特性効果","Lv3"],["Lv5 特性効果","Lv5"],["特性開放 ★4","★4"],["特性開放 ★5","★5"]]);
   const rest=d.headers.map((n,i)=>[n,i]).filter(([n,i])=>!used.has(n)&&(c.row[i]||"").trim());
-  if(rest.length)h+=`<h3>その他</h3><dl class="lv">${rest.map(([n,i])=>`<dt>${esc(n)}</dt><dd>${esc(c.row[i])}</dd>`).join("")}</dl>`;
-  {const f0=(tab==="tier"||tab==="seal"||tab==="ctier"||MODE==="admin")?curFloor():null;if(f0){const es=entries(place(f0.key)).filter(e=>e.id===c.id&&tnote(f0.key,e.k));if(es.length)h=h.replace("<h2>",`<div class="tnotes cdnote"><h3>${esc(f0.all?"全体Tier":f0.seal?"封印戦 "+f0.floor:f0.type+" "+f0.floor+"F")}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(f0.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div><h2>`);}}
-  {const es=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));if(es.length)h+=`<h3>キャラクター全体Tier</h3><div class="floortiers">${es.map(e=>`<div>総合${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`).join("")}<button class="linkbtn knlink" data-goctier="1">全体Tierを見る ›</button></div>`;}
-  TYPES.concat(SEALS.length?["封印戦"]:[]).forEach(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));if(fs.length)h+=`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`;});
-  const ms=SC.map(s=>Object.assign({s},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||(RAR[b.s.rar]||0)-(RAR[a.s.rar]||0)||b.s.date-a.s.date);
-  if(ms.length)h+=`<h3>条件が合うスクリプト（${ms.length}）</h3><p class="hint" style="margin:0 0 6px">ロールが同じ（またはワイルド）で、条件2・条件3が属性・騎士団・階級・スタイル・キャラ・性別に合うもの。</p><div class="mini">${ms.slice(0,12).map(x=>scard(x.s,c)).join("")}</div>`;
-  const f=curFloor();
-  if(f){const r=fit(c,f);if(r.reasons.length)h+=`<h3>${esc(f.floor)}F（${esc(f.boss)}）との相性</h3><ul class="effects">${r.reasons.map(([s,t])=>`<li class="${s==="+"?"pos":"neg"}">${esc(t)}</li>`).join("")}</ul>`;}
-  h+=``;
+  P.rest=rest.length?`<h3>その他</h3><dl class="lv">${rest.map(([n,i])=>`<dt>${esc(n)}</dt><dd>${esc(c.row[i])}</dd>`).join("")}</dl>`:"";
+  P.note="";if(ctx){const es=entries(place(ctx.key)).filter(e=>e.id===c.id&&tnote(ctx.key,e.k));if(es.length)P.note=`<div class="tnotes cdnote"><h3>${esc(ctx.all?"全体Tier":ctx.seal?"封印戦 "+ctx.floor:ctx.type+" "+ctx.floor+"F")}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(ctx.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div>`;}
+  {const es=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));P.allt=es.length?`<h3>キャラクター全体Tier</h3><div class="floortiers">${es.map(e=>`<div>総合${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`).join("")}</div>`:"";}
+  P.evals=TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));return fs.length?`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`:"";}).join("");
+  P.ms=SC.map(s=>Object.assign({s},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||(RAR[b.s.rar]||0)-(RAR[a.s.rar]||0)||b.s.date-a.s.date);
+  P.fit="";if(ctx&&!ctx.all&&!ctx.seal){const r=fit(c,ctx);if(r.reasons.length)P.fit=`<h3>${esc(ctx.floor)}F（${esc(ctx.boss)}）との相性</h3><ul class="effects">${r.reasons.map(([s,t])=>`<li class="${s==="+"?"pos":"neg"}">${esc(t)}</li>`).join("")}</ul>`;}
+  return P;}
+const MSHINT=`<p class="hint" style="margin:0 0 6px">ロールが同じ（またはワイルド）で、条件2・条件3が属性・騎士団・階級・スタイル・キャラ・性別に合うもの。</p>`;
+function openChar(id){
+  if(MODE!=="admin")return goChar(id);
+  document.getElementById("dlgDetail").classList.remove("cmpdlg");
+  const c=CHMAP[id];if(!c)return;const f=(tab==="tier"||tab==="seal"||tab==="ctier"||MODE==="admin")?curFloor():null;const P=charParts(c,f);
+  let h=BANNER[c.id]?`<img class="banner" src="${BANNER[c.id]}" alt="">`:"";
+  h+=P.note+`<h2>${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}</h2>`+P.profOld+`<div class="cdlinks">${P.kn?`<button class="linkbtn knlink" data-knight="${esc(P.kn.id)}">騎士情報を見る（${esc(P.kn.name)}）›</button>`:""}</div>`+P.evs+P.sw+P.tags+P.syn+P.scr+(P.stat?`<h3>ステータス</h3>${P.stat}`:"")+P.skill+P.rest+P.allt+P.evals;
+  if(P.ms.length)h+=`<h3>条件が合うスクリプト（${P.ms.length}）</h3>${MSHINT}<div class="mini">${P.ms.slice(0,12).map(x=>scard(x.s,c)).join("")}</div>`;
+  h+=P.fit;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
+/* ================= キャラ詳細のページ（タブ char、?char=ID） =================
+   上にキャラの絵・名前、その下に くらべる・共有、ページの中へ飛ぶタブ（特徴・評価・ステータス・スキル・スクリプト。下へ進むとサブメニューと入れ替わって上に残る） */
+let CPID="",CPBACK=null;
+function goChar(id){const c=CHMAP[id];if(!c)return;
+  document.querySelectorAll("dialog[open]").forEach(d=>{d._hp=0;if(d.id==="dlgDetail"){d._nb=1;DETAIL=null;DETPUSHED=false;}d.close();});
+  if(tab!=="char")CPBACK={tab,y:scrollY,floor:(tab==="tier"||tab==="seal"||tab==="ctier")?curFloor():null,rk:RK.t};
+  track("char",{id});NAVSEQ++;CPID=id;tab="char";sel=null;render();window.scrollTo(0,0);}
+function cpBackLabel(){if(!CPBACK)return "キャラ一覧";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" "+CPBACK.floor.floor+"F"):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
+  for(const k in TOPS){const x=TOPS[k].find(([y])=>y===t||(t==="rank"&&y==="rank:"+CPBACK.rk));if(x)return x[1];}return "前のページ";}
+function renderCharPage(){const c=CHMAP[CPID];if(!c){tab="chars";renderChars();return;}
+  const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
+  const sec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
+  const feat=P.note+P.sw+P.tags;
+  const basic=P.prof+P.evs+(P.kn?`<button class="cplk" data-knight="${esc(P.kn.id)}"><span>騎士 ${esc(P.kn.name)} のページ</span><b>›</b></button>`:"")+`<p class="cpnoid">${P.noid}</p>`;
+  const evalb=P.allt+P.evals+P.fit+(P.allt?`<button class="cplk" data-goctier="1"><span>全体Tierを見る</span><b>›</b></button>`:"");
+  const ms=P.ms.length?`<h3>条件が合うスクリプト（${P.ms.length}）</h3>${MSHINT}<div class="mini cpclip">${P.ms.map((x,i)=>scard(x.s,c).replace('class="scard"',i>=5?'class="scard cpx"':'class="scard"')).join("")}</div>${P.ms.length>5?`<button class="btn cpmore" data-cpmore="1">すべて見る（${P.ms.length}）</button>`:""}`:"";
+  const scr=P.scr+ms,skill=P.skill+P.rest;
+  const J=[["cpfeat","特徴",feat||basic],["cpeval","評価",evalb],["cpstat","ステータス",P.stat],["cpskill","スキル",skill],["cpscr","スクリプト",scr]].filter(x=>x[2]);
+  const rar=P.rar&&RAR[P.rar]?`<span class="rar ${esc(P.rar)}">${esc(P.rar)}</span><span class="ccstar">${"★".repeat(RAR[P.rar])}</span>`:"";
+  let h=`<div class="cpage"><button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>
+  <div class="cphero"${BANNER[c.id]?` style="background-image:url('${encU(BANNER[c.id])}')"`:""}><div class="cphn">${kana?`<small>${esc(kana)}</small>`:""}<h1>${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}</h1><div class="cpm">${rar}${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}</div></div></div>
+  <div class="cpacts"><button class="btn cpact${inCmp("c",c.id)?" on":""}" data-cmp="c|${esc(c.id)}">${CMPSVG}${inCmp("c",c.id)?"くらべるに入れた":"くらべる"}</button><button class="btn cpact" data-sharelink="char|${esc(c.id)}">${svgI("share")}共有</button></div>
+  ${(()=>{const o=CMP("c").filter(x=>x!==c.id).length;return o?`<button class="btn primary cpwith" data-cmpwith="c|${esc(c.id)}">くらべるの${o}人と比べる</button>`:"";})()}
+  <nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
+  h+=sec("cpfeat","特徴",feat+(P.syn?P.syn:""))+sec(feat?"cpbasic":"cpfeat","基本情報",basic)+sec("cpeval","評価",evalb)+sec("cpstat","ステータス",P.stat)+sec("cpskill","",skill)+sec("cpscr","スクリプト",scr)+`</div>`;
+  main.innerHTML=h;requestAnimationFrame(fjSpy);}
+const CMPSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/></svg>';
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cpback],[data-cpmore]");if(!b)return;
+  if(b.dataset.cpmore){const m=b.previousElementSibling;if(m)m.classList.add("all");b.remove();return;}
+  if(CPBACK&&history.state&&history.state.cp)history.back();else{CPBACK=null;goSub("chars");}});
 function openRow(kind,i){
   const d=data(kind),r=d.rows[i];
   let h=`<h2>${esc(r[0]||"詳細")}</h2><dl class="lv">${d.headers.map((n,j)=>(r[j]||"").trim()?`<dt>${esc(n)}</dt><dd>${esc(r[j])}</dd>`:"").join("")}</dl>`;
@@ -3928,7 +3979,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[
 /* 開いたときに URL の指定どおりのページ・詳細を開く（URL からは消す） */
 let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
-  const c=q.get("char");if(c&&CHMAP[c]){tab="chars";OPENLINK=()=>openChar(c);hit=true;}
+  const c=q.get("char");if(c&&CHMAP[c]){tab="char";CPID=c;hit=true;}
   const sn=q.get("script");if(sn){const x=scOf(sn);if(x){tab="scripts";OPENLINK=()=>openScript(x.i);hit=true;}}
   const en=q.get("event");if(en){const x=eventOf(en);if(x){tab="events";OPENLINK=()=>openEvent(x.i);hit=true;}}
   const kn=q.get("knight");if(kn&&personOf(kn)){tab="knights";OPENLINK=()=>openKnight(kn);hit=true;}
@@ -3948,10 +3999,11 @@ function applyFloorParam(){applyLinkParam();try{const tp=new URLSearchParams(loc
    人が押して移ったときは履歴を足し（戻るボタンで前のページへ）、それ以外は置き換える。戻る・進むでは URL のページを開き直す */
 const URLTABS=["home","search","tips","guide","faq","updates","credits","own","sown","ctier","knights","events","chars","scripts","swords","rank","tier","sum","babel","feed","seal"];
 const TITLE0=document.title;let DETAIL=null,URLPOP=false,NAVPUSH=false,DETPUSHED=false,IGNOREPOP=false;
-const isDetQ=q=>/^\?(char|script|event|knight|post|sword)=/.test(q||"");
+const isDetQ=q=>/^\?(script|event|knight|post|sword)=/.test(q||"");
 document.addEventListener("click",()=>{NAVPUSH=true;},true);
 function urlState(){
   if(DETAIL&&document.getElementById("dlgDetail").open&&DETAIL.n===document.getElementById("detailBody").firstElementChild){const k=DETAIL.k,v=DETAIL.v;return {q:`?${k}=${encodeURIComponent(v)}`,t:DETAIL.t};}
+  if(tab==="char"&&CHMAP[CPID])return {q:`?char=${encodeURIComponent(CPID)}`,t:CHMAP[CPID].name};
   if(tab==="tier"&&S.curFloor){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`${f.type} ${f.floor}F${f.boss?" "+f.boss:""}`};}
   if(tab==="seal"&&S.curSeal){const f=FLOORS.find(x=>x.key===S.curSeal);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`封印戦 ${f.floor}`};}
   if(tab==="home")return {q:"",t:""};
@@ -3985,32 +4037,33 @@ function seoMeta(st){try{const q=new URLSearchParams(st.q),W="リバリバ（リ
 function syncUrl(){if(MODE==="admin"||URLPOP||!SITE_LOADED)return;try{const st=urlState();seoMeta(st);
   if(location.search===st.q)return;const u=location.pathname+st.q+location.hash;
   // 詳細を開いたときだけ履歴を足す（詳細から別の詳細へ移るときは置き換え）。閉じたときは「戻る」と同じにする
-  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet);if(push)history.pushState(null,"",u);else history.replaceState(history.state,"",u);
+  const wasDet=isDetQ(location.search),push=NAVPUSH&&!(isDetQ(st.q)&&wasDet)&&!(tab==="char"&&/^\?char=/.test(location.search));if(push)history.pushState(tab==="char"?{cp:1}:null,"",u);else history.replaceState(history.state,"",u);
   if(isDetQ(st.q)&&!wasDet)DETPUSHED=push;NAVPUSH=false;}catch(e){}}
 // 詳細を開く関数に、URL の印を付ける
 // n＝そのとき詳細の中身の先頭の要素（ほかの画面＝キーワード一覧・比較などに入れ替わったら、ページのURLに戻す）
 const setDetail=(k,v,t)=>{DETAIL={k,v,t,n:document.getElementById("detailBody").firstElementChild};syncUrl();};
 new MutationObserver(()=>{if(DETAIL)queueMicrotask(syncUrl);}).observe(document.getElementById("detailBody"),{childList:true});
-{const oc=openChar;openChar=function(id){const r=oc.apply(this,arguments);const c=CHMAP[id];if(c)setDetail("char",id,c.name);return r;};
- const os=openScript;openScript=function(i){const r=os.apply(this,arguments);const x=SC.find(y=>y.i===i);if(x)setDetail("script",x.id,x.name);return r;};
+{ const os=openScript;openScript=function(i){const r=os.apply(this,arguments);const x=SC.find(y=>y.i===i);if(x)setDetail("script",x.id,x.name);return r;};
  const oe=openEvent;openEvent=function(i){const r=oe.apply(this,arguments);const x=EVENTS.find(y=>y.i===i);if(x)setDetail("event",x.id,x.name);return r;};
  const ok=openKnight;openKnight=function(n){const r=ok.apply(this,arguments);const k=personOf(n);if(k)setDetail("knight",k.id,k.name);return r;};
  const osw=openSword;openSword=function(i){const r=osw.apply(this,arguments);const x=SWORDS.find(y=>y.i===i);if(x)setDetail("sword",x.id,x.name);return r;};
  const opp=openPostById;openPostById=async function(pid){const r=await opp.apply(this,arguments);if(PCUR&&PCUR.id===pid&&document.getElementById("dlgDetail").open)setDetail("post",pid,PCUR.title||"攻略");return r;};}
-document.getElementById("dlgDetail").addEventListener("close",()=>{DETAIL=null;if(URLPOP)return;if(DETPUSHED&&isDetQ(location.search)){DETPUSHED=false;IGNOREPOP=true;history.back();return;}syncUrl();});
+document.getElementById("dlgDetail").addEventListener("close",e=>{DETAIL=null;if(e.target._nb){e.target._nb=0;return;}if(URLPOP)return;if(DETPUSHED&&isDetQ(location.search)){DETPUSHED=false;IGNOREPOP=true;history.back();return;}syncUrl();});
 // 戻る・進む
 addEventListener("popstate",()=>{if(MODE==="admin"||!SITE_LOADED)return;if(IGNOREPOP){IGNOREPOP=false;const st=urlState();seoMeta(st);if(location.search!==st.q)history.replaceState(null,"",location.pathname+st.q+location.hash);return;}DETPUSHED=false;URLPOP=true;try{
   const q=new URLSearchParams(location.search),dl=document.getElementById("dlgDetail");
-  const det=["char","script","event","knight","post","sword"].find(k=>q.get(k));
+  const det=["script","event","knight","post","sword"].find(k=>q.get(k));const cq=q.get("char");const wasTab=tab;
   if(dl.open){DETAIL=null;dl.close();}
   const fl=q.get("floor"),tp=q.get("tab"),tq=q.get("tip");TIPID="";
-  if(tq){tab="tips";TIPID=tq;}
+  if(cq&&CHMAP[cq]){tab="char";CPID=cq;}
+  else if(tq){tab="tips";TIPID=tq;}
   else if(q.get("own")&&SOV.o&&SOV.q===location.search)tab="sov";
   else if(fl){const f=FLOORS.find(x=>x.key===fl);if(f){if(f.seal){S.curSeal=f.key;tab="seal";}else{S.curType=f.type;S.curFloor=f.key;tab="tier";}}}
   else if(tp&&URLTABS.includes(tp)){tab=tp;if(tp==="rank"){const rk=q.get("rk");if(rk==="chars"||rk==="scripts")RK.t=rk;}if(tp==="tips")TIPTAG=q.get("tag")||"";if(tp==="search")SQ=q.get("q")||"";}
   else if(!det)tab="home";
   sel=null;HEROKEY=null;render();
-  if(det){const v=q.get(det);if(det==="char"&&CHMAP[v])openChar(v);else if(det==="script"){const x=scOf(v);if(x)openScript(x.i);}else if(det==="event"){const x=eventOf(v);if(x)openEvent(x.i);}else if(det==="knight"&&personOf(v))openKnight(v);else if(det==="post")openPostById(v);else if(det==="sword"){const x=SWMAP[v]||SWORDS.find(y=>y.name===v);if(x)openSword(x.i);}}
+  if(wasTab==="char"&&tab!=="char"&&CPBACK&&CPBACK.tab===tab){const y=CPBACK.y;CPBACK=null;[0,60,200].forEach(t=>setTimeout(()=>scrollTo(0,y),t));}else if(tab==="char")scrollTo(0,0);
+  if(det){const v=q.get(det);if(det==="script"){const x=scOf(v);if(x)openScript(x.i);}else if(det==="event"){const x=eventOf(v);if(x)openEvent(x.i);}else if(det==="knight"&&personOf(v))openKnight(v);else if(det==="post")openPostById(v);else if(det==="sword"){const x=SWMAP[v]||SWORDS.find(y=>y.name===v);if(x)openSword(x.i);}}
 }catch(e){}finally{URLPOP=false;seoMeta(urlState());}});
 
 /* ================= お知らせ ================= */
