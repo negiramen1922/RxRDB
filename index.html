@@ -387,6 +387,13 @@ dialog.sheet{margin:auto auto 0!important;max-height:84dvh;border-radius:14px 14
   background-size:44px 4px,100% 24px!important;background-position:center 10px,top!important;box-shadow:0 -8px 30px rgba(0,0,0,.3)!important;animation:sheetUp .32s cubic-bezier(.2,.9,.25,1)}
 dialog.sheet::backdrop{background:rgba(3,12,32,.45);animation:sheetFade .32s ease}
 dialog.sheet.drag{animation:none;transition:none}
+.consult{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:linear-gradient(100deg,#eaf3ff,#f6faff);border:1px solid #c9dcf5;border-left:4px solid var(--accent)}
+.consult .cstxt{flex:1 1 220px;min-width:0}.consult b{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--accent-ink)}.consult b .ico{width:18px;height:18px}.consult p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.consult .csbtns{display:flex;gap:8px;margin-left:auto}
+.oshsum{border:1px solid var(--line);background:var(--field)}.oshrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}.oshrow:first-child{border-top:0}
+.oshk{width:5.5em;flex:none;font-size:12.5px;font-weight:800;color:var(--muted)}.oshrow>b{font-size:15px}.oshrow .aclink2{margin-left:auto}.oshv{flex:1 1 200px;min-width:0}.oshrow .oshchk{margin:0}
+.sovhero{padding:12px 14px;margin:0 0 12px;background:linear-gradient(100deg,#0d2a66,#1557c0);color:#fff}.sovhero p{margin:0;font-size:14.5px}.sovhero b{color:#fff}.sovhero .sovmsg{margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.12);font-size:13.5px}.sovhero .sovhow{margin-top:6px;font-size:12px;color:#b9cbea}
+.sovlh{margin-top:14px}.sovimp{text-align:center;margin:16px 0 4px}
 dialog>.shx{position:absolute;right:14px;top:14px;z-index:6}dialog.hasx>:not(.shx)>:first-child{margin-right:48px}
 dialog.sheet .cffoot{position:sticky;bottom:0;z-index:4;background:#fff;margin-bottom:-14px;padding-bottom:14px;box-shadow:0 -6px 10px -6px rgba(13,35,70,.12)}
 dialog.sheet.back{transition:transform .2s ease}
@@ -2629,7 +2636,8 @@ function teamOneHtml(t,open,tk){if(tk&&TEAMOPEN.has(tk))open=true;const ms=t.mem
     <div class="tmbar">${tog}${hasOrd?`<span class="tmordn">右上の青い数字＝出撃順（出撃AUTOカスタマイズ）</span>`:""}${ho?`<span class="tmordn">グレー＝所持していない${hs?"キャラ・スクリプト":"キャラ"}</span>`:""}</div>${teamCardsHtml(ms,{nc,ns})}${swordLine(t.sword)}${t.comment?`<p class="note-b">${esc(t.comment)}</p>`:""}</details>`;}
 function teamsHtml(f){
   const ts=TEAMS[f.key]||[];
-  return `<div class="teams"><p class="note-h">編成例<button class="btn small tbopenbtn" data-tbopen="floor">🛠 自分で編成を組む</button></p>${ts.map(t=>teamOneHtml(t,false,f.key+"|"+t.name)).join("")}</div>`;
+  return `<div class="teams"><p class="note-h">編成例</p>${ts.map(t=>teamOneHtml(t,false,f.key+"|"+t.name)).join("")||'<p class="count">まだ編成例がありません</p>'}
+  <div class="consult"><div class="cstxt"><b>${svgI("team")} この階層の編成を相談する</b><p>持っているキャラを送ると、詳しい人にそのキャラだけで編成を組んでもらえます</p></div><div class="csbtns"><button class="btn primary" data-ownhelp="1">相談する</button><button class="btn" data-tbopen="floor">自分で組む</button></div></div></div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tmv]");if(!b)return;TMV=b.dataset.tmv==="s"?"s":"c";try{localStorage.setItem("rxr-tmview",TMV);}catch(_){}
   document.querySelectorAll("details.team").forEach(d=>{d.classList.toggle("tv-c",TMV==="c");d.classList.toggle("tv-s",TMV==="s");d.querySelectorAll("[data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));});});
@@ -2639,7 +2647,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tmv]");if(
 const TB={pool:null,spool:null,sonly:true,owner:"",floor:"",name:"",comment:"",ms:[],sel:0,pick:"c",q:"",post:null,sheet:false};
 const tbBlank=()=>Array.from({length:6},()=>({id:"",star:"",sc:"",ord:""}));
 const rarMin=c=>c&&RARSTAR[c.rar]||1;
-function tbOpen(o){Object.assign(TB,{pool:null,spool:null,sonly:true,owner:"",floor:"",name:"",comment:"",sword:"",ms:tbBlank(),sel:0,pick:"c",q:"",post:null,sheet:false},o||{});if(TB.spool&&!Object.keys(TB.spool).length)TB.spool=null;if(TB.ms.length<6)TB.ms=TB.ms.concat(tbBlank()).slice(0,6);
+function tbOpen(o){Object.assign(TB,{pool:null,spool:null,sonly:true,owner:"",ret:false,floor:"",name:"",comment:"",sword:"",ms:tbBlank(),sel:0,pick:"c",q:"",post:null,sheet:false},o||{});if(TB.spool&&!Object.keys(TB.spool).length)TB.spool=null;if(TB.ms.length<6)TB.ms=TB.ms.concat(tbBlank()).slice(0,6);
   let dl=document.getElementById("dlgTB");if(!dl){dl=document.createElement("dialog");dl.id="dlgTB";dl.className="wide";dl.innerHTML=`<div class="dlg" id="tbBody"></div>`;document.body.appendChild(dl);}
   tbRender();if(!dl.open)dl.showModal();}
 function tbSheet(html){let dl=document.getElementById("dlgTBS");
@@ -2681,7 +2689,7 @@ function tbRender(){setTimeout(tbPrepCode,0);const body=document.getElementById(
   ${P?postExtraHtml():""}
   <label class="tbcm">${P?`自由記述（${PLIM.body}文字まで。運用のコツ・育成の目安など）`:"コメント（運用のコツなど）"}<textarea data-tbf="comment" maxlength="${P?PLIM.body:600}" placeholder="例：1番目にタンクを出して、ゲージが溜まったら〇〇のBLADE">${esc(TB.comment)}</textarea></label>
   ${TB.floor?`<p class="note-h tbinfoh">${esc(floorName(TB.floor))} の情報</p>${floorInfoHtml(TB.floor,TB.pool,"tb")}`:""}
-  <div class="foot"><button class="btn" data-tbreset="1">最初から</button><span style="flex:1"></span>${P?`<button class="btn primary" data-postsave="1" ${(n||(P.tl&&P.tl.length))&&!P.busy?"":"disabled"}>${P.busy?"送信中…":P.id?"更新する":"投稿する"}</button>`:`<button class="btn primary" data-tbshare="1" ${n?"":"disabled"}>${svgI("link")} リンクで共有</button>`}</div>`);
+  <div class="foot"><button class="btn" data-tbreset="1">最初から</button><span style="flex:1"></span>${P?`<button class="btn primary" data-postsave="1" ${(n||(P.tl&&P.tl.length))&&!P.busy?"":"disabled"}>${P.busy?"送信中…":P.id?"更新する":"投稿する"}</button>`:`<button class="btn primary" data-tbshare="1" ${n?"":"disabled"}>${svgI("link")} ${TB.ret?"組んだ編成を返す":"リンクで共有"}</button>`}</div>`);
   const qi=document.getElementById("tbQ");if(qi)liveInput(qi,()=>{TB.q=qi.value;const p=qi.selectionStart;tbRender();const nq=document.getElementById("tbQ");if(nq){nq.focus();nq.setSelectionRange(p,p);}});
 }
 // 同じキャラ（スタイル違いも同じ騎士）がほかの枠にいれば、その枠の番号（いなければ -1）
@@ -2690,7 +2698,7 @@ function tbUsedChar(x){return TB.ms.findIndex((y,j)=>j!==TB.sel&&y.id&&y.id===x.
 function tbNextEmpty(){const i=TB.ms.findIndex(x=>!x.id);return i>=0?i:TB.sel;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tbopen],[data-tbslot],[data-tbpick],[data-tbsc],[data-tbmode],[data-tbclear],[data-tbreset],[data-tbshare],[data-tbedit],[data-tbsonly],[data-tbdone]");if(!b)return;const ds=b.dataset;
   if(ds.tbopen){const k=ds.tbopen;
-    if(k==="sov"){tbOpen({pool:SOV.o,spool:SOV.so,owner:SOV.name,floor:floorObj(SOV.floor)?SOV.floor:""});return;}
+    if(k==="sov"){tbOpen({pool:SOV.o,spool:SOV.so,owner:SOV.name,ret:true,floor:floorObj(SOV.floor)?SOV.floor:""});return;}
     if(k==="own"){if(!hasOwn()){toast("まず所持率チェッカーで持っているキャラを選んでください");return;}tbOpen({pool:OWN(),spool:SOWN()});return;}
     if(k==="floor"){const f=curFloor();tbOpen({pool:hasOwn()?OWN():null,spool:SOWN(),floor:f?f.key:""});return;}
     return;}
@@ -2730,7 +2738,7 @@ const TBCODE={j:"",code:""};
 function tbPrepCode(){const o=tbObj(),j=JSON.stringify(o);if(TBCODE.j===j&&TBCODE.code)return;TBCODE.j=j;TBCODE.code="";teamEncode(o).then(c=>{if(TBCODE.j===j)TBCODE.code=c;}).catch(()=>{});}
 function tbShare(){const o=tbObj(),j=JSON.stringify(o);
   const code=TBCODE.j===j&&TBCODE.code?TBCODE.code:"j"+b64uEnc(new TextEncoder().encode(j));const f=FLOORS.find(x=>x.key===o.f)||SEALS.find(x=>x.key===o.f);
-  shareUrl(location.origin+location.pathname+"?team="+code,`${o.n||"編成"}${f?`（${f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F"}）`:""} | RxRwiki`);}
+  shareUrl(location.origin+location.pathname+"?team="+code,`${TB.ret&&TB.owner?TB.owner+"さんへ："+"":""}${o.n||"編成"}${f?`（${f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F"}）`:""} | RxRwiki`);}
 /* 階層の情報（ページを移らずにその場で開いて見る）：ボス・解析データ／ステージ効果・攻略のコツ・コメント・運営Tier表。pool があればその人が持っていないキャラをグレー */
 const FLOPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.dataset.fl)return;if(d.open)FLOPEN.add(d.dataset.fl);else FLOPEN.delete(d.dataset.fl);},true);
@@ -3790,23 +3798,25 @@ function shareOwnLink(floor){OSH.url="";if(!floor&&!hasOwn()){toast("まず所�
   oshRender();if(!dl.open)dl.showModal();}
 function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);const t=OSH.type;
   const fl=t==="封印戦"?SEALS.map(f=>[f.key,f.floor]):t?FLOORS.filter(f=>!f.seal&&f.type===t).map(f=>[f.key,f.floor+"F"]):[];
-  if(!hasOwn()){setDlg("oshBody",`<h2>所持キャラで編成を組んでもらう</h2>
+  if(!hasOwn()){setDlg("oshBody",`<h2>編成を相談する</h2>
     <p class="hint" style="margin:0 0 8px">持っているキャラと「${esc(floorName(OSH.floor))}」を入れたリンクを詳しい人に送ると、そのキャラだけで編成を組んでもらえます。</p>
     <div class="oshwarn"><b>⚠ まず持っているキャラを設定してください</b><p>キャラの画像を押していくだけです。終わったら上の「編成を組んでもらうに戻る」でここに戻れます。</p>
     <button class="btn primary oshgo" data-owngo="own">持っているキャラを設定する</button></div>
     `);return;}
-  const fixed=OSH.auto&&!OSH.pick&&OSH.floor;
-  setDlg("oshBody",`<h2>${OSH.auto?"所持キャラで編成を組んでもらう":"所持キャラを共有"}</h2>${OSH.auto?`<p class="hint" style="margin:0 0 6px">リンクを詳しい人に送ると、あなたの持っているキャラだけで編成を組んでもらえます（組んだ編成はリンクで返ってきます）。</p>`:""}
-  <label class="oshl">名前（空欄でもOK）<input id="oshName" maxlength="20" value="${esc(S.ownName||"")}" placeholder="例：ねぎ"></label>
-  ${fixed?`<div class="oshl">階層<div class="oshfix"><b>${esc(floorName(OSH.floor))}</b><button class="aclink2" data-oshpick="1">別の階層にする</button></div></div>`:`<div class="oshl">困っている階層（編成を相談したいとき）
-    <div class="seg oshseg"><button data-oshtype="" aria-pressed="${!t}">なし</button>${types.map(x=>`<button data-oshtype="${esc(x)}" aria-pressed="${t===x}">${esc(x)}</button>`).join("")}</div>
-    ${fl.length?`<div class="oshfl">${fl.map(([k,l])=>`<button data-oshfloor="${esc(k)}" aria-pressed="${OSH.floor===k}">${esc(l)}</button>`).join("")}</div>`:""}
-    ${OSH.floor?`<p class="hint" style="margin:4px 0 0">→ <b>${esc(floorName(OSH.floor))}</b>。リンクを開いた人は、この階層で使えるキャラだけで編成を組めます</p>`:""}</div>`}
-  ${Object.keys(S.sown||{}).length?"":`<div class="oshinfo">スクリプトの所持も入れると、持っているスクリプトから選んでもらえます（任意）。<button class="aclink2" data-owngo="sown">スクリプトの所持を設定する</button></div>`}
-  ${Object.keys(S.sown||{}).length?`<label class="oshchk"><input type="checkbox" id="oshSc" ${OSH.sc?"checked":""}> 所持スクリプト（${Object.keys(S.sown).length}種類）も入れる</label>`:""}
+  const fixed=!OSH.pick&&OSH.floor,nOwn=Object.values(OWN()).filter(Boolean).length,nSc=Object.keys(S.sown||{}).length;
+  const pick=`<div class="seg oshseg"><button data-oshtype="" aria-pressed="${!t}">なし</button>${types.map(x=>`<button data-oshtype="${esc(x)}" aria-pressed="${t===x}">${esc(x)}</button>`).join("")}</div>
+    ${fl.length?`<div class="oshfl">${fl.map(([k,l])=>`<button data-oshfloor="${esc(k)}" aria-pressed="${OSH.floor===k}">${esc(l)}</button>`).join("")}</div>`:""}`;
+  setDlg("oshBody",`<h2>${OSH.floor||OSH.auto?"編成を相談する":"所持キャラを共有"}</h2>
+  <p class="hint" style="margin:0 0 10px">リンクを送ると、相手はあなたの持っているキャラだけで編成を組んで、リンクで返せます。</p>
+  <div class="oshsum">
+    <div class="oshrow"><span class="oshk">階層</span>${fixed?`<b>${esc(floorName(OSH.floor))}</b><button class="aclink2" data-oshpick="1">変える</button>`:`<div class="oshv">${pick}${OSH.floor?"":`<p class="hint" style="margin:4px 0 0">選ばなくても送れます</p>`}</div>`}</div>
+    <div class="oshrow"><span class="oshk">所持キャラ</span><b>${nOwn}人</b><button class="aclink2" data-owngo="own">直す</button></div>
+    <div class="oshrow"><span class="oshk">スクリプト</span>${nSc?`<label class="oshchk"><input type="checkbox" id="oshSc" ${OSH.sc?"checked":""}> 入れる（${nSc}種類）</label>`:`<span class="count">未設定</span><button class="aclink2" data-owngo="sown">設定する</button>`}</div>
+  </div>
   <label class="oshl">課題（任意）<input id="oshMsg" maxlength="80" value="${esc(OSH.msg)}" placeholder="例：ボスの全体攻撃で前線が崩れます"></label>
-  ${OSH.url?`<div class="oshres"><b>リンクを作りました</b><p class="hint" style="margin:2px 0 6px">共有メニューが開かなかったときや、貼り付けると画像になってしまうときは、ここからコピーしてください。</p><div class="addcol"><input id="oshUrl" readonly value="${esc(OSH.url)}"><button class="btn small primary" data-oshcopy="1">コピー</button></div></div>`:""}
-  <div class="foot"><button class="btn primary" data-oshgo="1">${svgI("link")} ${OSH.url?"もう一度共有":"リンクを作って共有"}</button></div>`);}
+  <label class="oshl">名前（任意）<input id="oshName" maxlength="20" value="${esc(S.ownName||"")}" placeholder="例：ねぎ"></label>
+  ${OSH.url?`<div class="oshres"><b>リンクを作りました</b><div class="addcol"><input id="oshUrl" readonly value="${esc(OSH.url)}"><button class="btn small" data-oshcopy="1">コピー</button></div></div>`:""}
+  <div class="foot"><button class="btn primary" data-oshgo="1">${svgI("link")} ${OSH.url?"もう一度送る":"リンクを送る"}</button></div>`);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-oshtype],[data-oshfloor],[data-oshgo],[data-oshcopy],[data-ownhelp],[data-oshpick],[data-owngo],[data-ownret]");if(!b)return;const ds=b.dataset;
   const keep=()=>{if(!ds.oshcopy&&!ds.oshgo)OSH.url="";const n=document.getElementById("oshName"),m=document.getElementById("oshMsg"),sc=document.getElementById("oshSc");if(sc)OSH.sc=sc.checked;if(n)S.ownName=n.value.trim().slice(0,20);if(m)OSH.msg=m.value.trim().slice(0,80);};
   if(ds.ownhelp!==undefined){const f=curFloor();shareOwnLink(f?f.key:"");return;}
@@ -3833,16 +3843,19 @@ function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItem
   let list=CH.filter(c=>!c.unrel&&cfMatch(c,CFS.sov));if(SOV.show==="own")list=list.filter(c=>o[c.id]);else if(SOV.show==="not")list=list.filter(c=>!o[c.id]);
   list=sortList("chars",list.slice());
   const b=cfBar("sov");
-  let h=`<h2>${SOV.name?esc(SOV.name)+" さんの":"共有された"}所持キャラ</h2>
+  const req=SOV.floor&&floorObj(SOV.floor);
+  let h=`<h2>${req?"編成の相談":(SOV.name?esc(SOV.name)+" さんの":"共有された")+"所持キャラ"}</h2>
+  ${req||SOV.msg?`<div class="sovhero"><p><b>${SOV.name?esc(SOV.name)+" さん":"共有した人"}</b>が${req?` <b>${esc(floorName(SOV.floor))}</b> の`:""}編成を相談しています</p>${SOV.msg?`<p class="sovmsg">課題：${esc(SOV.msg)}</p>`:""}<p class="sovhow">下の「この所持キャラで編成を組む」から、持っているキャラだけで組んでリンクで返せます。</p></div>`:""}
   <details class="ownheadbox"${OWNHEADOPEN?" open":""}><summary><span>所持率 <b>${st.p}%</b>（${st.k} / ${st.n} スタイル）${SOV.so?`・所持スクリプト ${Object.keys(SOV.so).length}種類`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
   <div class="ownhead sown"><div class="ownrate"><small>所持率</small><b>${st.p}<span>%</span></b><span>${st.k} / ${st.n} スタイル</span><span>キャラクター ${bOwned} / ${bases.length}</span>${hasOwn()?`<span>あなたも持っている：${both}</span>`:""}</div>
   <div class="ownbars"><div>${ATTRS.filter(a=>items.some(c=>c.attr===a)).map(a=>bar(a,ownStats(items.filter(c=>c.attr===a),o),ic(a))).join("")}</div><div>${ROLES.filter(a=>items.some(c=>c.role===a)).map(a=>bar(a,ownStats(items.filter(c=>c.role===a),o),ic(a))).join("")}</div>${grpBars(grpStats(items,o))}</div></div></details>
-  ${SOV.floor&&floorObj(SOV.floor)||SOV.msg?`<div class="sovreq">${SOV.floor&&floorObj(SOV.floor)?`<b>${esc(floorName(SOV.floor))}</b> の編成を相談しています`:"編成を相談しています"}${SOV.msg?`<p>課題：${esc(SOV.msg)}</p>`:""}</div>${SOV.floor&&floorObj(SOV.floor)?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}`:""}
-  <div class="tbcta"><button class="btn primary" data-tbopen="sov">🛠 この所持キャラで編成を組む</button><span class="hint">組んだ編成はリンクで送れます</span></div>
+  ${req?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}
+  <p class="note-h sovlh">${SOV.name?esc(SOV.name)+" さんの":""}所持キャラ</p>
   <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
   ${b.chips}
   <div class="owngrid">${list.map(c=>{const v=o[c.id]||0;return `<div class="ocard${v?" on":""}" style="--gc:${attrColor(c.attr)}"><span class="oimg" title="${esc(c.name)}">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(c.name)}</span><span class="ostars ro">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}">★</i>`).join("")}</span></div>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div>
-  <div class="foot"><button class="btn" data-sovimport="1">自分の所持データとして読み込む</button></div>`;
+  <p class="sovimp"><button class="aclink2" data-sovimport="1">この所持キャラを自分の所持データとして読み込む</button></p>
+  <div class="foot"><button class="btn primary" data-tbopen="sov">${svgI("team")} この所持キャラで編成を組む</button></div>`;
   const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(dl.open&&sovOpen())setDlg("detailBody",h);else document.getElementById("detailBody").innerHTML=h;if(!dl.open)dl.showModal();}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[data-sovimport]");if(!b)return;
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
