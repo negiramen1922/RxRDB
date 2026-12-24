@@ -168,7 +168,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .pdby{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}.pdav{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0d3b8c,#1a86ff);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
 .pdby>div{flex:1;min-width:0;display:flex;flex-direction:column}.pdnm{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--accent-ink);text-align:left;cursor:pointer;font-size:14px}.pdby small{font-size:11px;color:var(--muted)}
 .pdst{display:flex;gap:10px;font-size:13px;color:var(--muted)}.pdst>span{display:inline-flex;align-items:center;gap:3px}.pdst svg{width:15px;height:15px}
-.pdsec{margin-bottom:16px}.pdsec h3{margin:0 0 8px;font-size:14px;padding-left:8px;border-left:3px solid var(--accent)}.pdbody{margin:0;font-size:15px;line-height:1.75}
+.pdsec{margin-bottom:16px}.pdsec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;padding-left:8px;border-left:3px solid var(--accent)}.pdtmv{margin-left:auto}.pdbody{margin:0;font-size:15px;line-height:1.75}
 .pdsub{display:flex;gap:16px;justify-content:flex-end;margin:4px 0 8px}.pdsub .aclink2{font-size:12px;color:var(--muted)}.pdsub .pddel{color:#d33}
 .pdfoot{position:sticky;bottom:-1px;z-index:3;display:flex;gap:6px;background:#eef4fd;box-shadow:0 -6px 12px rgba(13,59,140,.12);padding-left:8px!important;padding-right:8px!important;margin:0 -16px!important;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin:0 -2px}.pdfoot .btn{flex:1;white-space:nowrap;padding-left:4px;padding-right:4px;justify-content:center}
 .pslist{display:flex;flex-direction:column;gap:8px}.psmore{display:flex;justify-content:center;margin-top:10px}
@@ -2724,7 +2724,7 @@ function teamsHtml(f){
   <div class="consult"><div class="cstxt"><b>${svgI("team")} この階層の編成を相談する</b><p>持っているキャラを送ると、詳しい人にそのキャラだけで編成を組んでもらえます</p></div><div class="csbtns"><button class="btn primary" data-ownhelp="1">相談する</button><button class="btn" data-tbopen="floor">自分で組む</button></div></div></div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tmv]");if(!b)return;TMV=b.dataset.tmv==="s"?"s":"c";try{localStorage.setItem("rxr-tmview",TMV);}catch(_){}
-  document.querySelectorAll("details.team").forEach(d=>{d.classList.toggle("tv-c",TMV==="c");d.classList.toggle("tv-s",TMV==="s");d.querySelectorAll("[data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));});});
+  document.querySelectorAll("details.team,.team.pdteam").forEach(d=>{document.querySelectorAll(".pdtmv [data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));d.classList.toggle("tv-c",TMV==="c");d.classList.toggle("tv-s",TMV==="s");d.querySelectorAll("[data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));});});
 /* ---------- 編成ビルダー（所持キャラで編成を組んで、リンクで共有） ----------
    入口：共有された所持キャラ（「この所持キャラで編成を組む」）／所持率チェッカー／階層・封印戦のページ（「自分で編成を組む」）。
    pool＝使えるキャラ（{キャラID:★}。null ならすべて）。リンクは ?team=コード（JSON を deflate して base64url。ブラウザが未対応なら圧縮なし） */
@@ -2987,10 +2987,10 @@ async function openPostById(pid){let pm,p;try{pm=await loadPostsR();p=await pm.g
   const sec=(t,b)=>`<section class="pdsec"><h3>${t}</h3>${b}</section>`;
   const h=`${fl}<h2 class="pdtt">${esc(p.title||"（タイトルなし）")}</h2>
   <div class="pdby"><span class="pdav">${esc([...(p.name||"?")][0])}</span><div><button class="pdnm" data-pprof="${esc(p.uid)}">${esc(p.name)}</button><small>${pdtime(p.at)}${pEdited(p)?`（更新 ${pdtime(p.t)}）`:""}</small></div><span class="pdst"><span class="pslk">${svgI("heart")}${p.likes}</span><span>${svgI("eye")}${p.views}</span></span></div>
-  ${ms.some(x=>x.id||x.sc)?sec("編成",`<div class="teams" style="border:0;margin:0;padding:0"><div class="team tv-c">${teamCardsHtml(ms,{nc,ns})}</div></div>${swordLine(p.sw)}${ho?'<p class="hint">グレー＝あなたが持っていないキャラ・スクリプト</p>':""}`):""}
+  ${ms.some(x=>x.id||x.sc)?sec(`編成<span class="tmvseg pdtmv">${[["c","キャラ"],["s","スクリプト"]].map(([k,l])=>`<button data-tmv="${k}" aria-pressed="${TMV===k}">${l}</button>`).join("")}</span>`,`<div class="teams" style="border:0;margin:0;padding:0"><div class="team pdteam tv-${TMV}">${teamCardsHtml(ms,{nc,ns})}</div></div>${swordLine(p.sw)}${ho?'<p class="hint">グレー＝あなたが持っていないキャラ・スクリプト</p>':""}`):""}
   ${p.tl&&p.tl.length?sec("投稿者の Tier表",`<div class="fltier shtier">${tierRowsHtml(p.tl)}</div>`):""}
-  ${p.w.some(Boolean)?sec("WAVEごとの立ち回り",`<div class="wvl2">${p.w.map((x,i)=>x?`<div class="wv2"><b class="wvn2"><small>WAVE</small>${i+1}</b><div class="wvb2"><p>${esc(x).replace(/\n/g,"<br>")}</p></div></div>`:"").join("")}</div>`):""}
   ${p.body?sec("コメント",`<p class="pdbody">${esc(p.body).replace(/\n/g,"<br>")}</p>`):""}
+  ${p.w.some(Boolean)?sec("WAVEごとの立ち回り",`<div class="wvl2">${p.w.map((x,i)=>x?`<div class="wv2"><b class="wvn2"><small>WAVE</small>${i+1}</b><div class="wvb2"><p>${esc(x).replace(/\n/g,"<br>")}</p></div></div>`:"").join("")}</div>`):""}
   ${videoHtml(p.v)}
   <p class="pdsub">${mine?`<button class="aclink2" data-pedit="${esc(p.id)}">編集する</button><button class="aclink2 pddel" data-pdel="${esc(p.id)}">削除する</button>`:`<button class="aclink2" data-preport="${esc(p.id)}">この投稿を通報する</button>`}</p>
   <div class="pdfoot"><button class="btn${lk?" primary":""}" data-plike="${esc(p.id)}">${svgI(lk?"hearted":"heart")} いいね ${p.likes}</button><button class="btn${PBM()[p.id]?" primary":""}" data-pbm="${esc(p.id)}">${pbmLabel(!!PBM()[p.id])}</button><button class="btn" data-pshare="${esc(p.id)}">${svgI("share")} 共有</button></div>
