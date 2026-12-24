@@ -398,6 +398,12 @@ dialog.sheet.drag{animation:none;transition:none}
 .sovreq2 .srhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.srwho{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--muted)}.srwho .ico{width:15px;height:15px}
 .srfl{font-size:15px;font-weight:900;color:#fff;background:linear-gradient(100deg,#0d3b8c,#1a86ff);padding:3px 10px;transform:skewX(-8deg)}
 .srmsg{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--ink);white-space:pre-wrap}
+.sovpage{padding-bottom:84px}.sovh2{margin:4px 0 12px}
+.sovkind{margin:14px 0 8px}.sovkind button{min-width:7em}
+.sovpage .ocard{font:inherit;color:inherit;text-align:center;cursor:pointer;border:0;padding:0;background:none}
+.olb{display:block;font-size:12px;font-weight:800;color:var(--accent-ink)}.ocard:not(.on) .olb{color:var(--muted);font-weight:600}
+.sovbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;justify-content:flex-end;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(13,42,102,.12)}
+.sovbt{font-size:12.5px;color:var(--muted);flex:1;min-width:0}@media(max-width:720px){.sovbt{display:none}.sovbar .btn{flex:1;justify-content:center}}
 .sovcnt{display:flex;flex-wrap:wrap;gap:2px 16px}.sovcnt>span{white-space:nowrap}.sovhead>summary{padding:8px 12px!important;font-size:13.5px}.sovhead>summary b{font-size:16px}
 textarea.autogrow{resize:none;overflow:hidden;min-height:2.8em!important;line-height:1.5}
 .sovhero{padding:12px 14px;margin:0 0 12px;background:linear-gradient(100deg,#0d2a66,#1557c0);color:#fff}.sovhero p{margin:0;font-size:14.5px}.sovhero b{color:#fff}.sovhero .sovmsg{margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.12);font-size:13.5px}.sovhero .sovhow{margin-top:6px;font-size:12px;color:#b9cbea}
@@ -1685,6 +1691,7 @@ function renderMain(){
   else if(tab==="search")renderSearch();
   else if(tab==="tier"||tab==="seal"||tab==="ctier")renderTier();
   else if(tab==="own"||tab==="sown")renderOwn();
+  else if(tab==="sov")renderSov();
   else if(tab==="knights")renderKnights();
   else if(tab==="events")renderEvents();
   else if(tab==="swords")renderSwords();
@@ -3848,10 +3855,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-oshtype],[
 function copyPlain(t,inp){const ok=()=>toast("リンクをコピーしました（文字として貼り付けられます）");
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fb());}else fb();
   function fb(){if(!inp){prompt("このリンクをコピーしてください",t);return;}inp.focus();inp.select();inp.setSelectionRange(0,t.length);try{if(document.execCommand("copy")){ok();return;}}catch(e){}toast("リンクを長押しして「コピー」を選んでください",4000);}}
-const SOV={o:null,so:null,name:"",show:"own",floor:"",msg:""};
-const sovOpen=()=>!!(SOV.o&&document.getElementById("dlgDetail").open&&document.querySelector("#detailBody [data-sovimport]"));
+const SOV={o:null,so:null,name:"",show:"own",floor:"",msg:"",k:"c",q:""};
+const sovOpen=()=>!!(SOV.o&&tab==="sov"&&MODE!=="admin");
 /* 共有された所持キャラ：キャラ一覧と同じ絞り込み（CFS.sov。「所持」は共有した人の所持）・並び替え（SORTS.chars） */
-function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItems("c");const st=ownStats(items,o);CFS.sov.ownMap=o;
+/* 共有された所持状況・編成の相談はページ（タブ sov。URL は共有のリンクのまま）。キャラ・スクリプトを押すといつもの詳細 */
+function openSharedOwn(){if(!SOV.o)return;if(tab!=="sov"){tab="sov";render();scrollTo(0,0);}else render();}
+function renderSov(){if(!SOV.o){tab="home";renderHome();return;}const o=SOV.o,mine=OWN(),items=ownItems("c");const st=ownStats(items,o);CFS.sov.ownMap=o;
   const bases=[...new Set(items.map(c=>c.base).filter(Boolean))];const bOwned=bases.filter(b=>items.some(c=>c.base===b&&o[c.id])).length;
   const both=items.filter(c=>o[c.id]&&mine[c.id]).length;
   let list=CH.filter(c=>!c.unrel&&cfMatch(c,CFS.sov));if(SOV.show==="own")list=list.filter(c=>o[c.id]);else if(SOV.show==="not")list=list.filter(c=>!o[c.id]);
@@ -3859,24 +3868,33 @@ function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItem
   const b=cfBar("sov");
   const req=SOV.floor&&floorObj(SOV.floor);
   const ask=req||SOV.msg;
-  let h=`<h2>${ask?"編成の相談":"共有された所持状況"}</h2>
+  const so=SOV.so||{},sitems=ownItems("s"),sst=ownStats(sitems,so);
+  let h=`<section class="sovpage"><h2 class="sovh2">${ask?"編成の相談":"共有された所持状況"}</h2>
   ${ask?`<div class="sovreq2"><div class="srhd"><span class="srwho">${svgI("user")} ${SOV.name?esc(SOV.name)+" さん":"共有した人"}から</span>${req?`<span class="srfl">${esc(floorName(SOV.floor))}</span>`:""}</div>${SOV.msg?`<p class="srmsg">${esc(SOV.msg)}</p>`:""}</div>`:""}
   ${req?floorInfoHtml(SOV.floor,SOV.o,`${floorName(SOV.floor)} の情報`):""}
   ${ask?`<p class="note-h sovlh">共有された所持状況</p>`:""}
-  <details class="ownheadbox sovhead"${OWNHEADOPEN?" open":""}><summary><span class="sovcnt"><span>所持キャラ <b>${st.k}</b> / ${st.n}</span>${SOV.so?`<span>所持スクリプト <b>${ownStats(ownItems("s"),SOV.so).k}</b> / ${SC.filter(x=>x.name&&!x.unrel).length}</span>`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
+  <details class="ownheadbox sovhead"${OWNHEADOPEN?" open":""}><summary><span class="sovcnt"><span>所持キャラ <b>${st.k}</b> / ${st.n}</span>${SOV.so?`<span>所持スクリプト <b>${sst.k}</b> / ${sst.n}</span>`:""}</span>${grpSum(grpStats(items,o))}<span class="count">グラフを見る</span></summary>
   <div class="ownhead sown"><div class="ownrate"><small>所持率</small><b>${st.p}<span>%</span></b><span>${st.k} / ${st.n} スタイル</span><span>キャラクター ${bOwned} / ${bases.length}</span>${hasOwn()?`<span>あなたも持っている：${both}</span>`:""}</div>
   <div class="ownbars"><div>${ATTRS.filter(a=>items.some(c=>c.attr===a)).map(a=>bar(a,ownStats(items.filter(c=>c.attr===a),o),ic(a))).join("")}</div><div>${ROLES.filter(a=>items.some(c=>c.role===a)).map(a=>bar(a,ownStats(items.filter(c=>c.role===a),o),ic(a))).join("")}</div>${grpBars(grpStats(items,o))}</div></div></details>
 
-  <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
-  ${b.chips}
-  <div class="owngrid">${list.map(c=>{const v=o[c.id]||0;return `<div class="ocard${v?" on":""}" style="--gc:${attrColor(c.attr)}"><span class="oimg" title="${esc(c.name)}">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(c.name)}</span><span class="ostars ro">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}">★</i>`).join("")}</span></div>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div>
+  ${SOV.so?`<div class="seg sovkind"><button data-sovk="c" aria-pressed="${SOV.k!=="s"}">キャラ</button><button data-sovk="s" aria-pressed="${SOV.k==="s"}">スクリプト</button></div>`:""}
+  ${SOV.k==="s"&&SOV.so?sovScripts(so):sovChars(list,o,b)}
   <p class="sovimp"><button class="aclink2" data-sovimport="1">この所持状況を自分の記録として読み込む</button></p>
-  <div class="foot"><button class="btn primary" data-tbopen="sov">${svgI("team")} ${ask?"編成を組んで返す":"このキャラで編成を組む"}</button></div>`;
-  const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(dl.open&&sovOpen())setDlg("detailBody",h);else document.getElementById("detailBody").innerHTML=h;if(!dl.open)dl.showModal();}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[data-sovimport]");if(!b)return;
+  <div class="sovbar"><span class="sovbt">${ask?`${SOV.name?esc(SOV.name)+" さんの":""}持っているキャラだけで組んで返します`:`${SOV.name?esc(SOV.name)+" さんの":""}持っているキャラだけで組めます`}</span><button class="btn primary" data-tbopen="sov">${svgI("team")} ${ask?"編成を組んで返す":"このキャラで編成を組む"}</button></div></section>`;
+  main.innerHTML=h;}
+function sovChars(list,o,b){return `  <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
+  ${b.chips}
+  <div class="owngrid">${list.map(c=>{const v=o[c.id]||0;return `<button class="ocard${v?" on":""}" data-detail="${esc(c.id)}" style="--gc:${attrColor(c.attr)}"><span class="oimg" title="${esc(c.name)}">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(c.name)}</span><span class="ostars ro">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}">★</i>`).join("")}</span></button>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div>
+`;}
+function sovScripts(so){let l=SC.filter(x=>x.name&&!x.unrel);if(SOV.show==="own")l=l.filter(x=>so[x.id]);else if(SOV.show==="not")l=l.filter(x=>!so[x.id]);l=sortList("scripts",l.slice());
+  return `<div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${sortBar("scripts")}<span class="count">${l.length}種類</span></div>
+  <div class="owngrid">${l.map(x=>{const v=so[x.id]||0;return `<button class="ocard${v?" on":""}" data-sdetail="${x.i}" style="--gc:${RARCOL[x.rar]||"var(--line)"}"><span class="oimg" title="${esc(x.name)}">${SIMG[x.id]?`<img src="${SIMG[x.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(x.name)}</span><span class="olb">${v?lbLabel(v):"未所持"}</span></button>`;}).join("")||'<p class="count">該当するスクリプトがありません</p>'}</div>`;}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[data-sovimport],[data-sovk]");if(!b)return;
+  if(b.dataset.sovk){SOV.k=b.dataset.sovk;render();return;}
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
   if(b.dataset.sovimport){if(hasOwn()&&!confirm("いまこのブラウザに記録している所持キャラを、共有された内容で置き換えます。よろしいですか？"))return;
-    S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toast(SOV.so?"所持キャラ・所持スクリプトを読み込みました":"所持キャラを読み込みました");document.getElementById("dlgDetail").close();render();}});
+    S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toast(SOV.so?"所持キャラ・所持スクリプトを読み込みました":"所持キャラを読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
 /* 開いたときに URL の指定どおりのページ・詳細を開く（URL からは消す） */
 let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
@@ -3889,7 +3907,7 @@ function applyLinkParam(){try{const q=new URLSearchParams(location.search);let h
   const tl=q.get("tl");if(tl){OPENLINK=()=>openSharedTier(tl);hit=true;}
   const pp=q.get("post");if(pp){OPENLINK=()=>openPostById(pp);hit=true;}
   const tp0=q.get("tip");if(tp0){tab="tips";TIPID=tp0;}
-  const ow=q.get("own");if(ow){SOV.o=ownDecode(ow);SOV.name=(q.get("n")||"").slice(0,20);SOV.floor=q.get("f")||"";SOV.so=q.get("s")?sownDecode(q.get("s")):null;SOV.msg=(q.get("m")||"").slice(0,80);SOV.show="own";tab="own";OPENLINK=()=>openSharedOwn();hit=true;}
+  const ow=q.get("own");if(ow){SOV.o=ownDecode(ow);SOV.name=(q.get("n")||"").slice(0,20);SOV.floor=q.get("f")||"";SOV.so=q.get("s")?sownDecode(q.get("s")):null;SOV.msg=(q.get("m")||"").slice(0,80);SOV.show="own";SOV.k="c";SOV.q=location.search;tab="sov";hit=true;}
   if(hit)history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
 function runOpenLink(){if(OPENLINK){const f=OPENLINK;OPENLINK=null;try{f();}catch(e){}}}
 function applyFloorParam(){applyLinkParam();try{const tp=new URLSearchParams(location.search).get("tab");if(tp&&URLTABS.includes(tp)){tab=tp;{const q0=new URLSearchParams(location.search);if(tp==="tips")TIPTAG=q0.get("tag")||"";if(tp==="search")SQ=q0.get("q")||"";}if(tp==="rank"){const rk=new URLSearchParams(location.search).get("rk");if(rk==="chars"||rk==="scripts")RK.t=rk;}history.replaceState(null,"",location.pathname+location.hash);}const q=new URLSearchParams(location.search).get("floor");if(!q)return;const f=FLOORS.find(x=>x.key===q);if(!f)return;if(f.seal){S.curSeal=f.key;tab="seal";}else{S.curType=f.type;S.curFloor=f.key;tab="tier";}S.view="official";history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
@@ -3907,6 +3925,7 @@ function urlState(){
   if(tab==="tier"&&S.curFloor){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`${f.type} ${f.floor}F${f.boss?" "+f.boss:""}`};}
   if(tab==="seal"&&S.curSeal){const f=FLOORS.find(x=>x.key===S.curSeal);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`封印戦 ${f.floor}`};}
   if(tab==="home")return {q:"",t:""};
+  if(tab==="sov"&&SOV.q)return {q:SOV.q,t:SOV.floor&&floorObj(SOV.floor)||SOV.msg?"編成の相談":"共有された所持状況"};
   if(tab==="tips"){const x=TIPID&&tipOf(TIPID);if(x)return {q:`?tip=${encodeURIComponent(x.id)}`,t:x.title};if(TIPTAG)return {q:`?tab=tips&tag=${encodeURIComponent(TIPTAG)}`,t:`#${TIPTAG} の Tips`};}
   if(tab==="search"&&SQ.trim())return {q:`?tab=search&q=${encodeURIComponent(SQ.trim())}`,t:`「${SQ.trim()}」の検索結果`};
   const lab=(()=>{for(const k in TOPS){const x=TOPS[k].find(([y])=>y===tab||(tab==="rank"&&y==="rank:"+RK.t));if(x)return tab==="rank"?`ランキング（${RK.t==="scripts"?"スクリプト":"キャラ"}）`:x[1];}return "";})();
@@ -3956,6 +3975,7 @@ addEventListener("popstate",()=>{if(MODE==="admin"||!SITE_LOADED)return;if(IGNOR
   if(dl.open){DETAIL=null;dl.close();}
   const fl=q.get("floor"),tp=q.get("tab"),tq=q.get("tip");TIPID="";
   if(tq){tab="tips";TIPID=tq;}
+  else if(q.get("own")&&SOV.o&&SOV.q===location.search)tab="sov";
   else if(fl){const f=FLOORS.find(x=>x.key===fl);if(f){if(f.seal){S.curSeal=f.key;tab="seal";}else{S.curType=f.type;S.curFloor=f.key;tab="tier";}}}
   else if(tp&&URLTABS.includes(tp)){tab=tp;if(tp==="rank"){const rk=q.get("rk");if(rk==="chars"||rk==="scripts")RK.t=rk;}if(tp==="tips")TIPTAG=q.get("tag")||"";if(tp==="search")SQ=q.get("q")||"";}
   else if(!det)tab="home";
