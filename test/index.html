@@ -389,6 +389,8 @@ dialog.sheet{margin:auto auto 0!important;max-height:84dvh;border-radius:14px 14
   background-size:44px 4px,100% 24px!important;background-position:center 10px,top!important;box-shadow:0 -8px 30px rgba(0,0,0,.3)!important;animation:sheetUp .32s cubic-bezier(.2,.9,.25,1)}
 dialog.sheet::backdrop{background:rgba(3,12,32,.45);animation:sheetFade .32s ease}
 dialog.sheet.drag{animation:none;transition:none}
+dialog:not(.sheet)>.shx{display:none}dialog.sheet>.shx{position:absolute;right:14px;top:14px;z-index:6}dialog.sheet.hasx>:not(.shx)>:first-child{margin-right:48px}
+dialog.sheet .cffoot{position:sticky;bottom:0;z-index:4;background:#fff;margin-bottom:-14px;padding-bottom:14px;box-shadow:0 -6px 10px -6px rgba(13,35,70,.12)}
 dialog.sheet.back{transition:transform .2s ease}
 dialog.sheet.shut{animation:sheetDown .22s ease-in forwards}
 dialog.sheet.shut::backdrop{animation:sheetFade .22s ease reverse forwards}
@@ -577,7 +579,7 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 
 /* ===== ホーム・ガイド ===== */
 .home{display:grid;gap:16px}
-.hwelcome{background:var(--panel);box-shadow:var(--shadow);padding:16px 18px}
+.hwelcome{padding:0}.hwelcome:not(:has(.hlast)){display:contents}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hwelcome h2{margin:0 0 4px;font-size:19px;font-weight:900}
 .hwelcome p{margin:0;color:var(--muted);font-size:13.5px}
 .hlast{margin-top:12px}
@@ -776,7 +778,7 @@ body.hascmp main{padding-bottom:80px}.cmpbar .btn{white-space:nowrap}
 .tnotes{margin:12px 0;background:var(--panel);box-shadow:var(--shadow);padding:10px 14px}.tnotes h3{margin:0 0 8px}
 details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-webkit-details-marker{display:none}.tnotes h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0}details.tnotes>summary h3::before{content:"▸";color:var(--accent)}details.tnotes[open]>summary h3::before{content:"▾"}details.tnotes[open]>summary{margin-bottom:8px}.tnhint{font-size:12.5px;font-weight:400}
 .tierwrap .note-h{font-size:14px;letter-spacing:.06em;margin-bottom:6px}.tierwrap .note-h::before{width:4px;height:15px}.fhd .attr{font-size:13px;line-height:1.8}
-.fjump{position:sticky;top:0;z-index:30;display:flex;background:#fff;margin:0 0 10px;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(13,35,70,.06);overflow-x:auto;scrollbar-width:none}.fjump::-webkit-scrollbar{display:none}.fjump button{flex:1 0 auto;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-weight:700;font-size:13.5px;padding:11px 10px 8px;cursor:pointer;white-space:nowrap}.fjump button.on{color:var(--accent-ink);border-bottom-color:var(--accent)}
+.fjump{position:sticky;top:0;z-index:30;display:flex;background:#fff;margin:0 0 10px;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(13,35,70,.06);overflow-x:auto;scrollbar-width:none}.fjump::-webkit-scrollbar{display:none}.fjump button{flex:1 0 auto;border:0;border-bottom:3px solid transparent;background:none;color:#3d4f6e;font-weight:800;font-size:13.5px;padding:11px 10px 8px;cursor:pointer;white-space:nowrap}.fjump button.on{color:var(--accent-ink);border-bottom-color:var(--accent)}
 /* スマホ：ホーム以外ではヘッダーを低く（本文を早く見せる） */
 @media (max-width:560px){body:not([data-tab="home"]) .hero{min-height:0}body:not([data-tab="home"]) .brand{padding:8px 16px 56px;align-items:center;gap:8px}body:not([data-tab="home"]) .brand .kicker,body:not([data-tab="home"]) .brand .sub{display:none}body:not([data-tab="home"]) .brand h1{font-size:30px}body:not([data-tab="home"]) .hero::after{height:40px}}
 .tnlist{display:grid;grid-template-columns:1fr;gap:6px}
@@ -1205,7 +1207,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   .fhero .fhseg button{flex:1;border:0;background:none;color:#fff;font-size:12px;font-weight:700;padding:7px 0;border-radius:999px;clip-path:none;box-shadow:none}
   .fhero .fhseg button[aria-pressed="true"]{background:#fff;color:#0b4fb3}
   .fhtxt{padding:0 16px 10px}
-  .fhero .fhfloors{display:flex;gap:4px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:none;flex-direction:row;flex-wrap:nowrap;margin:0}
+  .fhero .fhfloors{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:0 12px 12px;scrollbar-width:none;flex-direction:row;flex-wrap:nowrap;margin:0}
   .fhero .fhfloors::-webkit-scrollbar{display:none}
   .fhero .floorbtn{flex:0 0 auto;min-width:52px;background:rgba(6,20,50,.45);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:none;backdrop-filter:none}
   .fhero .floorbtn b{color:#fff}.fhero .floorbtn small{color:#a9c8ee}
@@ -1681,7 +1683,7 @@ function renderHome(){
   const HLI={"guide": "<path d=\"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 19V5\"/><path d=\"M8 7h7\"/>", "faq": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5\"/><path d=\"M12 17h.01\"/>", "tips": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5\"/><path d=\"M9 13h7M9 17h5\"/>", "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\"/><path d=\"m3 7 9 6 9-6\"/>", "a2hs": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\"/><path d=\"M12 8v6M9 11h6\"/>"};const hli=k=>`<span class="hli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HLI[k]}</svg></span>`;
   const card=(no,go,img,wm,title,desc,rows)=>`<div class="hcard"><button class="hcmain" data-gosub="${go}"${img?` style="background-image:url('${encU(img)}')"`:""}><span class="hcwm">${wm}</span><span class="hcno">${no}</span><span class="hctxt"><b>${title}</b><span>${desc}</span></span></button>${rows?`<div class="hrows">${rows}</div>`:""}</div>`;
   let h=`<section class="home">
-  <div class="hwelcome"><h2>リバリバの攻略情報をまとめたファンメイドwiki</h2><p>バベルの階層ごとのTier表・解析データ・編成例、キャラとスクリプトのデータ、封印戦の情報が見られます。</p>
+  <div class="hwelcome"><h2 class="vh">リバリバの攻略情報をまとめたファンメイドwiki</h2><p class="vh">バベルの階層ごとのTier表・解析データ・編成例、キャラとスクリプトのデータ、封印戦の情報が見られます。</p>
   ${last?`<button class="btn primary hlast" data-gosub="${esc(S.lastTab)}">▶ 前回の続き：${esc(last)}</button>`:""}</div>
   <div class="hgrid">
   ${card("01","chars",cimg,"CHARACTERS","キャラクター","ステータス・スキル・特性",hrow("chars","list","キャラ一覧")+hrow("ctier","tier","全体Tier","総合評価")+hrow("own","own","所持率チェッカー","",1)+hrow("rank:chars","rank","ランキング"))}
@@ -1902,6 +1904,13 @@ document.addEventListener("click",e=>{
   goSub(g.dataset.gosub);
 });
 /* 横スクロールの階層ボタンの列で、選んでいる階層が見える位置までスクロール（ほかのページから来たとき） */
+/* 階層ボタンの横の列：マウスでもつかんで横に動かせる（勢いがあれば滑って止まる）。指は端末の慣性スクロール */
+(()=>{let el=null,x0=0,s0=0,lx=0,lt=0,v=0,moved=false,raf=0;
+  document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.button!==0)return;const f=e.target.closest(".floors,.fjump");if(!f||f.scrollWidth<=f.clientWidth)return;cancelAnimationFrame(raf);el=f;x0=lx=e.clientX;s0=f.scrollLeft;lt=performance.now();v=0;moved=false;});
+  addEventListener("pointermove",e=>{if(!el)return;const dx=e.clientX-x0;if(Math.abs(dx)>5)moved=true;if(!moved)return;el.scrollLeft=s0-dx;const t=performance.now();v=(lx-e.clientX)/Math.max(1,t-lt);lx=e.clientX;lt=t;});
+  addEventListener("pointerup",()=>{if(!el)return;const f=el;el=null;if(!moved)return;f.dataset.drag="1";setTimeout(()=>delete f.dataset.drag,0);
+    let vv=v*16;const step=()=>{if(Math.abs(vv)<.4)return;f.scrollLeft+=vv;vv*=.95;raf=requestAnimationFrame(step);};step();});
+  document.addEventListener("click",e=>{const f=e.target.closest("[data-drag]");if(f){e.stopPropagation();e.preventDefault();}},true);})();
 function floorIntoView(){main.querySelectorAll('.floorbtn[aria-current="true"]').forEach(b=>{const fs=b.closest(".floors");if(!fs||!fs.offsetParent||fs.scrollWidth<=fs.clientWidth)return;
   const r=b.getBoundingClientRect(),q=fs.getBoundingClientRect();if(r.left<q.left||r.right>q.right)fs.scrollLeft+=r.left-q.left-(q.width-r.width)/2;});}
 /* ---------- Tier表の絞り込み（Tier表と未配置の両方にかかる） ---------- */
@@ -2956,9 +2965,13 @@ function renderRank(){
 /* 下から出る画面：dl を下から出る形にする（always＝PC でも。でなければスマホ・タブレット・幅1199px以下のとき）。
    上の帯（白い線）を下へ引くと閉じる。close() は閉じるアニメーションのあとで本当に閉じる */
 const SHEETMQ=matchMedia("(max-width:1199px),(pointer:coarse)");
+/* 下から出る画面の右上の ✕（中身を描き直しても付け直す。下へ引いて閉じるのもそのまま） */
+function sheetX(dl){const add=()=>{const cur=dl.querySelector(":scope>.shx");if(!dl.classList.contains("sheet")||dl.querySelector(".dlgx:not(.shx),[data-tbdone],[data-olvdone]")){cur?.remove();dl.classList.remove("hasx");return;}dl.classList.add("hasx");if(cur)return;
+    const b=document.createElement("button");b.type="button";b.className="btn small dlgx shx";b.setAttribute("aria-label","閉じる");b.title="閉じる";b.textContent="✕";b.onclick=()=>dl.close();dl.appendChild(b);};
+  add();if(!dl._shxo){dl._shxo=new MutationObserver(add);dl._shxo.observe(dl,{childList:true});}}
 function sheetize(dl,always){if(!dl||dl._sheet)return;dl._sheet=1;const P=HTMLDialogElement.prototype;
   dl.showModal=function(){if(this._ct){clearTimeout(this._ct);this._ct=0;this.classList.remove("shut");return;}
-    this.classList.toggle("sheet",!!(always||SHEETMQ.matches));this.style.transform="";P.showModal.call(this);};
+    this.classList.toggle("sheet",!!(always||SHEETMQ.matches));this.style.transform="";P.showModal.call(this);sheetX(this);};
   dl.close=function(v){if(!this.open||this._ct)return;if(!this.classList.contains("sheet")||matchMedia("(prefers-reduced-motion: reduce)").matches){P.close.call(this,v);return;}
     this.classList.remove("drag","back");this.style.transform="";this.classList.add("shut");
     this._ct=setTimeout(()=>{this._ct=0;this.classList.remove("shut");P.close.call(this,v);},210);};
@@ -2984,7 +2997,7 @@ const RKORD={chars:["完凸 HP","Lv200 HP","HP初期値","完凸 攻撃力","Lv2
 function rkPickHtml(){const d=data(RK.t);const defs=RKDEF[RK.t].filter(x=>d.headers.includes(x[0]));const ord=RKORD[RK.t];
   const ix=k=>{const i=ord.indexOf(k);return i<0?99:i;};const G={};
   defs.slice().sort((a,b)=>ix(a[0])-ix(b[0])).forEach(x=>{const [g,l]=RKGRP[x[0]]||["その他",x[1]];(G[g]=G[g]||[]).push([x[0],l]);});
-  return `<div class="olvhd"><h2>並べる項目</h2><button class="olvdone" data-close>閉じる</button></div><div class="rkg">${["HP","攻撃力","防御","コスト","その他"].filter(g=>G[g]).map(g=>`<span class="rkgl">${g}</span><div class="rkgs">${G[g].map(([k,l])=>`<button data-rkstat="${esc(k)}" aria-pressed="${k===RK.stat}">${esc(l)}</button>`).join("")}</div>`).join("")}</div>`;}
+  return `<div class="olvhd"><h2>並べる項目</h2></div><div class="rkg">${["HP","攻撃力","防御","コスト","その他"].filter(g=>G[g]).map(g=>`<span class="rkgl">${g}</span><div class="rkgs">${G[g].map(([k,l])=>`<button data-rkstat="${esc(k)}" aria-pressed="${k===RK.stat}">${esc(l)}</button>`).join("")}</div>`).join("")}</div>`;}
 function openRkPick(){let dl=document.getElementById("dlgRK");
   if(!dl){dl=document.createElement("dialog");dl.id="dlgRK";dl.innerHTML=`<div id="rkBody"></div>`;document.body.appendChild(dl);sheetize(dl,1);
     dl.addEventListener("click",e=>{if(e.target===dl)dl.close();});}
