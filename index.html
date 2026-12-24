@@ -387,7 +387,7 @@ dialog.sheet{margin:auto auto 0!important;max-height:84dvh;border-radius:14px 14
   background-size:44px 4px,100% 24px!important;background-position:center 10px,top!important;box-shadow:0 -8px 30px rgba(0,0,0,.3)!important;animation:sheetUp .32s cubic-bezier(.2,.9,.25,1)}
 dialog.sheet::backdrop{background:rgba(3,12,32,.45);animation:sheetFade .32s ease}
 dialog.sheet.drag{animation:none;transition:none}
-dialog:not(.sheet)>.shx{display:none}dialog.sheet>.shx{position:absolute;right:14px;top:14px;z-index:6}dialog.sheet.hasx>:not(.shx)>:first-child{margin-right:48px}
+dialog>.shx{position:absolute;right:14px;top:14px;z-index:6}dialog.hasx>:not(.shx)>:first-child{margin-right:48px}
 dialog.sheet .cffoot{position:sticky;bottom:0;z-index:4;background:#fff;margin-bottom:-14px;padding-bottom:14px;box-shadow:0 -6px 10px -6px rgba(13,35,70,.12)}
 dialog.sheet.back{transition:transform .2s ease}
 dialog.sheet.shut{animation:sheetDown .22s ease-in forwards}
@@ -1269,7 +1269,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 <dialog id="dlgSF" class="wide"><div class="dlg" id="sfBody"></div></dialog>
 <dialog id="dlgPickC" class="wide"><div class="dlg" id="pickCBody"></div></dialog>
 <dialog id="dlgCF" class="wide"><div class="dlg" id="cfBody"></div></dialog>
-<dialog id="dlgA2hs"><div class="dlg"><h2>ホーム画面に追加する</h2><div id="a2hsBody" class="docsec" style="box-shadow:none;padding:0"></div><div class="formfoot" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="this.closest('dialog').close()">閉じる</button></div></div></dialog>
+<dialog id="dlgA2hs"><div class="dlg"><h2>ホーム画面に追加する</h2><div id="a2hsBody" class="docsec" style="box-shadow:none;padding:0"></div></div></dialog>
 <dialog id="dlgExport"><div class="dlg">
   <h2>書き出し</h2>
   <div class="chips" id="expKind">
@@ -1281,7 +1281,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   <textarea id="expText" readonly style="margin-top:12px"></textarea>
   <p class="hint" id="expHint">Tier配置とメモはこの端末のブラウザに保存されています。バックアップを別の端末の「バックアップから復元」に貼ると、まるごと移せます。</p>
   <div class="foot">
-    <button class="btn" data-close>閉じる</button>
+    
     <button class="btn primary" id="expCopy">コピー</button>
     <button class="btn primary" id="expRestore" hidden>復元する</button>
   </div>
@@ -1294,13 +1294,13 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   <div class="sharepv" id="sharePv"><p class="count">画像を作っています…</p></div>
   <div class="sharebtns" id="shareBtns"></div>
   <p class="hint" id="shareHint"></p>
-  <div class="foot"><button class="btn primary" data-close>閉じる</button></div>
+  
 </div></dialog>
 <dialog id="dlgMenu" class="menudlg" aria-label="メニュー"><div class="mnhead"><b>メニュー</b><button class="mnx" data-mnclose aria-label="閉じる">✕</button></div><div id="menuBody"></div></dialog>
 <dialog id="dlgNews"><div class="dlg">
   <div class="newshead"><h2>お知らせ</h2></div>
   <div id="newsList"></div>
-  <div class="foot"><button class="btn primary" data-close>閉じる</button></div>
+  
 </div></dialog>
 <dialog id="dlgFeedback"><div class="dlg">
   <h2>不具合・ご要望</h2>
@@ -1314,7 +1314,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   <p class="hint" style="margin-top:6px">送信元のページ：<span id="fbPage"></span></p>
   <p class="err" id="fbErr"></p>
   <div id="fbHist"></div>
-  <div class="foot"><button class="btn" data-close>閉じる</button><button class="btn primary" id="fbSend">送信する</button></div>
+  <div class="foot"><button class="btn primary" id="fbSend">送信する</button></div>
 </div></div></dialog>
 
 <script type="application/json" id="seed">{}</script>
@@ -2131,7 +2131,7 @@ function openTNote(k){const f=curFloor();if(!f)return;const e=eparse(k);const c=
   document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>💬 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}）</p>
   <textarea id="tnText" placeholder="このキャラのこの階層での使い方・運用方法（置き場所、スキルを使うタイミング、相性の良い編成など）">${esc(tnote(f.key,k))}</textarea>
   <p class="hint">${MINE()?"自分用のメモです。このブラウザにだけ保存されます。":"運営Tier表のメモです。保存すると公開サイトにそのまま出ます。"}空にして保存すると消えます。</p>
-  <div class="foot"><button class="btn" data-close>やめる</button><button class="btn primary" data-tnsave="${esc(k)}">保存</button></div></div>`;
+  <div class="foot"><button class="btn primary" data-tnsave="${esc(k)}">保存</button></div></div>`;
   const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();setTimeout(()=>{const t=document.getElementById("tnText");if(t)t.focus();},30);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tnedit],[data-tnsave]");if(!b)return;const ds=b.dataset;
   if(ds.tnedit){e.stopPropagation();openTNote(ds.tnedit);return;}
@@ -2147,7 +2147,7 @@ function openCrit(scope){const f=curFloor();if(!f||!TIER_EDIT)return;const g=cri
   ${g==="全体"?`<p><b>${esc(name)}</b></p>`:`<div class="critscope"><button class="btn sm${scope==="floor"?" primary":""}" data-critedit="floor">この階層だけ（${esc(name)}）</button><button class="btn sm${scope==="base"?" primary":""}" data-critedit="base">${g}すべての基本</button></div>`}
   <p class="hint">${scope==="base"?(g==="全体"?"":`${g}のすべてのTier表に出る文言です（階層ごとの文言を入れた段はそちらが優先）。`)+"空にした段は最初の文言に戻ります。":`この階層のTier表だけに出る文言です。空の段は${g}の基本（薄い字）を使います。`}保存すると公開サイトにそのまま出ます。</p>
   ${rows}
-  <div class="foot"><button class="btn" data-close>やめる</button><button class="btn primary" data-critsave="${scope}">保存</button></div></div>`;
+  <div class="foot"><button class="btn primary" data-critsave="${scope}">保存</button></div></div>`;
   const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-critedit],[data-critsave]");if(!b)return;const ds=b.dataset;e.preventDefault();e.stopPropagation();
   if(ds.critedit){openCrit(ds.critedit);return;}
@@ -2219,7 +2219,7 @@ function openCompare(k){
     const sk=(n,cond)=>s=>`${cond&&v(s,cond)?`<div class="cmpcond">条件：${condChips([v(s,cond)],c)}</div>`:""}${v(s,n)?`<div class="cmpeff">${kwHtml(v(s,n))}</div>`:""}`;
     h+=txt("スキル1",sk("スキル1効果"))+txt("スキル2",sk("スキル2効果","条件2"))+txt("スキル3",sk("スキル3効果","条件3"));
   }
-  h+=`</tbody></table></div><div class="foot"><button class="btn" data-cmpclear="${k}">トレイを空にする</button><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=`</tbody></table></div><div class="foot"><button class="btn" data-cmpclear="${k}">トレイを空にする</button></div>`;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.add("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;
 
 }
@@ -2235,7 +2235,7 @@ function renderCharPicker(){const dl=document.getElementById("dlgPickC");if(!dl)
   body.innerHTML=`<div class="pkhead"><h2>${esc(CPK.title)}</h2><input class="search" id="pickCQ" placeholder="名前で検索" value="${esc(CPK.q)}"><span class="count">${l.length}人</span></div>
   <div class="pkfil">${b.btn}${qbarChars("pick")}${b.chips}</div>
   <div class="pkgrid"><div class="ccards">${l.map(c=>{const img=BANNER[c.id]||IMG[c.id];return `<button class="ccard${c.id===CPK.cur?" pkcur":""}" data-pickc="${esc(c.id)}">${img?`<span class="ccimg" data-lbg="${encU(img)}"></span>`:'<span class="ccimg none"></span>'}<span class="cctop">${ic(c.role)}${ic(c.attr)}</span><span class="ccname"><b>${esc(c.bname||c.base||c.name)}</b>${c.style?`<small>[${esc(c.style)}]</small>`:""}</span></button>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div></div>
-  <div class="foot"><span class="count">カードを押すと選ばれます。</span><span style="flex:1"></span><button class="btn" data-pickcclose="1">閉じる</button></div>`;
+  <div class="foot"><span class="count">カードを押すと選ばれます。</span><span style="flex:1"></span></div>`;
   const g2=body.querySelector(".pkgrid");if(g2)g2.scrollTop=y;
   const qi=document.getElementById("pickCQ");liveInput(qi,()=>{CPK.q=qi.value;const p=qi.selectionStart;renderCharPicker();const n=document.getElementById("pickCQ");n.focus();n.setSelectionRange(p,p);});}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pickc],[data-pickcclose],[data-cmpcharpick],[data-cmpcharclr]");if(!b)return;const ds=b.dataset;const dl=document.getElementById("dlgPickC");
@@ -2568,7 +2568,7 @@ function openScript(i){document.getElementById("dlgDetail").classList.remove("cm
     const m=CH.map(c=>Object.assign({c},scMatch(s,c))).filter(x=>x.n>0).sort((a,b)=>(b.roleOk-a.roleOk)||b.n-a.n||b.c.date-a.c.date);
     h+=`<h3>条件に合うキャラ（${m.filter(x=>x.roleOk).length}）</h3><p class="hint" style="margin:0 0 6px">薄く表示されているキャラはロールが違います。</p><div class="mini">${m.slice(0,24).map(x=>`<button data-detail="${esc(x.c.id)}" class="scard ${x.roleOk?"":"dim"}">${IMG[x.c.id]?`<img class="th" src="${IMG[x.c.id]}" alt="">`:""}<b class="sn">${esc(x.c.name)}</b><span class="eff">${ic(x.c.role)} ${x.n}条件</span></button>`).join("")||'<span class="count">該当なし</span>'}</div>`;
   }
-  h+=`<div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=``;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
 
@@ -2648,8 +2648,8 @@ function tbRender(){setTimeout(tbPrepCode,0);const body=document.getElementById(
   const n=TB.ms.filter(x=>x.id).length;
   const P=TB.post;
   // キャラ・スクリプトを選ぶ画面は、下から出る別のダイアログ（スマホでも枠と一覧を行ったり来たりしない）
-  tbSheet(TB.sheet?`<div class="tbsh-h"><b>${TB.pick==="s"&&c?"スクリプトを選ぶ":"キャラを選ぶ"}</b><span style="flex:1"></span><button class="btn small primary" data-tbdone="1">完了</button></div>${ed}${pick}`:"");
-  setDlg("tbBody",`<button class="btn small dlgx" data-close aria-label="閉じる">✕ 閉じる</button><h2 style="margin-right:90px">${P?(P.id?"攻略を編集する":"攻略を投稿する"):"編成を組む"}</h2><p class="count" style="margin:0">${who}から選べます${P?"。★・凸は所持の記録から入れてあります（クリアしたときの状態に直してください）":""}</p>
+  tbSheet(TB.sheet?`<div class="tbsh-h"><b>${TB.pick==="s"&&c?"スクリプトを選ぶ":"キャラを選ぶ"}</b><span style="flex:1"></span></div>${ed}${pick}`:"");
+  setDlg("tbBody",`<button class="btn small dlgx" data-close aria-label="閉じる">✕</button><h2 style="margin-right:48px">${P?(P.id?"攻略を編集する":"攻略を投稿する"):"編成を組む"}</h2><p class="count" style="margin:0">${who}から選べます${P?"。★・凸は所持の記録から入れてあります（クリアしたときの状態に直してください）":""}</p>
   <div class="tbmeta">${P&&P.pick?postFloorHtml():`<span class="tbfl">階層：<b>${TB.floor?esc(floorName(TB.floor)):"指定なし"}</b>${g?` <small class="count">（${g==="アナザー"?"アナザー":"リビルド"}で使える騎士団だけ）</small>`:""}</span>`}<label>${P?"タイトル":"編成名"} <input data-tbf="name" value="${esc(TB.name)}" placeholder="${P?"例：破壊パで突破／召喚物で反転させる":"例：〇〇階 クリア編成"}" maxlength="40"></label>${P?`<label>投稿者名 <input data-tbf="pname" value="${esc(P.pname||"")}" placeholder="表示される名前" maxlength="20"></label>`:""}</div>
   <p class="hint tbhint">枠を押すとキャラ・スクリプトを選べます（1〜6＝ゲームの編成画面の左から）</p>
   <div class="team tv-c tbteam">${teamCardsHtml(TB.ms,{slot:true,sel:TB.sheet?TB.sel:-1})}</div>${SWORDS.length||TB.sword?`<div class="tbsw">${swordSelect(TB.sword,'data-tbf="sword"')}<span class="hint">編成ごとに1本</span></div>`:""}
@@ -2740,7 +2740,7 @@ async function openSharedTier(code){let t;try{t=await teamDecode(code);}catch(e)
   <p class="hint">ほかの人が作った「自分のTier表」です${ho?"（グレー＝あなたが持っていないキャラ）":""}。キャラを押すと詳細が見られます。</p>
   <div class="fltier shtier">${tierRowsHtml(rows)||'<p class="count">配置がありません</p>'}</div>
   ${f&&!f.all?floorInfoHtml(f.key,ho?own:null,"この"+(f.seal?"封印戦":"階層")+"の情報"):""}
-  <div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  `;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();}
 /* ================= みんなの攻略（ユーザー投稿）。データは js/posts.js（開いたとき・投稿するときだけ読み込む） =================
    投稿は編成ビルダーの「投稿モード」（TB.post）で作る：6枠（キャラ・★・覚醒Lv・BLADE Lv・スクリプト・凸・ランク・出撃順）・タイトル・WAVEごとのメモ・自由記述・動画のURL。
@@ -2873,7 +2873,7 @@ async function openPostById(pid){let pm,p;try{pm=await loadPostsR();p=await pm.g
   ${videoHtml(p.v)}
   <div class="psacts"><button class="btn${lk?" primary":""}" data-plike="${esc(p.id)}">${svgI(lk?"hearted":"heart")} いいね ${p.likes}</button><button class="btn${PBM()[p.id]?" primary":""}" data-pbm="${esc(p.id)}">${pbmLabel(!!PBM()[p.id])}</button><button class="btn" data-pshare="${esc(p.id)}">${svgI("link")} リンクを共有</button>
     ${mine?`<button class="btn" data-pedit="${esc(p.id)}">編集</button><button class="btn" data-pdel="${esc(p.id)}">削除</button>`:`<button class="btn small" data-preport="${esc(p.id)}">通報</button>`}</div>
-  <div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  `;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;}
 async function postLike(pid){const pm=await loadPosts();if(!pm.user()){needLogin();return;}
   try{const on=await pm.toggleLike(pid);if(PCUR&&PCUR.id===pid)PCUR.likes+=on?1:-1;if(PST.list){const x=PST.list.find(y=>y.id===pid);if(x)x.likes+=on?1:-1;}
@@ -2888,11 +2888,11 @@ async function postDelete(pid){if(!confirm("この投稿を削除しますか？
   try{await pm.remove(pid);toast("削除しました");const dl=document.getElementById("dlgDetail");if(dl.open)dl.close();if(PST.list)PST.list=PST.list.filter(x=>x.id!==pid);if(tab==="tier"||tab==="seal")render();}catch(er){toast("削除できませんでした");}}
 function bookmarksHtml(){const l=Object.entries(PBM()).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
   return l.length?`<div class="pslist">${l.map(([id,x])=>`<div class="pbmrow"><button class="pscard" data-post="${esc(id)}"><b class="pst">${esc(x.t||"（タイトルなし）")}</b><span class="psmeta"><span>${esc(floorName(x.f)||"")}</span><span>${esc(x.n||"")}</span></span></button><button class="btn small" data-pbmrm="${esc(id)}" aria-label="ブックマークを外す">✕</button></div>`).join("")}</div>`:'<p class="count">まだありません。投稿の詳細の「ブックマーク」で追加できます。</p>';}
-function openBookmarks(){document.getElementById("detailBody").innerHTML=`<h2>${svgI("bookmark")} ブックマークした攻略</h2><p class="hint">このブラウザに保存されます（ログインしていればアカウントにも保存され、ほかの端末でも見られます）。</p>${bookmarksHtml()}<div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();}
+function openBookmarks(){document.getElementById("detailBody").innerHTML=`<h2>${svgI("bookmark")} ブックマークした攻略</h2><p class="hint">このブラウザに保存されます（ログインしていればアカウントにも保存され、ほかの端末でも見られます）。</p>${bookmarksHtml()}`;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();}
 // 投稿者のページ（フレンドIDは本人が公開にしたときだけ）
 async function openProfile(uid){let pm,pr,l;try{pm=await loadPostsR();[pr,l]=await Promise.all([pm.getProfile(uid),pm.listByUser(uid)]);}catch(er){toast("読み込めませんでした");return;}
   const h=`<h2>${esc((pr&&pr.name)||"投稿者")}</h2>${pr&&pr.fpub&&pr.fid?`<p class="psfid">フレンドID：<b>${esc(pr.fid)}</b> <button class="btn small" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pr.fid))}).then(()=>RXR.toast('コピーしました'))">コピー</button></p>`:""}
-  <p class="note-h">投稿（${l.length}件）</p><div class="pslist">${l.sort((a,b)=>b.at-a.at).map(postCardHtml).join("")||'<p class="count">まだ投稿がありません</p>'}</div><div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  <p class="note-h">投稿（${l.length}件）</p><div class="pslist">${l.sort((a,b)=>b.at-a.at).map(postCardHtml).join("")||'<p class="count">まだ投稿がありません</p>'}</div>`;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;}
 // マイページ：投稿者名・フレンドID（公開するか）・自分の投稿（閲覧数・いいね・編集・削除）
 async function openMyPage(){let pm;try{pm=await loadPosts();}catch(er){return;}const u=pm.user();if(!u){needLogin();return;}
@@ -2904,7 +2904,7 @@ async function openMyPage(){let pm;try{pm=await loadPosts();}catch(er){return;}c
   <p class="note-h">${svgI("bookmark")} ブックマーク（${Object.keys(PBM()).length}件）</p>${bookmarksHtml()}
   <p class="note-h" style="margin-top:12px">自分の投稿（${l.length}件・閲覧 ${tv}・いいね ${tl}）</p>
   <div class="pslist">${l.sort((a,b)=>b.at-a.at).map(p=>`<div class="psmine">${postCardHtml(p)}${p.hidden||p.rc>=3?`<small class="err">${p.hidden?"運営が非表示にしています":"通報が多いため確認中です"}</small>`:""}</div>`).join("")||'<p class="count">まだ投稿がありません。階層のページの「＋ 攻略を投稿する」から投稿できます。</p>'}</div>
-  <div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  `;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();dl.scrollTop=0;
   document.getElementById("mpSave").onclick=async()=>{const name=document.getElementById("mpName").value.trim();if(!name){toast("投稿者名を入れてください");return;}
     try{await pm.saveProfile({name,fid:document.getElementById("mpFid").value,fpub:document.getElementById("mpPub").checked});toast("保存しました");}catch(er){console.warn(er);toast("保存できませんでした");}};}
@@ -2917,7 +2917,7 @@ async function openSharedTeam(code){let t;try{t=await teamDecode(code);}catch(e)
   const h=`<h2>共有された編成</h2>${f?`<p class="tbfloor">${f.seal?"封印戦 "+esc(f.floor):esc(f.type)+" "+esc(f.floor)+"F"}${f.boss?" "+esc(f.boss):""} <button class="btn small" data-floor="${esc(f.key)}" data-go="1">ページへ</button></p>`:""}${t.o?`<p class="hint">${esc(t.o)} さんの所持キャラで組んだ編成です</p>`:""}
   <div class="teams" style="border:0;margin:0;padding:0">${teamOneHtml({name:t.n||"編成",members:ms,comment:t.c||"",sword:t.w||""},true)}</div>
   ${f?`<p class="note-h tbinfoh">この${f.seal?"封印戦":"階層"}の情報</p>${floorInfoHtml(f.key,null,"st")}`:""}
-  <div class="foot"><button class="btn" data-tbedit="1">この編成をもとに組み直す</button><button class="btn primary" data-close>閉じる</button></div>`;
+  <div class="foot"><button class="btn" data-tbedit="1">この編成をもとに組み直す</button></div>`;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(!dl.open)dl.showModal();}
 /* 一覧のカードの大きな絵（覚醒イラスト・イベント画像）は、画面に近づいてから読み込む（data-lbg＝画像のURL） */
 // data-lbf＝先に出しておく小さな画像（サムネイル）。大きな絵はその上に重ねるので、読み込み中や通信が遅いときも空にならない
@@ -2964,9 +2964,10 @@ function renderRank(){
    上の帯（白い線）を下へ引くと閉じる。close() は閉じるアニメーションのあとで本当に閉じる */
 const SHEETMQ=matchMedia("(max-width:1199px),(pointer:coarse)");
 /* 下から出る画面の右上の ✕（中身を描き直しても付け直す。下へ引いて閉じるのもそのまま） */
-function sheetX(dl){const add=()=>{const cur=dl.querySelector(":scope>.shx");if(!dl.classList.contains("sheet")||dl.querySelector(".dlgx:not(.shx),[data-tbdone],[data-olvdone]")){cur?.remove();dl.classList.remove("hasx");return;}dl.classList.add("hasx");if(cur)return;
+function sheetX(dl){const add=()=>{const cur=dl.querySelector(":scope>.shx");if(dl.id==="dlgCrop"||dl.querySelector(".dlgx:not(.shx),.mnx")){cur?.remove();dl.classList.remove("hasx");return;}dl.classList.add("hasx");if(cur)return;
     const b=document.createElement("button");b.type="button";b.className="btn small dlgx shx";b.setAttribute("aria-label","閉じる");b.title="閉じる";b.textContent="✕";b.onclick=()=>dl.close();dl.appendChild(b);};
-  add();if(!dl._shxo){dl._shxo=new MutationObserver(add);dl._shxo.observe(dl,{childList:true});}}
+  add();if(!dl._shxo){dl._shxo=new MutationObserver(add);dl._shxo.observe(dl,{childList:true,subtree:true});}}
+{const P0=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){P0.call(this);try{sheetX(this);}catch(e){}};}
 function sheetize(dl,always){if(!dl||dl._sheet)return;dl._sheet=1;const P=HTMLDialogElement.prototype;
   dl.showModal=function(){if(this._ct){clearTimeout(this._ct);this._ct=0;this.classList.remove("shut");return;}
     this.classList.toggle("sheet",!!(always||SHEETMQ.matches));this.style.transform="";P.showModal.call(this);sheetX(this);};
@@ -3041,7 +3042,7 @@ function openKeyword(kw){
   let h=`<h2>「${esc(kw)}」が出てくるキャラ・スクリプト</h2><p class="hint" style="margin:0 0 8px">スキル・BLADE・特性の説明文に「${esc(kw)}」を含むものです。押すと詳細が開きます。</p>`;
   h+=`<h3>キャラ（${ch.length}）</h3>${ch.length?`<div class="syns">${ch.map(x=>`<button class="syn" data-detail="${esc(x.c.id)}">${cth(x.c)}<span><b>${esc(x.c.name)}</b><small>${esc([...new Set(x.hits)].join("・"))}</small></span></button>`).join("")}</div>`:'<p class="count">ありません</p>'}`;
   h+=`<h3>スクリプト（${sc.length}）</h3>${sc.length?`<div class="syns">${sc.map(x=>`<button class="syn" data-sdetail="${x.s.i}">${sth(x.s)}<span><b>${esc(x.s.name)}</b><small>${esc(x.hits.join("・"))}</small></span></button>`).join("")}</div>`:'<p class="count">ありません</p>'}`;
-  h+=`<div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=``;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
   track("keyword",{kw});
 }
@@ -3091,12 +3092,12 @@ function openChar(id){document.getElementById("dlgDetail").classList.remove("cmp
   if(ms.length)h+=`<h3>条件が合うスクリプト（${ms.length}）</h3><p class="hint" style="margin:0 0 6px">ロールが同じ（またはワイルド）で、条件2・条件3が属性・騎士団・階級・スタイル・キャラ・性別に合うもの。</p><div class="mini">${ms.slice(0,12).map(x=>scard(x.s,c)).join("")}</div>`;
   const f=curFloor();
   if(f){const r=fit(c,f);if(r.reasons.length)h+=`<h3>${esc(f.floor)}F（${esc(f.boss)}）との相性</h3><ul class="effects">${r.reasons.map(([s,t])=>`<li class="${s==="+"?"pos":"neg"}">${esc(t)}</li>`).join("")}</ul>`;}
-  h+=`<div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=``;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
 function openRow(kind,i){
   const d=data(kind),r=d.rows[i];
-  let h=`<h2>${esc(r[0]||"詳細")}</h2><dl class="lv">${d.headers.map((n,j)=>(r[j]||"").trim()?`<dt>${esc(n)}</dt><dd>${esc(r[j])}</dd>`:"").join("")}</dl><div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  let h=`<h2>${esc(r[0]||"詳細")}</h2><dl class="lv">${d.headers.map((n,j)=>(r[j]||"").trim()?`<dt>${esc(n)}</dt><dd>${esc(r[j])}</dd>`:"").join("")}</dl>`;
   document.getElementById("detailBody").innerHTML=h;document.getElementById("dlgDetail").showModal();
 }
 
@@ -3525,7 +3526,7 @@ function openSword(i){document.getElementById("dlgDetail").classList.remove("cmp
   let h=`<button class="btn small dlgx" data-close aria-label="閉じる">✕</button><h2 style="margin-right:48px">${esc(x.name)}</h2><div class="cdlinks">${shareBtn("sword",x.id)}</div>`;
   if(sw||ft)h+=`<div class="swimgs">${sw?`<figure><img src="${sw}" alt=""><figcaption>魔剣</figcaption></figure>`:""}${ft?`<figure><img src="${ft}" alt=""><figcaption>運命の立ち絵</figcaption></figure>`:""}</div>`;
   [["メイン効果",x.main],["サブ効果",x.sub],["入手方法",x.get]].forEach(([t,v])=>{if(v)h+=`<h3>${t}</h3><p class="note-b">${kwHtml(v)}</p>`;});
-  h+=`<div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=``;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sword]");if(!b)return;openSword(+b.dataset.sword);});
@@ -3539,7 +3540,7 @@ function openEvent(i){document.getElementById("dlgDetail").classList.remove("cmp
     return `<div class="evbcard">${im?`<img src="${im}" alt="">`:'<span class="noimg"></span>'}<div><b>${esc(nm)}</b>${bm&&bm.desc?`<small>${esc(bm.desc)}</small>`:""}${fl.length?`<span class="evfl">${fl.map(f=>`<button class="chip" data-floor="${esc(f.key)}" data-go="1">${esc(f.type)} ${esc(f.floor)}F</button>`).join("")}</span>`:""}</div></div>`;}).join("")}</div>`;}
   const same=EVENTS.filter(x=>x!==ev&&bnormI(x.name.replace(/(復刻版?\d*|常設版?)$/,""))===bnormI(ev.name.replace(/(復刻版?\d*|常設版?)$/,"")));
   if(same.length)h+=`<h3>同じイベントの開催</h3><div class="evrel">${same.sort((a,b)=>a.s-b.s).map(x=>`<button class="chip" data-event="${x.i}">${esc(x.name)}（${evd(x.start)}）</button>`).join("")}</div>`;
-  h+=`<div class="foot"><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=``;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
 document.addEventListener("click",e=>{
@@ -3589,7 +3590,7 @@ function openKnight(name){document.getElementById("dlgDetail").classList.remove(
   <div class="prof">${cell("騎士団",k.order?`${ic(k.order,"ord")} ${esc(k.order)}`:"")}${cell("階級",k.rank?`${ic(k.rank)} ${esc(k.rank)}`:"")}${cell("性別",esc(k.gender))}${cell("誕生日",k.bday?esc(k.bday)+(k.bm&&daysUntil(k)===0?" 🎂":""):"")}${cell("CV",esc(k.cv))}</div>`;
   if(k.profile)h+=`<h3>プロフィール</h3><p class="knprof">${esc(k.profile)}</p>`;
   if(st.length)h+=`<h3>スタイル（${st.length}）</h3><div class="ccards">${st.map(charCard).join("")}</div>`;
-  h+=`<div class="foot"><button class="btn" data-kgo="knights">騎士一覧へ</button><button class="btn primary" data-close>閉じる</button></div>`;
+  h+=`<div class="foot"><button class="btn" data-kgo="knights">騎士一覧へ</button></div>`;
   document.getElementById("detailBody").innerHTML=h;const dl=document.getElementById("dlgDetail");if(!dl.open)dl.showModal();dl.scrollTop=0;
 }
 document.addEventListener("click",e=>{
@@ -3611,7 +3612,7 @@ function olvHtml(id){const c=CHMAP[id]||{name:id},st=+OWN()[id]||0,mn=ownMin("c"
   const stp=(f,disp,cls)=>`<div class="olvstp"><button data-olv="${f}|-1" aria-label="減らす">−</button><output class="${cls||""}">${disp}</output><button data-olv="${f}|1" aria-label="増やす">＋</button></div>`;
   const qk=(f,vals)=>`<div class="olvqk">${vals.map(n=>`<button data-olvset="${f}|${n}" aria-pressed="${v[f]===n}">${n}</button>`).join("")}</div>`;
   const row=(lb,rng,body)=>`<div class="olvrw"><div class="olvlb">${lb}<small>${rng}</small></div>${body}</div>`;
-  return `<div class="olvhd">${IMG[id]?`<img src="${IMG[id]}" alt="" style="border-color:${attrColor(c.attr)}">`:""}<div><b>${esc(c.name)}</b><small>${esc([c.attr,c.role].filter(Boolean).join("・"))}</small></div><button class="olvdone" data-olvdone="1">完了</button></div>
+  return `<div class="olvhd">${IMG[id]?`<img src="${IMG[id]}" alt="" style="border-color:${attrColor(c.attr)}">`:""}<div><b>${esc(c.name)}</b><small>${esc([c.attr,c.role].filter(Boolean).join("・"))}</small></div></div>
   ${row("★（凸）",`★${mn}〜★5`,stp("st",`${"★".repeat(st)}<i>${"★".repeat(5-st)}</i>`,"st"))}
   ${row("キャラLv","1〜250",stp("l",v.l||"—")+qk("l",[200,210,220,230,240,250]))}
   ${row("覚醒","1〜13",stp("a",v.a||"—")+qk("a",[7,9,13]))}
@@ -3768,7 +3769,7 @@ function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);con
     <p class="hint" style="margin:0 0 8px">持っているキャラと「${esc(floorName(OSH.floor))}」を入れたリンクを詳しい人に送ると、そのキャラだけで編成を組んでもらえます。</p>
     <div class="oshwarn"><b>⚠ まず持っているキャラを設定してください</b><p>キャラの画像を押していくだけです。終わったら上の「編成を組んでもらうに戻る」でここに戻れます。</p>
     <button class="btn primary oshgo" data-owngo="own">持っているキャラを設定する</button></div>
-    <div class="foot"><button class="btn" data-close>やめる</button></div>`);return;}
+    `);return;}
   const fixed=OSH.auto&&!OSH.pick&&OSH.floor;
   setDlg("oshBody",`<h2>${OSH.auto?"所持キャラで編成を組んでもらう":"所持キャラを共有"}</h2>${OSH.auto?`<p class="hint" style="margin:0 0 6px">リンクを詳しい人に送ると、あなたの持っているキャラだけで編成を組んでもらえます（組んだ編成はリンクで返ってきます）。</p>`:""}
   <label class="oshl">名前（空欄でもOK）<input id="oshName" maxlength="20" value="${esc(S.ownName||"")}" placeholder="例：ねぎ"></label>
@@ -3780,7 +3781,7 @@ function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);con
   ${Object.keys(S.sown||{}).length?`<label class="oshchk"><input type="checkbox" id="oshSc" ${OSH.sc?"checked":""}> 所持スクリプト（${Object.keys(S.sown).length}種類）も入れる</label>`:""}
   <label class="oshl">課題（任意）<input id="oshMsg" maxlength="80" value="${esc(OSH.msg)}" placeholder="例：ボスの全体攻撃で前線が崩れます"></label>
   ${OSH.url?`<div class="oshres"><b>リンクを作りました</b><p class="hint" style="margin:2px 0 6px">共有メニューが開かなかったときや、貼り付けると画像になってしまうときは、ここからコピーしてください。</p><div class="addcol"><input id="oshUrl" readonly value="${esc(OSH.url)}"><button class="btn small primary" data-oshcopy="1">コピー</button></div></div>`:""}
-  <div class="foot"><button class="btn" data-close>${OSH.url?"閉じる":"やめる"}</button><button class="btn primary" data-oshgo="1">${svgI("link")} ${OSH.url?"もう一度共有":"リンクを作って共有"}</button></div>`);}
+  <div class="foot"><button class="btn primary" data-oshgo="1">${svgI("link")} ${OSH.url?"もう一度共有":"リンクを作って共有"}</button></div>`);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-oshtype],[data-oshfloor],[data-oshgo],[data-oshcopy],[data-ownhelp],[data-oshpick],[data-owngo],[data-ownret]");if(!b)return;const ds=b.dataset;
   const keep=()=>{if(!ds.oshcopy&&!ds.oshgo)OSH.url="";const n=document.getElementById("oshName"),m=document.getElementById("oshMsg"),sc=document.getElementById("oshSc");if(sc)OSH.sc=sc.checked;if(n)S.ownName=n.value.trim().slice(0,20);if(m)OSH.msg=m.value.trim().slice(0,80);};
   if(ds.ownhelp!==undefined){const f=curFloor();shareOwnLink(f?f.key:"");return;}
@@ -3816,7 +3817,7 @@ function openSharedOwn(){if(!SOV.o)return;const o=SOV.o,mine=OWN(),items=ownItem
   <div class="ownctl"><div class="seg"><button data-sovshow="own" aria-pressed="${SOV.show==="own"}">所持</button><button data-sovshow="not" aria-pressed="${SOV.show==="not"}">未所持</button><button data-sovshow="all" aria-pressed="${SOV.show==="all"}">すべて</button></div>${b.btn}${sortBar("chars")}<span class="count">${list.length}人</span></div>
   ${b.chips}
   <div class="owngrid">${list.map(c=>{const v=o[c.id]||0;return `<div class="ocard${v?" on":""}" style="--gc:${attrColor(c.attr)}"><span class="oimg" title="${esc(c.name)}">${IMG[c.id]?`<img src="${IMG[c.id]}" alt="" loading="lazy">`:`<span class="noimg"></span>`}${v?'<span class="ock">✓</span>':""}</span><span class="onm">${esc(c.name)}</span><span class="ostars ro">${[1,2,3,4,5].map(n=>`<i class="${n<=v?"on":""}">★</i>`).join("")}</span></div>`;}).join("")||'<p class="count">該当するキャラがいません</p>'}</div>
-  <div class="foot"><button class="btn" data-sovimport="1">自分の所持データとして読み込む</button><button class="btn primary" data-close>閉じる</button></div>`;
+  <div class="foot"><button class="btn" data-sovimport="1">自分の所持データとして読み込む</button></div>`;
   const dl=document.getElementById("dlgDetail");dl.classList.remove("cmpdlg");if(dl.open&&sovOpen())setDlg("detailBody",h);else document.getElementById("detailBody").innerHTML=h;if(!dl.open)dl.showModal();}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[data-sovimport]");if(!b)return;
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
@@ -3971,7 +3972,7 @@ document.getElementById("fbSend").addEventListener("click",async e=>{
     try{localStorage.setItem("fb-last",String(Date.now()));localStorage.setItem("fb-sent",JSON.stringify([{id,at:Date.now(),kind,text:text.slice(0,300)}].concat(fbSent()).slice(0,20)));}catch(_){}
     const dn=document.getElementById("fbDone");dn.innerHTML=`<div class="fbok"><b>✅ 送信しました。運営に届いています</b><p>受付番号：<b>${esc(fbNo(id))}</b>（${esc(FBKL[kind]||"")}）</p><p class="fbq">${esc(text.length>200?text.slice(0,200)+"…":text)}</p>
       <p class="hint">いただいた内容は管理メンバーが確認します。${contact?"返信が必要な内容は、書いていただいた連絡先にご連絡することがあります。":"返信はしていません（返信がほしいときは連絡先を書いて送ってください）。"}</p></div>
-      <div class="foot"><button class="btn" data-fbagain="1">続けて送る</button><button class="btn primary" data-close>閉じる</button></div>`;
+      <div class="foot"><button class="btn" data-fbagain="1">続けて送る</button></div>`;
     dn.hidden=false;document.getElementById("fbForm").hidden=true;track("feedback_sent",{kind});}
   catch(x){err.textContent="送信できませんでした。時間をおいてもう一度お試しください";}
   e.target.disabled=false;e.target.textContent="送信する";
