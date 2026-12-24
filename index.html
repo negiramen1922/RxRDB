@@ -885,6 +885,9 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .cpst{font-size:16px;margin:0 0 10px;padding-left:9px;border-left:4px solid var(--accent);color:var(--ink)}
 .cpkv{max-width:560px;display:grid;grid-template-columns:4.2em minmax(0,1.3fr) 3.4em minmax(0,1fr);gap:9px 6px;font-size:13.5px;align-items:center}.cpkv i{font-style:normal;color:var(--muted);font-size:12px}.cpkv span{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpkv .ic{width:18px;height:18px}
 .cplk{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-top:1px solid var(--line);margin-top:10px;padding:11px 0 2px;background:none;color:var(--accent-ink);font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.cper{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.cper:first-child{border-top:0}.cperl{flex:none;width:5.2em;font-size:12px;font-weight:800;color:var(--muted);padding-top:4px}.cperc{display:flex;flex-wrap:wrap;gap:5px}.cpch{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:#fff;padding:2px 3px 2px 6px;font-size:12px;font-weight:700}.cpch .badge{margin:0}.cpers{margin:10px 0 0}
+.cptier{position:absolute;right:0;top:-2px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;background:rgba(6,18,46,.7);padding:4px 6px 4px 10px;border:1px solid rgba(255,255,255,.35)}.cptier .badge{font-size:16px;padding:1px 8px}.cphn{padding-right:0}
+.cptags{margin:0 0 6px}.cptags small{display:block;font-size:12px;color:var(--muted);font-weight:800;margin:0 0 4px}.cptags .ctags{margin:0}
 .cpnoid{font-size:11px;color:var(--muted);margin:8px 0 0}
 .cpclip .cpx{display:none}.cpclip.all .cpx{display:flex}.cpmore{width:100%;margin-top:8px;justify-content:center}
 @media (max-width:720px){.cpage{margin:0 -2px}.cphn h1{font-size:23px}}
@@ -3169,6 +3172,9 @@ function charParts(c,ctx){const d=data("chars");const P={};
   {const es=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));P.allt=es.length?`<h3>キャラクター全体Tier</h3><div class="floortiers">${es.map(e=>`<div>総合${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`).join("")}</div>`:"";}
   P.evals=TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));return fs.length?`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`:"";}).join("");
   P.ms=SC.map(s=>Object.assign({s},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||(RAR[b.s.rar]||0)-(RAR[a.s.rar]||0)||b.s.date-a.s.date);
+  {const row=(l,items)=>items.length?`<div class="cper"><span class="cperl">${esc(l)}</span><span class="cperc">${items.join("")}</span></div>`:"";
+   const ae=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));P.allTop=ae.length?ae[0].t:"";
+   P.evalRows=row("全体Tier",ae.map(e=>`<span class="cpch">総合${e.star?" ★"+esc(e.star):""}${badge(e.t)}</span>`))+TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>row(t.replace(/バベル$/,"")||t,FLOORS.filter(f=>f.type===t).flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<span class="cpch">${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""}${badge(e.t)}</span>`)))).join("");}
   P.fit="";if(ctx&&!ctx.all&&!ctx.seal){const r=fit(c,ctx);if(r.reasons.length)P.fit=`<h3>${esc(ctx.floor)}F（${esc(ctx.boss)}）との相性</h3><ul class="effects">${r.reasons.map(([s,t])=>`<li class="${s==="+"?"pos":"neg"}">${esc(t)}</li>`).join("")}</ul>`;}
   return P;}
 const MSHINT=`<p class="hint" style="margin:0 0 6px">ロールが同じ（またはワイルド）で、条件2・条件3が属性・騎士団・階級・スタイル・キャラ・性別に合うもの。</p>`;
@@ -3194,19 +3200,19 @@ function cpBackLabel(){if(!CPBACK)return "キャラ一覧";const t=CPBACK.tab;if
 function renderCharPage(){const c=CHMAP[CPID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
   const sec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
-  const feat=P.note+P.sw+P.tags;
-  const basic=P.prof+P.evs+(P.kn?`<button class="cplk" data-knight="${esc(P.kn.id)}"><span>騎士 ${esc(P.kn.name)} のページ</span><b>›</b></button>`:"")+`<p class="cpnoid">${P.noid}</p>`;
-  const evalb=P.allt+P.evals+P.fit+(P.allt?`<button class="cplk" data-goctier="1"><span>全体Tierを見る</span><b>›</b></button>`:"");
+  const evalb=P.note+P.sw+(P.evalRows?`<div class="cpers">${P.evalRows}</div>`:"")+P.fit+(P.allTop?`<button class="cplk" data-goctier="1"><span>全体Tierを見る</span><b>›</b></button>`:"");
+  const skill=(P.tags?`<div class="cptags"><small>効果</small>${P.tags}</div>`:"")+P.skill;
   const ms=P.ms.length?`<h3>条件が合うスクリプト（${P.ms.length}）</h3>${MSHINT}<div class="mini cpclip">${P.ms.map((x,i)=>scard(x.s,c).replace('class="scard"',i>=5?'class="scard cpx"':'class="scard"')).join("")}</div>${P.ms.length>5?`<button class="btn cpmore" data-cpmore="1">すべて見る（${P.ms.length}）</button>`:""}`:"";
-  const scr=P.scr+ms,skill=P.skill+P.rest;
-  const J=[["cpfeat","特徴",feat||basic],["cpeval","評価",evalb],["cpstat","ステータス",P.stat],["cpskill","スキル",skill],["cpscr","スクリプト",scr]].filter(x=>x[2]);
+  const fitb=P.scr+ms+P.syn;
+  const info=P.prof+P.evs+(P.kn?`<button class="cplk" data-knight="${esc(P.kn.id)}"><span>騎士 ${esc(P.kn.name)} のページ</span><b>›</b></button>`:"")+P.rest+`<p class="cpnoid">${P.noid}</p>`;
+  const J=[["cpeval","評価",evalb],["cpskill","スキル",skill],["cpstat","ステータス",P.stat],["cpfit","相性",fitb],["cpinfo","情報",info]].filter(x=>x[2]);
   const rar=P.rar&&RAR[P.rar]?`<span class="rar ${esc(P.rar)}">${esc(P.rar)}</span><span class="ccstar">${"★".repeat(RAR[P.rar])}</span>`:"";
   let h=`<div class="cpage"><button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>
-  <div class="cphero"${BANNER[c.id]?` style="background-image:url('${encU(BANNER[c.id])}')"`:""}><div class="cphn">${kana?`<small>${esc(kana)}</small>`:""}<h1>${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}</h1><div class="cpm">${rar}${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}</div></div></div>
+  <div class="cphero"${BANNER[c.id]?` style="background-image:url('${encU(BANNER[c.id])}')"`:""}><div class="cphn">${kana?`<small>${esc(kana)}</small>`:""}<h1>${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}</h1>${P.allTop?`<span class="cptier">全体Tier${badge(P.allTop)}</span>`:""}<div class="cpm">${rar}${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}</div></div></div>
   <div class="cpacts"><button class="btn cpact${inCmp("c",c.id)?" on":""}" data-cmp="c|${esc(c.id)}">${CMPSVG}${inCmp("c",c.id)?"くらべるに入れた":"くらべる"}</button><button class="btn cpact" data-sharelink="char|${esc(c.id)}">${svgI("share")}共有</button></div>
   ${(()=>{const o=CMP("c").filter(x=>x!==c.id).length;return o?`<button class="btn primary cpwith" data-cmpwith="c|${esc(c.id)}">くらべるの${o}人と比べる</button>`:"";})()}
   <nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
-  h+=sec("cpfeat","特徴",feat+(P.syn?P.syn:""))+sec(feat?"cpbasic":"cpfeat","基本情報",basic)+sec("cpeval","評価",evalb)+sec("cpstat","ステータス",P.stat)+sec("cpskill","",skill)+sec("cpscr","スクリプト",scr)+`</div>`;
+  h+=sec("cpeval","評価",evalb)+sec("cpskill","スキル・BLADE・特性",skill)+sec("cpstat","ステータス",P.stat)+sec("cpfit","相性（スクリプト・キャラ）",fitb)+sec("cpinfo","情報",info)+`</div>`;
   main.innerHTML=h;requestAnimationFrame(fjSpy);}
 const CMPSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/></svg>';
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cpback],[data-cpmore]");if(!b)return;
