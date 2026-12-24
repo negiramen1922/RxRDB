@@ -874,7 +874,7 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .sharepv.lnk{padding:0;border:0;background:none}.shcard{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent)}.shcard b{font-size:15px;line-height:1.5;white-space:pre-wrap}.shcard span{font-size:12px;color:var(--muted);word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #shareBtns .wide{flex-basis:100%;justify-content:center}
 .cpage{max-width:900px;margin:0 auto}.cpback{border:0;background:none;color:var(--accent-ink);font-weight:800;font-size:13px;padding:4px 0 8px;cursor:pointer}
-.cphero{position:relative;width:100%;background:#0b1c45;overflow:hidden}.cphero.noimg{min-height:150px}.cpbg{position:absolute;inset:-20px;background:center/cover no-repeat;filter:blur(16px) brightness(.55)}.cpimg{position:relative;display:block}.cphero.wide .cpimg{width:100%;height:auto}.cphero.tall .cpimg{height:min(460px,62vh);width:auto;max-width:100%;margin:0 auto;object-fit:contain}
+.cphero{position:relative;width:100%;background:#0b1c45;overflow:hidden}.cphero.noimg{min-height:150px}.cpbg{position:absolute;inset:-20px;background:center/cover no-repeat;filter:blur(16px) brightness(.55)}.cpimg{position:relative;display:block}.cphero.wide .cpimg{width:100%;height:auto}.cphero.tall .cpimg{height:min(360px,52vh);width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 .cphero>.cptier{position:absolute;right:10px;top:10px;bottom:auto;z-index:2;color:#fff}
 .cphero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(6,18,46,.9));pointer-events:none}
 .cphn{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff}.cphn small{font-size:12px;opacity:.85}
@@ -882,7 +882,12 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .cpm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;font-weight:700}.cpm span{display:inline-flex;align-items:center;gap:4px}.cpm .ic{width:20px;height:20px}.cpm .ccstar{color:#ffc93c}
 .cpacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cpact{display:flex!important;justify-content:center;align-items:center;gap:6px;min-height:40px;font-weight:800}.cpact svg{width:17px;height:17px}.cpact.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .cpacts.one{grid-template-columns:1fr}.cpall{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:0 0 10px}
-.cpwith{width:100%;margin:0 0 10px;min-height:38px}
+.cphero .cpacts{position:absolute;right:8px;top:8px;z-index:3;display:flex;gap:6px;margin:0}.cphero .cpact{min-height:32px;padding:4px 10px;font-size:12.5px;background:rgba(6,18,46,.6);color:#fff;border:1px solid rgba(255,255,255,.45)}.cphero .cpact.on{background:var(--accent);border-color:var(--accent)}
+.cphero{padding-bottom:0}.cphero .cphn{bottom:54px}.cphero::after{background:linear-gradient(transparent 45%,rgba(6,18,46,.95))!important}
+.cphero>.cptier{top:8px!important;bottom:auto;left:8px;right:auto!important}.cphero.wide{padding-bottom:78px}.cphero.wide .cpimg{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}.cphero.wide .cpbg{display:none}
+.cpjump{margin-top:-44px!important;z-index:31}.cpjump:not(.stuck){background:transparent;border-bottom:0;box-shadow:none}.cpjump:not(.stuck) button{color:rgba(255,255,255,.75)}.cpjump:not(.stuck) button.on{color:#fff;border-bottom-color:#4fc3ff}
+.cpjump{transition:background .15s}
+.cpwith{margin-top:10px!important;width:100%;margin:0 0 10px;min-height:38px}
 .cpsec{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin:0 0 10px;scroll-margin-top:110px}.cpsec>h3:first-of-type{margin-top:4px}
 .cpst{font-size:16px;margin:0 0 10px;padding-left:9px;border-left:4px solid var(--accent);color:var(--ink)}
 .cpkv{max-width:560px;display:grid;grid-template-columns:4.2em minmax(0,1.3fr) 3.4em minmax(0,1fr);gap:9px 6px;font-size:13.5px;align-items:center}.cpkv i{font-style:normal;color:var(--muted);font-size:12px}.cpkv span{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpkv .ic{width:18px;height:18px}
@@ -1493,7 +1498,7 @@ function fjEl(k){return document.getElementById(k)||document.querySelector("#mai
 let FJLOCK=0,FJCUR="";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fjump]");if(!b)return;const k=b.dataset.fjump;const el=fjEl(k);if(el){const y=el.getBoundingClientRect().top+scrollY-fjOff();b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));FJCUR=k;FJLOCK=Date.now()+900;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}});
 /* 今いる所のタブに下線 */
-function fjSpy(){const n=document.querySelector("#main .fjump");if(!n)return;const bs=[...n.querySelectorAll("button")];let cur=null;
+function fjSpy(){const n=document.querySelector("#main .fjump");if(!n)return;if(n.classList.contains("cpjump"))n.classList.toggle("stuck",n.getBoundingClientRect().top<=(parseFloat(getComputedStyle(n).top)||0)+1);const bs=[...n.querySelectorAll("button")];let cur=null;
   if(Date.now()<FJLOCK)cur=bs.find(b=>b.dataset.fjump===FJCUR);
   else{const o=fjOff()+12;for(const b of bs){const el=fjEl(b.dataset.fjump);if(el&&el.getBoundingClientRect().top<=o)cur=b;}
     if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=bs[bs.length-1];FJCUR=(cur||bs[0]).dataset.fjump;}
@@ -3217,18 +3222,18 @@ function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();r
   const rar=P.rar&&RAR[P.rar]?`<span class="rar ${esc(P.rar)}">${esc(P.rar)}</span><span class="ccstar">${"★".repeat(RAR[P.rar])}</span>`:"";
   let h=`<div class="cpage"><button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>
   ${pgHero(BANNER[c.id]||IMG[c.id],BANNER[c.id]?"wide":"tall",kana?esc(kana):"",`${esc(c.name)} ${limBadge(c.limit,"inh")}${unrelBadge(c,"inh")}`,`${rar}${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}`,P.allTop?`<span class="cptier">全体Tier${badge(P.allTop)}</span>`:"")}
-  <div class="cpacts"><button class="btn cpact${inCmp("c",c.id)?" on":""}" data-cmp="c|${esc(c.id)}">${CMPSVG}${inCmp("c",c.id)?"くらべるに入れた":"くらべる"}</button><button class="btn cpact" data-sharelink="char|${esc(c.id)}">${svgI("share")}共有</button></div>
-  ${(()=>{const o=CMP("c").filter(x=>x!==c.id).length;return o?`<button class="btn primary cpwith" data-cmpwith="c|${esc(c.id)}">くらべるの${o}人と比べる</button>`:"";})()}
-  <nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
+  ${pgActs("c",c.id,"char")}
+${pgJump(J)}`;
   h+=sec("cpeval","評価",evalb)+sec("cpskill","スキル・BLADE・特性",skill)+sec("cpstat","ステータス",P.stat)+sec("cpfit","相性（スクリプト・キャラ）",fitb)+sec("cpinfo","情報",info)+`</div>`;
   main.innerHTML=h;requestAnimationFrame(fjSpy);}
 const CMPSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/></svg>';
 /* ページ共通の部品：戻る・絵と名前・くらべる／共有・ページの中へ飛ぶタブ・項目 */
 const pgSec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
-const pgJump=J=>`<nav class="fjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>`;
-const pgActs=(ck,id,sk)=>`<div class="cpacts${ck?"":" one"}">${ck?`<button class="btn cpact${inCmp(ck,id)?" on":""}" data-cmp="${ck}|${esc(id)}">${CMPSVG}${inCmp(ck,id)?"くらべるに入れた":"くらべる"}</button>`:""}<button class="btn cpact" data-sharelink="${sk}|${esc(id)}">${svgI("share")}共有</button></div>${ck?(()=>{const o=CMP(ck).filter(x=>x!==id).length;return o?`<button class="btn primary cpwith" data-cmpwith="${ck}|${esc(id)}">くらべるの${o}${ck==="c"?"人":"枚"}と比べる</button>`:"";})():""}`;
+const pgJump=J=>{const w=PGW;PGW="";return `<nav class="fjump cpjump" aria-label="このページの中へ移動">${J.map((x,i)=>`<button data-fjump="${x[0]}"${i?"":' class="on"'}>${x[1]}</button>`).join("")}</nav>${w}`;};
+/* くらべる・共有は絵の右上（pgHero の続きで閉じる）、比べるボタンはタブの下 */
+const pgActs=(ck,id,sk)=>`<div class="cpacts${ck?"":" one"}">${ck?`<button class="btn cpact${inCmp(ck,id)?" on":""}" data-cmp="${ck}|${esc(id)}">${CMPSVG}${inCmp(ck,id)?"くらべるに入れた":"くらべる"}</button>`:""}<button class="btn cpact" data-sharelink="${sk}|${esc(id)}">${svgI("share")}共有</button></div></div>${(PGW=ck&&CMP(ck).filter(x=>x!==id).length?`<button class="btn primary cpwith" data-cmpwith="${ck}|${esc(id)}">くらべるの${CMP(ck).filter(x=>x!==id).length}${ck==="c"?"人":"枚"}と比べる</button>`:"","")}`;let PGW="";
 /* 絵は切らずに全部見せる（横長はそのままの比率、縦長は高さをそろえて真ん中に。左右は同じ絵をぼかして埋める） */
-const pgHero=(img,pos,small,name,meta,extra)=>`<div class="cphero${img?"":" noimg"}${pos==="wide"?" wide":" tall"}">${img?`<div class="cpbg" style="background-image:url('${encU(img)}')"></div><img class="cpimg" src="${img}" alt="">`:""}<div class="cphn">${small?`<small>${small}</small>`:""}<h1>${name}</h1>${meta?`<div class="cpm">${meta}</div>`:""}</div>${extra||""}</div>`;
+const pgHero=(img,pos,small,name,meta,extra)=>`<div class="cphero${img?"":" noimg"}${pos==="wide"?" wide":" tall"}">${img?`<div class="cpbg" style="background-image:url('${encU(img)}')"></div><img class="cpimg" src="${img}" alt="" onload="dispatchEvent(new Event('scroll'))">`:""}<div class="cphn">${small?`<small>${small}</small>`:""}<h1>${name}</h1>${meta?`<div class="cpm">${meta}</div>`:""}</div>${extra||""}`;
 const pgBack=()=>`<button class="cpback" data-cpback="1">‹ ${esc(cpBackLabel())}に戻る</button>`;
 const clipList=(items,n)=>`<div class="mini cpclip">${items.map((x,i)=>i>=n?x.replace(/^<button class="scard/,'<button class="scard cpx'):x).join("")}</div>${items.length>n?`<button class="btn cpmore" data-cpmore="1">すべて見る（${items.length}）</button>`:""}`;
 function renderScriptPage(){const s=scOf(PGID);if(!s){tab="scripts";renderScripts();return;}const d=data("scripts");
