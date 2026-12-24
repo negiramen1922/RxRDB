@@ -872,7 +872,7 @@ details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-w
 .tabs.admin button[aria-selected="true"]{background:linear-gradient(180deg,#fff7df,#ffe9ad);color:#7a4a00}
 .impbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;background:#fff8e1;border:1px solid #f0d58a;border-left:4px solid #e0a100}
 .imptx{flex:1 1 220px;min-width:0}.imptx b{display:flex;align-items:center;gap:6px;font-size:14px;color:#6b4a00}.imptx b .ico{width:16px;height:16px}.imptx span{display:block;font-size:12px;color:#8a6d1f;margin-top:2px}
-.impbtns{display:flex;gap:8px;margin-left:auto}
+.impbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}.impbar.me{background:#eef5ff;border-color:#c9dcf5;border-left-color:var(--accent)}.impbar.me .imptx b{color:var(--accent-ink)}.impbar.me .imptx span{color:var(--muted)}
 .toast{width:max-content;text-align:center;position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:1000;background:linear-gradient(100deg,rgba(6,30,86,.96),rgba(14,70,170,.96));color:#fff;padding:9px 22px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(4,20,60,.35);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);max-width:calc(100% - 32px)}
 .rowth{width:28px;height:28px;object-fit:cover;vertical-align:middle;margin-right:7px}
 .sart{display:block;width:calc(100% + 44px);margin:-22px -22px 14px;max-width:none;max-height:340px;object-fit:contain;background:var(--soft)}
@@ -3288,11 +3288,17 @@ let CROPS={};const CROPURL={};
    （自分の記録か共有されたものか分かるように。読み込む前の記録はこの端末の localStorage rxr-own-undo＝{name,at,own,sown}） */
 const UNDOK="rxr-own-undo";
 const ownUndo=()=>{try{return JSON.parse(localStorage.getItem(UNDOK)||"null");}catch(e){return null;}};
-function ownUndoBar(){const u=ownUndo();if(!u)return "";return `<div class="impbar"><div class="imptx"><b>${svgI("link")} ${u.name?esc(u.name)+" さんの":"共有された"}所持状況を使っています</b><span>${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み</span></div><div class="impbtns"><button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="back">自分の記録に戻す</button></div></div>`;}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-undoown]");if(!b)return;const u=ownUndo();
-  if(b.dataset.undoown==="back"&&u){S.own=u.own||{};S.sown=u.sown||{};save();toast("自分の記録に戻しました");}
-  else toast("共有された所持状況を自分の記録にしました");
-  try{localStorage.removeItem(UNDOK);}catch(x){}render();});
+/* u＝{name,at,own,sown（自分の記録）,sh:{own,sown}（共有された記録）,cur:"sh"|"me"}。切り替えるときは今の記録を元の側に書き戻すので、どちらで直した分も消えない */
+function ownUndoBar(){const u=ownUndo();if(!u)return "";const nm=u.name?esc(u.name)+" さん":"共有された人";const sh=u.cur!=="me";
+  return `<div class="impbar${sh?"":" me"}"><div class="imptx"><b>${svgI(sh?"link":"user")} ${sh?`${nm}の所持状況を使っています`:"自分の記録を使っています"}</b><span>${sh?`${new Date(u.at).toLocaleDateString("ja-JP")} に読み込み。自分の記録も残っています`:`${nm}の所持状況も残っています`}</span></div>
+  <div class="impbtns">${sh?`<button class="btn small" data-undoown="keep">このまま使う</button><button class="btn small primary" data-undoown="me">自分の記録に切り替える</button>`:`<button class="btn small" data-undoown="drop">${nm}の分を消す</button><button class="btn small primary" data-undoown="sh">${nm}の所持状況に切り替える</button>`}</div></div>`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-undoown]");if(!b)return;const u=ownUndo();if(!u)return;const a=b.dataset.undoown;
+  const put=()=>{try{localStorage.setItem(UNDOK,JSON.stringify(u));}catch(x){}};
+  if(a==="me"||a==="sh"){const cur={own:S.own,sown:S.sown};if(u.cur==="me"){u.own=cur.own;u.sown=cur.sown;}else u.sh=cur;
+    const nx=a==="me"?{own:u.own,sown:u.sown}:(u.sh||{});S.own=nx.own||{};S.sown=nx.sown||{};u.cur=a;put();save();toast(a==="me"?"自分の記録に切り替えました":"共有された所持状況に切り替えました");}
+  else if(a==="keep"){if(!confirm("共有された所持状況を自分の記録にします。読み込む前の自分の記録は消えます。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有された所持状況を自分の記録にしました");}
+  else if(a==="drop"){if(!confirm("共有された所持状況を消して、自分の記録だけにします。よろしいですか？"))return;try{localStorage.removeItem(UNDOK);}catch(x){}toast("共有された所持状況を消しました");}
+  render();});
 function toast(msg,ms){const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true;},ms||2600);}
 function setHero(){showHero(HERO);HEROKEY=null;}
 function showHero(u,kind,key){const el=document.getElementById("hero");el.style.setProperty("--hero",u?`url("${encodeURI(u)}")`:"none");el.style.removeProperty("--heropos");HEROFOCUS=u&&kind?{u,kind,key}:null;heroFocus();}
@@ -3915,8 +3921,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sovshow],[
   if(b.dataset.sovk){SOV.k=b.dataset.sovk;render();return;}
   if(b.dataset.sovshow){SOV.show=b.dataset.sovshow;openSharedOwn();return;}
   if(b.dataset.sovimport){if(hasOwn()&&!confirm("いまこのブラウザに記録している所持キャラを、共有された内容で置き換えます。よろしいですか？"))return;
-    {const u0=ownUndo();try{localStorage.setItem(UNDOK,JSON.stringify({name:SOV.name,at:Date.now(),own:u0?u0.own:S.own,sown:u0?u0.sown:S.sown}));}catch(x){}}
-    S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);save();toast("読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
+    const u0=ownUndo(),mine=u0?(u0.cur==="me"?{own:S.own,sown:S.sown}:{own:u0.own,sown:u0.sown}):{own:S.own,sown:S.sown};
+    S.own=Object.assign({},SOV.o);if(SOV.so)S.sown=Object.assign({},SOV.so);
+    try{localStorage.setItem(UNDOK,JSON.stringify({name:SOV.name,at:Date.now(),own:mine.own,sown:mine.sown,sh:{own:S.own,sown:S.sown},cur:"sh"}));}catch(x){}save();toast("読み込みました");tab="own";NAVPUSH=true;render();scrollTo(0,0);}});
 /* 開いたときに URL の指定どおりのページ・詳細を開く（URL からは消す） */
 let OPENLINK=null;
 function applyLinkParam(){try{const q=new URLSearchParams(location.search);let hit=false;
