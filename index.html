@@ -774,7 +774,7 @@ body.hascmp main{padding-bottom:80px}.cmpbar .btn{white-space:nowrap}
 .tnotes{margin:12px 0;background:var(--panel);box-shadow:var(--shadow);padding:10px 14px}.tnotes h3{margin:0 0 8px}
 details.tnotes>summary{cursor:pointer;list-style:none}details.tnotes>summary::-webkit-details-marker{display:none}.tnotes h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0}details.tnotes>summary h3::before{content:"▸";color:var(--accent)}details.tnotes[open]>summary h3::before{content:"▾"}details.tnotes[open]>summary{margin-bottom:8px}.tnhint{font-size:12.5px;font-weight:400}
 .tierwrap .note-h{font-size:14px;letter-spacing:.06em;margin-bottom:6px}.tierwrap .note-h::before{width:4px;height:15px}.fhd .attr{font-size:13px;line-height:1.8}
-.fjump{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding:2px 0;scrollbar-width:none}.fjump::-webkit-scrollbar{display:none}.fjump button{flex:none;border:1px solid var(--line2);background:var(--panel);color:var(--accent-ink);font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:99px;cursor:pointer}
+.fjump{position:sticky;top:0;z-index:30;display:flex;background:#fff;margin:0 0 10px;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(13,35,70,.06);overflow-x:auto;scrollbar-width:none}.fjump::-webkit-scrollbar{display:none}.fjump button{flex:1 0 auto;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-weight:700;font-size:13.5px;padding:11px 10px 8px;cursor:pointer;white-space:nowrap}.fjump button.on{color:var(--accent-ink);border-bottom-color:var(--accent)}
 /* スマホ：ホーム以外ではヘッダーを低く（本文を早く見せる） */
 @media (max-width:560px){body:not([data-tab="home"]) .hero{min-height:0}body:not([data-tab="home"]) .brand{padding:8px 16px 56px;align-items:center;gap:8px}body:not([data-tab="home"]) .brand .kicker,body:not([data-tab="home"]) .brand .sub{display:none}body:not([data-tab="home"]) .brand h1{font-size:30px}body:not([data-tab="home"]) .hero::after{height:40px}}
 .tnlist{display:grid;grid-template-columns:1fr;gap:6px}
@@ -1078,6 +1078,8 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
   body:not([data-tab="admin"]) #userTabs{display:none}
   body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  body[data-tab="tier"]:has(.fjump) #subTabs{position:absolute}
+  body:not([data-tab="admin"]) .fjump{top:var(--hh);margin:0 -12px 10px}
   body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
   body:not([data-tab="admin"]) #subTabs button[aria-current="true"]{background:none;color:#fff}
@@ -1089,6 +1091,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 @media (min-width:1200px) and (pointer:fine),(min-width:1200px) and (pointer:none){
   body:not([data-tab="admin"]){--pcx:max(20px,calc((100vw - 1240px)/2 + 20px));padding-top:58px}
   body[data-tab="home"]{padding-top:0}
+  body:not([data-tab="admin"]) .fjump{top:58px}
   body:not([data-tab="admin"]) .pcbar{display:block;position:fixed;left:0;right:0;top:0;height:58px;z-index:70;background:linear-gradient(90deg,#06122e,#0b2258);box-shadow:0 2px 10px rgba(0,0,0,.3);transition:background .25s,box-shadow .25s}
   body[data-tab="home"]:not(.scrolled) .pcbar{background:linear-gradient(rgba(5,16,42,.85),rgba(5,16,42,.35));box-shadow:none}
   body:not([data-tab="admin"]) .pclogo{display:block;position:fixed;top:0;left:var(--pcx);height:58px;z-index:72;border:0;background:none;padding:0;cursor:pointer;color:#fff;font-family:var(--display);font-weight:700;font-size:25px;transform:skewX(-10deg);transition:opacity .25s;white-space:nowrap}
@@ -1426,7 +1429,17 @@ function parseWaves(v){if(!v)return [];try{const a=JSON.parse(v);return Array.is
 let TNOPEN=true;   // 運用メモの一覧ごと開いているか
 const TNROW=new Set();   // 開いている運用メモの行（階層キー|キャラのキー）
 document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("tnotes"))TNOPEN=d.open;if(d.dataset&&d.dataset.tnrow){if(d.open)TNROW.add(d.dataset.tnrow);else TNROW.delete(d.dataset.tnrow);}},true);
-document.addEventListener("click",e=>{const b=e.target.closest("[data-fjump]");if(!b)return;const k=b.dataset.fjump;const el=document.getElementById(k)||document.querySelector("#main ."+k);if(el){const y=el.getBoundingClientRect().top+scrollY-8;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}});
+function fjOff(){const n=document.querySelector("#main .fjump");return n?(parseFloat(getComputedStyle(n).top)||0)+n.offsetHeight+6:8;}
+function fjEl(k){return document.getElementById(k)||document.querySelector("#main ."+k);}
+let FJLOCK=0,FJCUR="";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fjump]");if(!b)return;const k=b.dataset.fjump;const el=fjEl(k);if(el){const y=el.getBoundingClientRect().top+scrollY-fjOff();b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));FJCUR=k;FJLOCK=Date.now()+900;scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}});
+/* 今いる所のタブに下線 */
+function fjSpy(){const n=document.querySelector("#main .fjump");if(!n)return;const bs=[...n.querySelectorAll("button")];let cur=null;
+  if(Date.now()<FJLOCK)cur=bs.find(b=>b.dataset.fjump===FJCUR);
+  else{const o=fjOff()+12;for(const b of bs){const el=fjEl(b.dataset.fjump);if(el&&el.getBoundingClientRect().top<=o)cur=b;}
+    if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=bs[bs.length-1];FJCUR=(cur||bs[0]).dataset.fjump;}
+  cur=cur||bs[0];bs.forEach(x=>x.classList.toggle("on",x===cur));}
+let FJRAF=0;addEventListener("scroll",()=>{if(FJRAF)return;FJRAF=requestAnimationFrame(()=>{FJRAF=0;fjSpy();});},{passive:true});
 function wavesHtml(f){const w=(f&&f.waves)||[];if(!w.length)return "";
   return `<div class="floorcard wavecard"><p class="note-h">🌊 WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvlist">${w.map((x,i)=>`<div class="wv"><b class="wvn">WAVE ${i+1}</b><div class="wvb">${x.f?clampBox("特徴",x.f,f.key+"|w"+i+"f"):""}${x.t?clampBox("立ち回りのコツ",x.t,f.key+"|w"+i+"t"):""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;}
 function buildModels(){
@@ -2320,7 +2333,7 @@ function patchMain(h){
   main._h=h;main._hf=main.firstElementChild;return true;
 }
 function renderTier(){
-  requestAnimationFrame(floorIntoView);
+  requestAnimationFrame(()=>{floorIntoView();fjSpy();});
   const seal=SEALCTX();
   if(seal&&!SEALS.length){patchMain(`<div class="empty"><h2>封印戦のデータがまだありません</h2><p>${MODE==="admin"?"上の「＋ 封印戦を追加」から登録できます。":"運営がデータを登録すると、ここに表示されます。"}</p></div>`);return;}
   const all=ALLCTX();
@@ -2341,7 +2354,8 @@ function renderTier(){
   /* 階層の見出し：ボスの絵を大きく（案D）。スマホは種類の切り替えと階層ボタンを絵に重ねる */
   const bimg=BOSSF[f.bossId]||BOSS[f.bossId];
   h+=`<div class="fhero${bimg?"":" noimg"}">${bimg?`<span class="fhbg" style="background-image:url('${encU(bimg)}')"></span><img class="fhimg" src="${encU(bimg)}" alt="">`:""}<div class="fhtop">${typeSeg("fhseg")}</div><div class="fhtxt"><div class="fhl"><b>DEEP<i>${esc(f.floor)}</i></b></div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="fhrec"><span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}</span>`:""}</div><div class="floors fhfloors" aria-label="階層">${fbs}</div></div>`;
-  h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="board">Tier表</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}${(f.waves||[]).length?`<button data-fjump="wavecard">WAVE情報</button>`:""}${f.all?"":`<button data-fjump="postsbox">みんなの攻略</button>`}</nav>`;
+  /* ページ内ジャンプ：下線のタブ。下へ進んでもヘッダーの下に残り、今いる所に下線（サブメニューはこのページだけ上に流れる） */
+  h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="fcbody" class="on">情報</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}<button data-fjump="tcrit">Tier表</button>${(f.waves||[]).length?`<button data-fjump="wavecard">WAVE</button>`:""}${f.all?"":`<button data-fjump="postsbox">みんなの攻略</button>`}</nav>`;
   h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">解析データ</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>`;
   }
   if(f.point)h+=clampBox("攻略のコツ",f.point,f.key+"|point");
