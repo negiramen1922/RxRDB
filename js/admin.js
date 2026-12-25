@@ -2740,7 +2740,7 @@ function renderOwnStat() {
   if (!D) { AM.innerHTML = h + (OS.busy ? '<p class="count">集計しています…</p>' : ""); return; }
   const items = isC ? R.CH.filter(c => !c.unrel) : R.SC.filter(x => !x.unrel), N = isC ? D.n : D.nS, M = isC ? D.ch : D.sc, tot = isC ? D.totC : D.totS;
   const avg = N ? tot / N : 0, pct = v => (v * 100).toFixed(1) + "%";
-  h += `<div class="osum"><div><small>端末</small><b>${N.toLocaleString()}</b></div><div><small>平均の所持数</small><b>${avg.toFixed(1)} <small>/ ${items.length}</small></b></div><div><small>平均の所持率</small><b>${items.length ? pct(avg / items.length) : "—"}</b></div><div><small>集計</small><b style="font-size:14px">${esc(fmtTime(D.at))}</b></div></div>`;
+  h += `<div class="osum"><div><small>端末</small><b>${N.toLocaleString()}</b></div><div><small>平均所持</small><b>${avg.toFixed(1)} <small>/ ${items.length}</small></b></div><div><small>所持率</small><b>${items.length ? pct(avg / items.length) : "—"}</b></div><div><small>集計</small><b style="font-size:14px">${esc(fmtTime(D.at))}</b></div></div>`;
   const rows = items.map(x => { const a = M[x.id] || { n: 0, sum: 0, top: 0 }; return { x, r: N ? a.n / N : 0, avg: a.n ? a.sum / a.n : 0, top: a.n ? a.top / a.n : 0, n: a.n }; }).sort((a, b) => b.r - a.r || b.avg - a.avg);
   const img = x => isC ? R.IMG[x.id] : R.SIMG[x.id];
   // ランキングと同じ1行1つ（順位・顔・名前の下に詳しい数・右に所持率と棒）
