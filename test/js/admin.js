@@ -808,7 +808,7 @@ function customList(k) {
   const cnt = {}; T.chars.rows.forEach(r => { const s = (r.c || {})["スタイル"]; cnt[s] = (cnt[s] || 0) + 1; });
   const list = [...T.styles.rows.values()].sort((a, b) => (a.o - b.o)).filter(r => !q || Object.values(r.c || {}).some(v => String(v).toLowerCase().includes(q)));
   return `<div class="toolbar"><h2><small>STYLES</small>スタイル</h2><input class="search" id="clq" placeholder="検索" value="${esc(CL.q)}"><span class="count">${list.length} / ${T.styles.rows.size}</span></div>
-  <div class="tblwrap"><table class="stbl"><thead><tr><th>スタイル</th><th>略称</th><th>よみ</th><th>キャラ数</th><th>メモ</th></tr></thead><tbody>${list.map(r => { const c = r.c || {}; return `<tr data-adrow="${esc(r.id)}"><td class="first"><b>${esc(c["スタイル"] || "")}</b></td><td>${esc(c["略称"] || "")}</td><td>${esc(c["よみ"] || "")}</td><td>${cnt[c["スタイル"]] || 0}</td><td class="wrap">${esc(c["メモ"] || "")}</td></tr>`; }).join("")}</tbody></table></div>`;
+  <div class="stcards">${list.map(r => { const c = r.c || {}; return `<button class="stc" data-adrow="${esc(r.id)}"><b>${esc(c["スタイル"] || "")}</b><span class="stsub">略称 ${esc(c["略称"] || "—")}・${esc(c["よみ"] || "よみ未入力")}</span><span class="stn">${cnt[c["スタイル"]] || 0}人</span>${c["メモ"] ? `<small>${esc(c["メモ"])}</small>` : ""}</button>`; }).join("")}</div>`;
 }
 /* ---- 効果タグ（自動判定＋「+タグ」「-タグ」の手直し） ---- */
 function draftAutoTags() { return R.autoTagsOf(Object.entries(ED.draft).filter(([h]) => /効果|特性開放/.test(h) && h !== "効果タグ").map(([, x]) => x || "").join("\n")); }
