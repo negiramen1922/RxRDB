@@ -251,6 +251,9 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
 .tiphead{display:flex;align-items:flex-start;gap:10px}.tiphead .tiph{flex:1;margin:0 0 6px;color:var(--ink)}
 .tipsh{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:#fff;color:var(--accent-ink);font:inherit;font-weight:700;font-size:12.5px;padding:5px 10px;cursor:pointer}.tipsh svg{width:15px;height:15px}
 .tipart .tipmeta2{padding-bottom:12px;border-bottom:1px solid var(--line)}
+/* 青い地の上に直接のる説明・件数の文字は紺（灰色だと地に溶けて読めない）。白いカードの中は今までどおり灰色 */
+main>.hint,main>p.hint,main>.toolbar .count,main>.toolbar+.hint,main>.doc>.hint,main>.doc>.toolbar .count,.tiptools .count,.sgrp>.fgh .count,.kngroup>h3 .count,.ctbar .limsw .count,.ownhint,.ownbulk>summary{color:#14294f!important}
+main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1823,12 +1826,16 @@ const TOPS={home:[["guide","使い方ガイド"],["faq","Q&A"],["updates","ア�
 const LASTSUB={};
 function topOf(t){if(PGTABS[t])t=PGTABS[t];if(t==="tier")return "babel";if(t==="search"||t==="home")return "home";if(t==="rank")return RK.t==="scripts"?"script":"chara";for(const k in TOPS)if(TOPS[k].some(([x])=>x===t))return k;return "chara";}
 function subKey(){return tab==="rank"?"rank:"+RK.t:tab==="tier"?"babel":PGTABS[tab]||tab;}
+/* キャラ・スクリプトなどのページは、来たページ（バベルの階層・ランキングなど）のメニューのまま、来た所を光らせる。ホーム・検索から来たときと URL で直接開いたときはページ自身のメニュー */
+function navFrom(){return PGTABS[tab]&&CPBACK&&CPBACK.tab&&!["home","search"].includes(CPBACK.tab)?CPBACK:null;}
 function renderNav(){
-  const top=topOf(tab);LASTSUB[top]=subKey();
+  const fr=navFrom();const top=fr?(fr.tab==="rank"?(fr.rk==="scripts"?"script":"chara"):topOf(fr.tab)):topOf(tab);
+  const key=fr?(fr.tab==="rank"?"rank:"+fr.rk:fr.tab==="tier"?"babel":fr.tab):subKey();
+  if(!fr)LASTSUB[top]=key;
   document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.top===top)));
   const sn=document.getElementById("subTabs");if(!sn)return;
   sn.hidden=MODE==="admin";
-  sn.innerHTML=`<div class="subin">${TOPS[top].map(([k,l])=>`<button data-sub="${k}" aria-current="${k===subKey()}">${l}</button>`).join("")}</div>`;
+  sn.innerHTML=`<div class="subin">${TOPS[top].map(([k,l])=>`<button data-sub="${k}" aria-current="${k===key}">${l}</button>`).join("")}</div>`;
 }
 document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.addEventListener("click",()=>{const top=b.dataset.top;goSub(top==="home"?"home":LASTSUB[top]||TOPS[top][0][0]);}));
 document.getElementById("subTabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(b)goSub(b.dataset.sub);});
@@ -2420,7 +2427,8 @@ const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" 
 const cmpDBtn=(k,id)=>{const others=CMP(k).filter(x=>x!==id).length;
   return `<button class="btn small cmpdbtn${inCmp(k,id)?" on":""}" data-cmp="${k}|${esc(id)}">${inCmp(k,id)?"✓ くらべるに入れた":"＋くらべる"}</button>${others?`<button class="btn small primary" data-cmpwith="${k}|${esc(id)}">⇄ くらべるの${others}${k==="c"?"人":"枚"}と比べる</button>`:""}`;};
 /* いま見ているページで使うトレイ（キャラのページ＝キャラ、スクリプトのページ＝スクリプト） */
-function cmpKind(){if(tab==="scripts"||tab==="script"||tab==="sown"||(tab==="rank"&&RK.t==="scripts"))return "s";if(["chars","char","own","knights","ctier"].includes(tab)||(tab==="rank"&&RK.t==="chars"))return "c";return null;}
+/* くらべるの帯は 入れる所（キャラ・スクリプトの一覧とページ）だけ。所持率・騎士・全体Tier・ランキングではカードに重なるので出さない */
+function cmpKind(){if(tab==="scripts"||tab==="script")return "s";if(tab==="chars"||tab==="char")return "c";return null;}
 function renderCmpBar(){let bar=document.getElementById("cmpbar");if(!bar){bar=document.createElement("div");bar.id="cmpbar";bar.className="cmpbar";document.body.appendChild(bar);}
   const k=cmpKind();const l=k?CMP(k):[];const show=MODE!=="admin"&&SITE_LOADED&&k&&l.length;
   bar.hidden=!show;if(!show){bar.innerHTML="";document.body.classList.remove("hascmp");return;}document.body.classList.add("hascmp");
@@ -2740,13 +2748,14 @@ function renderSum(){
   const sc=t=>{const i=TIERS.indexOf(t);return i<0?null:TIERS.length-i;};
   const rows=CH.map(c=>{const ts=fl.map(f=>bestTier(place(f.key),c.id));const v=ts.map(sc).filter(x=>x!=null);return{c,ts,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,cnt:v.length};})
     .filter(r=>r.cnt).sort((a,b)=>b.avg-a.avg||b.cnt-a.cnt);
-  let h=viewSeg()+`<div class="toolbar"><h2><small>SUMMARY</small>全階層まとめ</h2>${typeSeg()}<span class="count">SSS=7 … D=1 で平均。評価した階層だけで計算します。</span></div>`;
+  /* 上から 題名 → バベルの種類 → 運営Tier表／自分用（リストのすぐ上）。点数の説明は一番下 */
+  let h=`<div class="toolbar"><h2><small>SUMMARY</small>全階層まとめ</h2>${typeSeg()}</div>${viewSeg()}`;
   if(!rows.length){main.innerHTML=h+`<div class="empty"><h2>Tier表は準備中です</h2><p>運営が${esc(S.curType)}のTier表を公開すると、ここに全階層の評価がまとめて並びます。</p></div>`;return;}
   /* 1行1人（横スクロールなし）：順位・顔・名前・属性/ロール、右に平均の Tier と 評価の内訳の帯。押すとキャラのページ */
   const avgT=v=>TIERS[Math.max(0,Math.min(TIERS.length-1,TIERS.length-Math.round(v)))];
   h+=`<div class="rklist smlist">${rows.map((r,i)=>{const n={};r.ts.forEach(t=>{if(t)n[t]=(n[t]||0)+1;});const at=avgT(r.avg);
     return `<button class="rkr smr" data-detail="${esc(r.c.id)}"><span class="rkn">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:i+1}</span><span class="rkth">${cth(r.c)}</span><span class="rknm"><b>${esc(r.c.name)}</b><small>${ic(r.c.attr)}${esc(r.c.attr||"")}<i class="rksp"></i>${ic(r.c.role)}${esc(r.c.role||"")}</small></span><span class="smv"><span class="smtop">${badge(at)}<b>${r.avg.toFixed(2)}</b></span><span class="smbar">${TIERS.filter(t=>n[t]).map(t=>`<i style="flex:${n[t]};background:${TCOLS[TIERS.indexOf(t)][0]}" title="${t} ${n[t]}"></i>`).join("")}</span><small>${r.cnt}箇所で評価</small></span></button>`;}).join("")}</div>`;
-  h+=`<p class="hint">押すとキャラのページで階層ごとの評価が見られます。帯は評価の内訳（左ほど高い Tier）。</p>`;
+  h+=`<p class="hint">点数は SSS=7 … D=1 の平均（評価した階層だけで計算）。帯は評価の内訳（左ほど高い Tier）。押すとキャラのページで階層ごとの評価が見られます。</p>`;
   main.innerHTML=h;
 }
 function badge(t){const i=TIERS.indexOf(t);return `<span class="badge" style="background:${TCOL[i]||"var(--line)"}">${esc(t)}</span>`;}
