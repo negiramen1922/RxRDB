@@ -196,7 +196,9 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .flwrap .fhero .fhimg{top:16px;right:24px;height:calc(100% - 32px);width:auto;max-width:42%;aspect-ratio:1;object-fit:cover;object-position:center 22%;-webkit-mask-image:none;mask-image:none;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);background:#0b2258}
 }
 /* 全階層まとめ（1行1人） */
-.smr{grid-template-columns:30px 40px minmax(0,1fr) 112px!important}
+.smr{grid-template-columns:32px 40px minmax(0,1fr) 108px!important}
+/* 順位のマークと顔のあいだを空ける（ランキング・全階層まとめ） */
+.rkr .rkn{margin-right:6px}
 .smv{display:flex;flex-direction:column;gap:3px;align-items:stretch}
 .smtop{display:flex;align-items:center;justify-content:flex-end;gap:6px}.smtop b{font-size:15px;font-variant-numeric:tabular-nums}.smtop .badge{font-size:11px;padding:1px 6px}
 .smbar{display:flex;height:6px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%}
