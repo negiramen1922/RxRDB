@@ -1917,7 +1917,6 @@ function renderMain(){
   else if(tab==="knight")renderKnightPage();
   else if(tab==="sword")renderSwordPage();
   else if(tab==="event")renderEventPage();
-  if(PGTABS[tab]&&main.querySelector(".cpage,.cphero"))pgSideWrap();
   else if(tab==="knights")renderKnights();
   else if(tab==="events")renderEvents();
   else if(tab==="swords")renderSwords();
@@ -1927,6 +1926,7 @@ function renderMain(){
   else if(tab==="feed")renderFeed();
   else if(tab==="rank")renderRank();
   else renderScripts();
+  if(PGTABS[tab]&&main.querySelector(".cpage,.cphero"))pgSideWrap();
   renderActionBar();renderCmpBar();
 }
 function typeSeg(cls){return `<div class="seg ${cls||""}">${TYPES.map(t=>`<button data-type="${esc(t)}" aria-pressed="${t===S.curType}">${esc(t)}</button>`).join("")}</div>`;}
