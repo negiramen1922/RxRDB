@@ -12,6 +12,7 @@ await ctx.route(/\/js\/fb\.js/,r=>r.fulfill({contentType:"text/javascript",body:
 await ctx.addInitScript(()=>{localStorage.setItem("rxr-moved-in","local");});
 const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
 await p.goto(`http://localhost:8765/${file}#admin`);await p.waitForTimeout(3500);
+await p.evaluate(()=>document.querySelector('#adminTabs [data-tab="edit"],[data-atab="edit"],[data-atgo="edit"]')?.click());await p.waitForTimeout(1200);
 const tbls=await p.evaluate(()=>[...document.querySelectorAll("[data-edk]")].map(e=>e.dataset.edk));
 console.log("tables",[...new Set(tbls)].join(","));
 for(const t of [...new Set(tbls)]){

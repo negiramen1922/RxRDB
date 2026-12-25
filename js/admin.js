@@ -727,6 +727,7 @@ function loadRow(k, id) {
   ED.dirty = false; ED.confirmDel = false; ED.remote = null; ED.gone = false; ED.conflict = null;
 }
 const EDORDER = ["chars", "scripts", "swords", "babel", "seals", "people", "styles", "bosses", "events", "options"];
+const EDEN = { chars: "CHARACTERS", scripts: "SCRIPTS", babel: "FLOOR LIST", seals: "SEAL BATTLE", swords: "DEMON SWORDS", people: "KNIGHTS", styles: "STYLES", bosses: "BOSSES", events: "EVENTS", options: "OPTIONS", teams: "TEAMS" };
 const EDGROUP = { babel: "", teams: "", seals: "", chars: "", scripts: "", swords: "", people: "master", styles: "master", bosses: "master", events: "master", options: "master" };
 let DLG = null;
 function edDialog() {
@@ -808,7 +809,7 @@ function renderEdit(soft) {
     return;
   }
   document.getElementById("main").innerHTML = "";   // 同じ id の検索欄が重ならないように
-  AM.innerHTML = userBar() + `<div id="adstatus">${statusBar()}</div><div class="toolbar edtool">${seg}<span style="flex:1"></span><span id="edtools">${edToolsHtml(k)}</span>${k === "options" ? "" : `<button class="btn primary" data-ed="new">＋ ${TLABEL[k]}を追加</button>`}</div><div id="edpres">${presHtml()}</div><div id="ghnew">${ghNewHtml(k)}</div><div id="admlist" class="admlist">${custom ? customList(k) : ""}</div>`;
+  AM.innerHTML = userBar() + `<div id="adstatus">${statusBar()}</div><div class="toolbar edtool">${seg}</div><div class="edhead"><h2><small>${EDEN[k] || ""}</small>${TLABEL[k]}</h2><span style="flex:1"></span><span id="edtools">${edToolsHtml(k)}</span>${k === "options" ? "" : `<button class="btn primary edadd" data-ed="new">＋ 追加</button>`}</div><div id="edpres">${presHtml()}</div><div id="ghnew">${ghNewHtml(k)}</div><div id="admlist" class="admlist">${custom ? customList(k) : ""}</div>`;
   if (custom) { R.setMain(null); bindCustomList(); }
   else { R.setMain(document.getElementById("admlist"), () => { if (S.tab === "edit") R.renderList(ED.k); }); R.renderList(k); }
   if (DLG && DLG.open) refreshForm();
@@ -840,7 +841,7 @@ function customList(k) {
     <div class="pgrid">${list.map(r => { const c = r.c || {}; const pid = idOf("people", c); const us = units[pid] || []; const face = R.IMG[`${pid}_DEFAULT`] || us.filter(u => u["スタイル"] === "DEFAULT").map(u => R.IMG[u["ID"]]).find(Boolean) || us.map(u => R.IMG[u["ID"]]).find(Boolean) || R.KN[pid];
       const who = othersOn("people", r.id);
       return `<button class="pcard" data-adrow="${esc(r.id)}">${face ? `<img src="${esc(face)}" alt="">` : '<span class="noimg"></span>'}<span class="pinfo"><b>${esc(c["名前"] || "")}</b><small>${esc(c["ふりがな"] || "")}</small>
-      <span class="ptags">${c["騎士団"] ? `<span>${R.ic(c["騎士団"], "ord")}${esc(c["騎士団"])}</span>` : '<span class="miss">騎士団未設定</span>'}${c["階級"] ? `<span>${R.ic(c["階級"])}${esc(c["階級"])}</span>` : ""}${c["性別"] ? `<span>${esc(c["性別"])}</span>` : ""}${c["誕生日"] ? `<span>🎂${esc(c["誕生日"])}</span>` : ""}</span>
+      <span class="ptags">${c["騎士団"] ? `<span>${R.ic(c["騎士団"], "ord")}${esc(c["騎士団"])}</span>` : '<span class="miss">騎士団未設定</span>'}${c["階級"] ? `<span>${R.ic(c["階級"])}${esc(c["階級"])}</span>` : ""}${c["性別"] ? `<span>${esc(c["性別"])}</span>` : ""}${c["誕生日"] ? `<span>${window.svgI ? window.svgI("cake") : ""}${esc(c["誕生日"])}</span>` : ""}</span>
       <small class="count">スタイル ${us.length}：${esc(us.map(u => u["スタイル"]).join("・"))}</small></span>${who.length ? `<span class="pres">✎ ${esc(who[0].name || "メンバー")}</span>` : ""}</button>`; }).join("")}</div>`;
   }
   if (k === "swords") {
@@ -3469,6 +3470,32 @@ function injectStyle() {
 .ptags{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:12.5px}
 .ptags span{display:inline-flex;align-items:center;gap:3px}
 .ptags .miss{color:var(--bad)}
+/* データ編集の一覧（UI 見直し 2026-12）：表の名前と「＋ 追加」を1行に。一覧の中の題名は出さない。説明は紺 */
+.edhead{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:nowrap}
+.edhead h2{margin:0;font-weight:900;font-size:24px;line-height:1.1;display:inline-flex;flex-direction:column;transform:skewX(-8deg);color:var(--ink);white-space:nowrap}
+.edhead h2 small{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.3em;color:var(--accent)}
+.edhead #edtools{min-width:0}
+.edhead .edadd{padding:8px 16px;font-size:14px;white-space:nowrap}
+.edhead .edmore>summary{padding:8px 12px;font-size:13px}
+#admlist>.toolbar>h2,#admlist .toolbar:first-child>h2{display:none}
+#admlist>.toolbar{margin-top:0}
+#admlist>.toolbar>.count{color:#14294f;font-weight:700}
+.ptags .ico,.ptags svg{width:14px;height:14px}
+#admlist>.toolbar .search{flex:1;min-width:0}
+#admlist>p.hint{color:#14294f;font-size:12.5px;line-height:1.5;margin:-4px 0 10px!important}
+.edseg .segsep{background:#14294f;color:#fff;border:0;padding:3px 8px;margin:0 2px 0 8px;letter-spacing:.05em;align-self:center}
+@media (max-width:720px){
+  .evgrid{grid-template-columns:1fr;gap:8px}
+  .evcard{display:grid;grid-template-columns:120px 1fr;align-items:stretch}
+  .evcard .evimg{aspect-ratio:auto;height:100%;min-height:78px}
+  .evcard .evinfo{padding:8px 10px;gap:2px;min-width:0}
+  .evcard .evinfo b{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .evcard .evchars img{width:26px;height:26px}
+  .evcard .evnoimg{font-size:11px;padding:4px;text-align:center}
+  .pgrid{gap:8px}
+  .pcard{padding:8px;gap:10px}
+  .pinfo b{font-size:15px}
+}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
