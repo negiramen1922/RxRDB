@@ -271,6 +271,12 @@ main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
   .pgwrap.tolist .pgmain>.tipart .tiptop>.cpback{visibility:hidden}.pgmain>.tipart{max-width:860px}
   .psi.tipi{align-items:flex-start}.psi.tipi .psnoth{display:grid;place-items:center;color:#fff;font:italic 800 11px/1 inherit;letter-spacing:.1em}
   .psi.tipi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+  main>.tocdoc{max-width:1180px;grid-template-columns:280px minmax(0,1fr);column-gap:18px;align-items:start}
+  .tocdoc>*{grid-column:2}.tocdoc>.toolbar{grid-column:1/-1}
+  .tocdoc>.doctoc{grid-column:1;grid-row:2/span 200;position:sticky;top:72px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain}
+  .tocdoc>.doctoc a{padding:10px 12px;font-size:13.5px;line-height:1.4;border-left:4px solid transparent}
+  .tocdoc>.doctoc a:hover{background:#f3f8ff}.tocdoc>.doctoc a.on{background:#e8f3ff;border-left-color:var(--accent);outline:3px solid #fff}
+  .faqtoc a::before{content:"Q.";color:var(--accent);font-weight:700;margin-right:6px}
   main>.tipsdoc{max-width:none}.tipsdoc .tiplist{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tipsdoc .tiptools{max-width:640px}
 }
 /* バベル一覧（1階層＝1枚） */
@@ -805,7 +811,7 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 .hlinks b{font-size:14px}.hlinks span{font-size:12px;color:var(--muted)}
 .hstart{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .doc{display:grid;gap:12px;max-width:860px}
-.doctoc{display:flex;flex-wrap:wrap;gap:6px}
+.doctoc{display:flex;flex-wrap:wrap;gap:6px}.faqtoc{display:none}
 .doctoc a{background:var(--panel);box-shadow:var(--shadow);padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--accent-ink);text-decoration:none}
 .docsec{background:var(--panel);box-shadow:var(--shadow);padding:14px 18px;scroll-margin-top:12px}
 .docsec h3{margin:0 0 6px;font-size:16px;font-weight:900;color:var(--accent-ink)}
@@ -2152,12 +2158,14 @@ document.addEventListener("click",async e=>{
   document.getElementById("dlgA2hs").showModal();
 });
 function renderGuide(){
-  main.innerHTML=`<section class="doc"><div class="toolbar"><h2><small>GUIDE</small>使い方ガイド</h2></div>
+  main.innerHTML=`<section class="doc tocdoc"><div class="toolbar"><h2><small>GUIDE</small>使い方ガイド</h2></div>
   ${DOCS.guide.length?"":'<div class="empty"><h2>準備中です</h2></div>'}
   <nav class="doctoc">${DOCS.guide.map((g,i)=>`<a href="#g${i}" data-toc="g${i}">${esc(g.title)}</a>`).join("")}</nav>
   ${DOCS.guide.map((g,i)=>`<article class="docsec" id="g${i}"><h3>${esc(g.title)}</h3>${docHtml(g.body)}</article>`).join("")}
   <p class="hint">わからないことがあれば <a href="#" data-gosub="faq">Q&amp;A</a> か <a href="#" data-feedback>お問い合わせ</a> へ。</p></section>`;
 }
+/* PC の使い方ガイド・Q&A：左の目次で今読んでいる所を光らせる */
+addEventListener("scroll",()=>{const nav=document.querySelector("main .tocdoc>.doctoc");if(!nav||!nav.offsetParent||getComputedStyle(nav).position!=="sticky")return;let cur=null;nav.querySelectorAll("a[data-toc]").forEach(a=>{const el=document.getElementById(a.dataset.toc);if(el&&el.getBoundingClientRect().top<140)cur=a;});if(!cur)cur=nav.querySelector("a[data-toc]");nav.querySelectorAll("a.on").forEach(a=>a!==cur&&a.classList.remove("on"));if(cur&&!cur.classList.contains("on")){cur.classList.add("on");const r=cur.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-n.height/2;}},{passive:true});
 /* アップデート内容（data/updates.json＝{list:[{ver,date,title?,items:[…]}]}。開いたときだけ読む）。x.y.000 は大きな節目 */
 let UPD=null;
 function renderUpdates(){
@@ -2178,16 +2186,17 @@ function renderCredits(){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-credits]");if(!b||MODE==="admin")return;e.preventDefault();switchTab("credits");scrollTo(0,0);});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-updates]");if(!b||MODE==="admin")return;e.preventDefault();switchTab("updates");scrollTo(0,0);});
 function renderFaq(){
-  main.innerHTML=`<section class="doc"><div class="toolbar"><h2><small>Q&amp;A</small>よくある質問</h2></div>
+  main.innerHTML=`<section class="doc tocdoc"><div class="toolbar"><h2><small>Q&amp;A</small>よくある質問</h2></div>
   ${DOCS.faq.length?"":'<div class="empty"><h2>準備中です</h2></div>'}
-  ${DOCS.faq.map(x=>`<details class="faq"><summary>${esc(x.q)}</summary><div class="faqa">${docHtml(x.a)}</div></details>`).join("")}
+  <nav class="doctoc faqtoc">${DOCS.faq.map((x,i)=>`<a href="#q${i}" data-toc="q${i}">${esc(x.q)}</a>`).join("")}</nav>
+  ${DOCS.faq.map((x,i)=>`<details class="faq" id="q${i}"><summary>${esc(x.q)}</summary><div class="faqa">${docHtml(x.a)}</div></details>`).join("")}
   <div class="hbox hlinks" style="margin-top:16px"><button data-feedback><b>${svgI("mail")} 解決しないときはお問い合わせ</b><span>不具合・データの間違い・ご要望を送れます</span></button></div></section>`;
 }
 document.addEventListener("click",e=>{
   if(MODE==="admin")return;
   const g=e.target.closest("[data-gosub],[data-homefloor],[data-toc]");if(!g||!document.getElementById("main").contains(g))return;
   e.preventDefault();
-  if(g.dataset.toc){const el=document.getElementById(g.dataset.toc);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(g.dataset.toc){const el=document.getElementById(g.dataset.toc);if(el){if(el.tagName==="DETAILS")el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"});}return;}
   if(g.dataset.homefloor){const f=FLOORS.find(x=>x.key===g.dataset.homefloor);if(f){S.curType=f.type;S.curFloor=f.key;save();}goSub("tier");floorIntoView();return;}
   goSub(g.dataset.gosub);
 });
