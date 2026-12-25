@@ -189,6 +189,11 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .flsl .blc{padding:8px}.flsl .blimg{width:58px;height:58px}.flsl .blef:nth-of-type(n+2){display:none}
   .flsl .blc.on{outline:3px solid #fff;background:#e8f3ff}
   .flwrap .fhero .fhtop2,.flwrap .fhero .fhfloors{display:none!important}.flwrap .fhero{padding-top:0}
+  /* 横に広い見出しはボスの絵を引きのばさない：紺の地に斜めの線、絵は右に原寸の比率で */
+  .flwrap .fhero{background:linear-gradient(100deg,#06122e 0%,#0b2a6b 55%,#123f8f 100%)}
+  .flwrap .fhero .fhbg{display:none}
+  .flwrap .fhero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
+  .flwrap .fhero .fhimg{max-width:46%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
 }
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
