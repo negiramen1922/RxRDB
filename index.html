@@ -3463,10 +3463,10 @@ function pgSideItems(L){return L.items.length?L.items.map(x=>x.id===L.cur?x.h.re
 function pgSideWrap(){const L=pgSideList();if(!L)return;
   const toList=!CPBACK||CPBACK.tab===PGTABS[tab];const st=PGSQ[tab]();
   const tools=tab==="char"?`${cfBar("chars").btn}${sortBar("chars")}`:tab==="script"?`<button class="btn primary small cfbtn" data-sfopen>${svgI("filter")} 絞り込み${sfActive().length?` <b>${sfActive().length}</b>`:""}</button>${sortBar("scripts")}`:"";
-  main.innerHTML=`<div class="pgwrap${toList?" tolist":""}"><aside class="pgside" aria-label="${esc(L.t)}"><div class="pgsh"><button class="cpback" data-gosub="home">‹ ホーム</button><small class="pgcnt">${L.t} ${L.items.length}件</small></div>
+  main.innerHTML=`<div class="pgwrap${toList?" tolist":""}"><aside class="pgside" aria-label="${esc(L.t)}"><div class="pgsh"><button class="cpback" data-gosub="${PGTABS[tab]}">‹ ${esc(L.t)}に戻る</button><small class="pgcnt">${L.items.length}件</small></div>
     <input class="search pgq" id="pgq" placeholder="${esc(L.t)}をさがす" value="${esc(st.q||"")}">${tools?`<div class="pgtools">${tools}</div>`:""}
     <div class="pgsl">${pgSideItems(L)}</div></aside><section class="pgmain">${main.innerHTML}</section></div>`;
-  const qi=document.getElementById("pgq");liveInput(qi,()=>{PGSQ[tab]().q=qi.value;const M=pgSideList();main.querySelector(".pgsl").innerHTML=pgSideItems(M);main.querySelector(".pgcnt").textContent=`${M.t} ${M.items.length}件`;});
+  const qi=document.getElementById("pgq");liveInput(qi,()=>{PGSQ[tab]().q=qi.value;const M=pgSideList();main.querySelector(".pgsl").innerHTML=pgSideItems(M);main.querySelector(".pgcnt").textContent=`${M.items.length}件`;});
   requestAnimationFrame(()=>{const sl=main.querySelector(".pgsl"),on=sl&&sl.querySelector(".psi.on");if(on&&sl.offsetParent)sl.scrollTop=on.offsetTop-sl.offsetTop-sl.clientHeight/2+on.offsetHeight/2;});}
 function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
