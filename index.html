@@ -252,6 +252,22 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
 /* 青い地の上に直接のる説明・件数の文字は紺（灰色だと地に溶けて読めない）。白いカードの中は今までどおり灰色 */
 main>.hint,main>p.hint,main>.toolbar .count,main>.toolbar+.hint,main>.doc>.hint,main>.doc>.toolbar .count,.tiptools .count,.sgrp>.fgh .count,.kngroup>h3 .count,.ctbar .limsw .count,.ownhint,.ownbulk>summary{color:#14294f!important}
 main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
+/* PC：ページの左に一覧（pgSideWrap） */
+.pgside{display:none}
+@media (min-width:1200px) and (pointer:fine){
+  .pgwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+  .pgside{display:flex;flex-direction:column;gap:8px;position:sticky;top:72px;max-height:calc(100vh - 84px)}
+  .pgsh{display:flex;align-items:center;gap:8px}.pgsh .cpback{margin:0!important;width:auto!important}.pgsh small{margin-left:auto;color:#14294f;font-weight:700;font-size:12px}
+  .pgsl{overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:2px 6px 12px 2px;scrollbar-width:thin}
+  .psi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:var(--panel);box-shadow:var(--shadow);padding:6px 10px 6px 6px;cursor:pointer;min-height:56px}
+  .psi:hover{background:#f3f8ff}.psi.on{outline:3px solid #fff;background:#e8f3ff;box-shadow:inset 4px 0 0 var(--accent),var(--shadow)}
+  .psi>img,.psnoth{width:44px;height:44px;flex:none;object-fit:cover;background:#0b2258}
+  .psi.wide>img,.psi.wide .psnoth{width:78px;height:44px}.psi>img.psw{object-fit:contain;background:#0b2258}
+  .psi>span{min-width:0;display:flex;flex-direction:column;gap:2px}.psi b{font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .psi small{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.psi small img{width:15px;height:15px}
+  .psi small .rar{font-size:10px;padding:0 4px}
+  .pgwrap.tolist .pgmain>.cpage>.cpback,.pgwrap.tolist .pgmain>.cpback{display:none}
+}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1900,6 +1916,7 @@ function renderMain(){
   else if(tab==="knight")renderKnightPage();
   else if(tab==="sword")renderSwordPage();
   else if(tab==="event")renderEventPage();
+  if(PGTABS[tab]&&main.querySelector(".cpage,.cphero"))pgSideWrap();
   else if(tab==="knights")renderKnights();
   else if(tab==="events")renderEvents();
   else if(tab==="swords")renderSwords();
@@ -3425,6 +3442,23 @@ function goPage(k,id){const o=pgObj(k,id);if(!o)return;id=k==="char"?id:o.id;
   track(k,{id});NAVSEQ++;PGID=id;tab=k;sel=null;render();window.scrollTo(0,0);}
 function cpBackLabel(){if(!CPBACK)return {char:"キャラ一覧",script:"スクリプト一覧",knight:"騎士",sword:"魔剣",event:"イベント"}[tab]||"前のページ";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" DEEP "+CPBACK.floor.floor):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
   for(const k in TOPS){const x=TOPS[k].find(([y])=>y===t||(t==="rank"&&y==="rank:"+CPBACK.rk));if(x)return x[1];}return "前のページ";}
+/* PC（幅1200px以上・マウス）：キャラ・スクリプト・イベント・騎士・魔剣のページは左に一覧（一覧のページと同じ検索・絞り込み・並び）、右にページ（スマホと同じ部品）。スマホ・タブレットでは一覧は出さない（CSS） */
+function pgSideList(){const lz=(u,cls)=>u?`<img src="${encU(u)}" alt="" loading="lazy"${cls?` class="${cls}"`:""}>`:`<span class="psnoth"></span>`;
+  if(tab==="char"){const st=tstate.chars;let l=CH.slice();if(st.q)l=l.filter(c=>khit(c.row.join(" ")+charKana(c),st.q));l=sortList("chars",l.filter(c=>cfMatch(c,CFS.chars)));
+    return {t:"キャラ一覧",cur:PGID,items:l.map(c=>({id:c.id,h:`<button class="psi" data-detail="${esc(c.id)}">${lz(IMG[c.id])}<span><b>${esc(c.name)}</b><small>${ic(c.attr)}${ic(c.role)}${esc(c.role||"")}</small></span></button>`}))};}
+  if(tab==="script"){const l=sortList("scripts",scFiltered());const cur=(scOf(PGID)||{}).id;
+    return {t:"スクリプト一覧",cur,items:l.map(x=>({id:x.id,h:`<button class="psi" data-sdetail="${x.i}">${lz(SIMG[x.id])}<span><b>${esc(x.name)}</b><small><span class="rar ${esc(x.rar)}">${esc(x.rar)}</span>${ic(x.role)}${esc(x.role||"")}</small></span></button>`}))};}
+  if(tab==="event"){const cur=(eventOf(PGID)||{}).id;return {t:"イベント",cur,items:evListF().map(ev=>({id:ev.id,h:`<button class="psi wide" data-event="${ev.i}">${lz(EVT[ev.id]||EVTF[ev.id])}<span><b>${esc(ev.name)}</b><small>${esc(ev.start||"")}${ev.end?" 〜 "+esc(ev.end):""}</small></span></button>`}))};}
+  if(tab==="knight"){const q=KNFL.q.toLowerCase();const rk=k=>{const i=KN_RANK.indexOf(String(k.rank).toUpperCase());return i<0?99:i;};const oi=o=>{const i=ORDERS.indexOf(o);return i<0?99:i;};
+    const l=PEOPLE.filter(k=>(!KNFL.order||k.order===KNFL.order)&&(!q||khit(k.name+k.kana+k.cv,q))).sort((a,b)=>oi(a.order)-oi(b.order)||rk(a)-rk(b)||a.i-b.i);const cur=(personOf(PGID)||{}).id;
+    return {t:"騎士",cur,items:l.map(k=>({id:k.id,h:`<button class="psi" data-knight="${esc(k.id)}">${lz(knFace(k))}<span><b>${esc(k.name)}</b><small>${k.order?ic(k.order,"ord")+esc(k.order):""}</small></span></button>`}))};}
+  if(tab==="sword"){const l=SWORDS.filter(x=>!SWF.q||khit(x.name+" "+x.yomi+" "+x.main+" "+x.sub+" "+x.get,SWF.q));const cur=(SWMAP[PGID]||SWORDS.find(y=>y.name===PGID)||{}).id;
+    return {t:"魔剣",cur,items:l.map(x=>({id:x.id,h:`<button class="psi" data-sword="${x.i}">${lz(SWD[x.id]||SWDF[x.id],"psw")}<span><b>${esc(x.name)}</b><small>${esc(((x.main||"").split("\n").find(t=>t.trim()&&!/^最大侵食率/.test(t))||"").trim())}</small></span></button>`}))};}
+  return null;}
+function pgSideWrap(){const L=pgSideList();if(!L)return;
+  const toList=!CPBACK||CPBACK.tab===PGTABS[tab];
+  main.innerHTML=`<div class="pgwrap${toList?" tolist":""}"><aside class="pgside" aria-label="${esc(L.t)}"><div class="pgsh"><button class="cpback" data-gosub="${PGTABS[tab]}">‹ ${esc(L.t)}</button><small>${L.items.length}件</small></div><div class="pgsl">${L.items.map(x=>x.id===L.cur?x.h.replace('class="psi','class="psi on'):x.h).join("")}</div></aside><section class="pgmain">${main.innerHTML}</section></div>`;
+  requestAnimationFrame(()=>{const sl=main.querySelector(".pgsl"),on=sl&&sl.querySelector(".psi.on");if(on&&sl.offsetParent)sl.scrollTop=on.offsetTop-sl.offsetTop-sl.clientHeight/2+on.offsetHeight/2;});}
 function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
   const sec=(id,title,body)=>body?`<section class="cpsec" id="${id}">${title?`<h2 class="cpst">${title}</h2>`:""}${body}</section>`:"";
@@ -3922,12 +3956,14 @@ const evDates=ev=>`${evd(ev.start)}${ev.start||ev.end?" 〜 ":""}${ev.end?evd(ev
 function evCard(ev){const img=EVT[ev.id]||EVTF[ev.id];const cs=ev.chars.map(id=>CHMAP[id]).filter(Boolean);
   return `<button class="evc" data-event="${ev.i}">${EVTF[ev.id]?`<span class="evart" data-lbg="${encU(EVTF[ev.id])}"></span>`:img?`<span class="evart" style="background-image:url('${encU(img)}')"></span>`:'<span class="evart none"></span>'}
   <span class="evtxt"><span class="evbs">${evBadges(ev)}</span><b>${esc(ev.name)}</b><small>${evDates(ev)}</small>${cs.length?`<span class="evcs">${cs.map(c=>IMG[c.id]?`<img src="${IMG[c.id]}" alt="${esc(c.name)}" title="${esc(c.name)}" loading="lazy">`:"").join("")}</span>`:""}</span></button>`;}
+function evListF(){const q=EVF.q.toLowerCase();
+  return EVENTS.filter(ev=>{const st=evStatus(ev);if(EVF.show==="now"&&!(st==="now"||st==="soon"))return false;if(EVF.show==="new"&&ev.kind)return false;if(EVF.show==="re"&&ev.kind!=="復刻")return false;if(EVF.show==="perm"&&ev.kind!=="常設")return false;
+    if(q&&!khit(ev.name+ev.desc+ev.bosses.map(b=>{const m=bossOf(b);return m?m.name:b;}).join(" ")+ev.chars.map(id=>CHMAP[id]?CHMAP[id].name:id).join(" "),q))return false;return true;})
+    .sort((a,b)=>b.s-a.s||b.i-a.i);}
 function renderEvents(){
   if(!EVENTS.length){main.innerHTML=`<div class="empty"><h2>イベントのデータがまだありません</h2><p>運営がデータを登録すると、ここに表示されます。</p></div>`;return;}
   const q=EVF.q.toLowerCase();
-  let list=EVENTS.filter(ev=>{const st=evStatus(ev);if(EVF.show==="now"&&!(st==="now"||st==="soon"))return false;if(EVF.show==="new"&&ev.kind)return false;if(EVF.show==="re"&&ev.kind!=="復刻")return false;if(EVF.show==="perm"&&ev.kind!=="常設")return false;
-    if(q&&!khit(ev.name+ev.desc+ev.bosses.map(b=>{const m=bossOf(b);return m?m.name:b;}).join(" ")+ev.chars.map(id=>CHMAP[id]?CHMAP[id].name:id).join(" "),q))return false;return true;})
-    .sort((a,b)=>b.s-a.s||b.i-a.i);
+  let list=evListF();
   const seg=[["all","すべて"],["now","開催中・予定"],["new","新規"],["re","復刻"],["perm","常設"]];
   let h=`<div class="toolbar"><h2><small>EVENTS</small>イベント</h2><div class="seg">${seg.map(([k,l])=>`<button data-evshow="${k}" aria-pressed="${EVF.show===k}">${l}</button>`).join("")}</div><input class="search" id="evQ" placeholder="イベント名・キャラ・ボスで検索" value="${esc(EVF.q)}"><span class="count">${list.length} / ${EVENTS.length}</span></div>`;
   h+=list.length?`<div class="evlist">${list.map(evCard).join("")}</div>`:`<div class="empty"><h2>該当するイベントがありません</h2></div>`;
