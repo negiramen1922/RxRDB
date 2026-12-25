@@ -574,7 +574,7 @@ let softT = null;
 function softRender() { if (!S.open) return; if (document.activeElement && document.activeElement.id === "myname") return; clearTimeout(softT); softT = setTimeout(() => renderAdmin(true), 80); }
 // 上の「名前」「データ」の開いた状態（管理画面は描き直しが多いので覚えておく）
 const TOPOPEN = { who: false, pub: false, more: false };
-document.addEventListener("toggle", e => { const d = e.target; if (!(d instanceof HTMLDetailsElement)) return; if (d.classList.contains("whoami")) TOPOPEN.who = d.open; else if (d.classList.contains("pubbox")) TOPOPEN.pub = d.open; else if (d.classList.contains("edmore")) TOPOPEN.more = d.open; }, true);
+document.addEventListener("toggle", e => { const d = e.target; if (!(d instanceof HTMLDetailsElement)) return; if (d.classList.contains("whoami")) TOPOPEN.who = d.open; else if (d.classList.contains("pubbox") || d.classList.contains("ahpubd")) TOPOPEN.pub = d.open; else if (d.classList.contains("edmore")) TOPOPEN.more = d.open; }, true);
 document.addEventListener("click", e => { if (TOPOPEN.more && !e.target.closest(".edmore")) { const d = document.querySelector(".edmore[open]"); if (d) d.open = false; } if (TOPOPEN.who && !e.target.closest(".whoami")) { const d = document.querySelector(".whoami[open]"); if (d) d.open = false; } });
 // 名前を決める欄（表示名がまだのときと「表示名を変更」のとき）
 function nameBox() { return `${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`; }
@@ -617,15 +617,20 @@ function renderAdmin(soft) {
   else if (S.tab === "stats") renderStats(soft);
   else if (S.tab === "members") renderMembers(soft);
 }
-// 管理画面のホーム：公開の状態・メニュー・ログイン中の人
+// 管理画面のホーム：公開の状態（たたむ）・メニュー（カード）・ログイン中の人
+const AHI = { edit: "pen", tier: "tier", todo: "check", news: "mail", tips: "info", guide: "hand", fb: "chat", posts: "team", test: "check", ownst: "heart", stats: "eye", log: "refresh", img: "camera", io: "rows", members: "user" };
+const AHD = { edit: "キャラ・スクリプト・バベルなどの表を直す", tier: "運営Tier表を並べる", todo: "まだ入っていないデータを見る", news: "公開サイトのお知らせを書く", tips: "Tips の記事を書く・公開する", guide: "使い方ガイドと Q&A を直す", fb: "届いた不具合・ご要望に対応する", posts: "みんなの攻略の通報・非表示", test: "テスターの記録とチェック項目", ownst: "みんなの所持率を集計する", stats: "過去のアクセス数", log: "変更の記録・元に戻す", img: "画像を入れる・切り抜き位置", io: "スプレッドシート・data/*.json", members: "編集できる人を招待する" };
+const AHG = { 入力: "データを入れる", 運営: "サイトを見守る", 設定: "画像・バックアップ・メンバー" };
 function renderHome() {
   const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
   const ready = allReady() && !TABLES.some(k => !seeded(k));
+  const ps = ready ? TABLES.map(k => [k, pubState(k)]) : [], nmid = ps.filter(([, p]) => p.cls !== "ok").length;
+  const card = k => `<button class="ahm" data-atgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</b><small>${esc(AHD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
   AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>ADMIN</small>管理画面ホーム</h2></div>
-  <section class="ahcard"><h3>公開サイト</h3><div class="ghpubwrap">${ghStatusHtml() || '<span class="count">確認中…</span>'}</div>
-  ${ready ? `<div class="ahpub">${TABLES.map(k => { const p = pubState(k); return `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b><span>${T[k].rows.size}件</span><span class="mb ${p.cls}">${p.t}</span></button>`; }).join("")}</div><p class="count" style="margin:6px 0 0">保存すると管理画面にはすぐ、公開サイトには数分で反映されます。表を押すとその表の編集へ。</p>` : `<div id="adstatus">${statusBarRaw()}</div>`}</section>
-  <section class="ahcard"><h3>メニュー</h3>${ATAB_GROUPS.map(([g, ks]) => `<p class="atmg">${g}</p><div class="atmgrid">${ks.filter(k => L[k] && k !== "home").map(k => `<button data-atgo="${k}">${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")}</div>`).join("")}</section>
-  <section class="ahcard ahme"><h3>ログイン中</h3><div class="ahwho">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}<b>${esc(meName())}</b><span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span><small>${esc(me())}</small></div><div class="row2"><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></section>`;
+  <details class="ahcard ahpubd"${TOPOPEN.pub ? " open" : ""}><summary><b>公開サイト</b>${ready ? (nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`) : ""}<span class="ahgh">${ghStatusHtml() || ""}</span><span class="ahopen">表ごと ▾</span></summary>
+  ${ready ? `<div class="ahpub">${ps.map(([k, p]) => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b><span>${T[k].rows.size}件</span><span class="mb ${p.cls}">${p.t}</span></button>`).join("")}</div><p class="count" style="margin:6px 0 0">保存すると管理画面にはすぐ、公開サイトには数分で反映されます。表を押すとその表の編集へ。</p>` : `<div id="adstatus">${statusBarRaw()}</div>`}</details>
+  ${ATAB_GROUPS.map(([g, ks]) => `<section class="ahgrp"><h3>${g}<small>${AHG[g] || ""}</small></h3><div class="ahms">${ks.filter(k => L[k] && k !== "home").map(card).join("")}</div></section>`).join("")}
+  <section class="ahcard ahme"><div class="ahwho">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ahmi">${window.svgI ? svgI("user") : ""}</span>`}<span class="ahmt"><b>${esc(meName())} <span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></b><small>${esc(me())}</small></span></div><div class="row2"><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></section>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-atgo],[data-ahgo]"); if (!b || !AM.contains(b) && !b.closest(".ghpubwrap")) return;
@@ -3159,7 +3164,16 @@ function injectStyle() {
 .atmgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.atmgrid .nbadge{position:absolute;top:3px;right:4px}
 .ahcard{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px;margin:0 0 12px}.ahcard>h3{margin:0 0 8px;font-size:15px}
 .ahpub{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.ahpub button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.ahpub button b{flex:1;white-space:nowrap}.ahpub button .mb{flex-basis:100%;text-align:center}.ahpub button span:not(.mb){color:var(--muted);font-size:12px}
-.ahwho{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ahwho img{width:28px;height:28px;border-radius:50%}.ahwho small{flex-basis:100%;color:var(--muted)}
+.ahwho{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ahwho img{width:40px;height:40px;border-radius:50%}
+.ahpubd>summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}.ahpubd>summary::-webkit-details-marker{display:none}.ahpubd>summary>b{font-size:15px}.ahgh .ghpub{margin:0}.ahopen{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-ink)}.ahpubd[open] .ahopen{opacity:.6}
+.ahgrp{margin:0 0 14px}.ahgrp>h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px;color:#14294f}.ahgrp>h3 small{font-size:12px;font-weight:600;color:#14294f;opacity:.75}
+.ahms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));background:#14294f;box-shadow:var(--shadow)}
+.ahm{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative}.ahm:hover{background:rgba(255,255,255,.06)}
+.ahmi{flex:none;width:38px;height:38px;display:grid;place-items:center;background:linear-gradient(135deg,#1e7bff,#29b6ff);color:#fff}.ahmi .ico{width:20px;height:20px}
+.ahwho .ahmi{border-radius:50%}
+.ahmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ahmt b{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}.ahm .ahmt small{font-size:11.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahme .ahmt small{color:var(--muted)}
+.ahmgo{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#14294f;display:grid;place-items:center;font-weight:900;font-size:15px}
+.ahm .nbadge{position:static}
 .ahcard .atmgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .edmore{position:relative;display:inline-block}.edmore>summary{list-style:none;cursor:pointer}.edmore>summary::-webkit-details-marker{display:none}.edmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:max-content}.edmenu .btn{justify-content:flex-start;white-space:nowrap}
 .admtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.admtop .ghpubwrap{flex:1;min-width:0;margin:0}
