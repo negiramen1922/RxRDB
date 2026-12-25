@@ -169,6 +169,10 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .bltop .attr{font-size:11px;padding:1px 7px}
 .blnm{font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blef{font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blef.pos{color:var(--good)}.blef.neg{color:var(--bad)}.blef:before{content:"・"}
+.blst{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.blst i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:#fdecec;color:#b03a3a}.blst i.ok{background:#e6f4ec;color:#1f7a45}
+.stcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:4px 0 16px}
+.stc{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow);font:inherit;color:inherit;cursor:pointer;position:relative}
+.stc b{font-size:15px;padding-right:40px}.stc .stsub{font-size:12px;color:var(--muted)}.stc .stn{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;color:#1f5fc9}.stc small{font-size:11.5px;color:var(--muted)}
 .blgo{flex:0 0 auto;align-self:center;font-size:22px;color:#8aa0c4;padding:0 2px}
 .pscard2{display:flex;flex-direction:column;gap:7px;text-align:left;border:1px solid var(--line);border-left:3px solid var(--accent);background:#fff;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;width:100%;box-shadow:0 1px 3px rgba(13,59,140,.08)}
 .pst2{display:flex;gap:8px;align-items:flex-start}.pst2 b{flex:1;font-size:15px;line-height:1.4}.pslk{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:800;color:#e0457b}.pslk svg{width:15px;height:15px}
@@ -2652,7 +2656,7 @@ function renderBabel(){
   /* 1階層＝1枚のカード（横スクロールなし）。上が新しい階層 */
   let h=`<div class="toolbar"><h2><small>FLOOR LIST</small>バベル一覧</h2>${typeSeg()}<input class="search" id="bq" placeholder="ボス名・効果で検索" value="${esc(st.q)}"></div>`;
   h+=list.length?`<div class="blcards">${list.slice().reverse().map(f=>{const bi=BOSS[f.bossId]||BOSSF[f.bossId];const ls=f.lines.filter(l=>!l.sec&&l.pol).slice(0,2);const c=Object.keys(place(f.key)).length;
-    return `<button class="blc" data-floor="${esc(f.key)}" data-go="1"><span class="blimg">${bi?`<img src="${encU(bi)}" alt="" loading="lazy">`:`<span class="noth">${esc([...(f.boss||"?")][0])}</span>`}</span><span class="blb"><span class="bltop"><b class="bldp">DEEP<i>${esc(f.floor)}</i></b>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>`:""}</span><b class="blnm">${esc(f.boss||"（ボス未登録）")}</b>${ls.map(l=>`<span class="blef ${l.pol>0?"pos":"neg"}">${esc(l.text)}</span>`).join("")}</span><span class="blgo">›</span></button>`;}).join("")}</div>`:'<div class="empty"><h2>該当する階層がありません</h2></div>';
+    return `<button class="blc" data-floor="${esc(f.key)}" data-go="1"><span class="blimg">${bi?`<img src="${encU(bi)}" alt="" loading="lazy">`:`<span class="noth">${esc([...(f.boss||"?")][0])}</span>`}</span><span class="blb"><span class="bltop"><b class="bldp">DEEP<i>${esc(f.floor)}</i></b>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>`:""}</span><b class="blnm">${esc(f.boss||"（ボス未登録）")}</b>${ls.map(l=>`<span class="blef ${l.pol>0?"pos":"neg"}">${esc(l.text)}</span>`).join("")}${MODE==="admin"?`<span class="blst"><i class="${c?"ok":""}">Tier ${c?c+"人":"未作成"}</i><i class="${(TEAMS[f.key]||[]).length?"ok":""}">編成例 ${(TEAMS[f.key]||[]).length}</i><i class="${(f.waves||[]).length?"ok":""}">WAVE ${(f.waves||[]).length||"なし"}</i>${f.point?"":"<i>コツなし</i>"}</span>`:""}</span><span class="blgo">›</span></button>`;}).join("")}</div>`:'<div class="empty"><h2>該当する階層がありません</h2></div>';
   main.innerHTML=h;
   const bq=document.getElementById("bq");
   liveInput(bq,()=>{st.q=bq.value;const p=bq.selectionStart;renderBabel();const n=document.getElementById("bq");n.focus();n.setSelectionRange(p,p);});
