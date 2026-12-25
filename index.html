@@ -179,6 +179,17 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
 .flwrap .fhero .floorbtn[aria-current="true"]{background:#fff;color:#0b4fb3;border-color:#fff}.flwrap .fhero .floorbtn[aria-current="true"] b,.flwrap .fhero .floorbtn[aria-current="true"] small{color:#0b4fb3}
 .flwrap .fhero .floorbtn{flex:0 0 auto;min-width:52px;background:rgba(6,20,50,.45);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:none;backdrop-filter:none}
 .fhty{font-size:12px;color:#cfe3ff;font-weight:700;letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+/* PC（幅1200px以上・マウス）：左に階層の一覧、右に階層の中身（スマホと同じ部品）。スマホ・タブレットは一覧 → 階層 */
+.flside{display:none}
+@media (min-width:1200px) and (pointer:fine){
+  .tierwrap.flwrap{grid-template-columns:340px minmax(0,1fr)!important;gap:18px}
+  .flside{display:flex;flex-direction:column;gap:10px;position:sticky;top:72px;max-height:calc(100vh - 84px)}
+  .flside .seg{display:flex}.flside .seg button{flex:1;padding:8px 4px;font-size:12px}
+  .flsl{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 6px 12px 2px;scrollbar-width:thin}
+  .flsl .blc{padding:8px}.flsl .blimg{width:58px;height:58px}.flsl .blef:nth-of-type(n+2){display:none}
+  .flsl .blc.on{outline:3px solid #fff;background:#e8f3ff}
+  .flwrap .fhero .fhtop2,.flwrap .fhero .fhfloors{display:none!important}.flwrap .fhero{padding-top:0}
+}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2074,7 +2085,7 @@ document.addEventListener("click",e=>{
   addEventListener("pointerup",()=>{if(!el)return;const f=el;el=null;if(!moved)return;f.dataset.drag="1";setTimeout(()=>delete f.dataset.drag,0);
     let vv=v*16;const step=()=>{if(Math.abs(vv)<.4)return;f.scrollLeft+=vv;vv*=.95;raf=requestAnimationFrame(step);};step();});
   document.addEventListener("click",e=>{const f=e.target.closest("[data-drag]");if(f){e.stopPropagation();e.preventDefault();}},true);})();
-function floorIntoView(){main.querySelectorAll('.floorbtn[aria-current="true"],.slbtn[aria-current="true"]').forEach(b=>{const fs=b.closest(".floors,.slstrip");if(!fs||!fs.offsetParent||fs.scrollWidth<=fs.clientWidth)return;
+function floorIntoView(){const sl=main.querySelector(".flsl"),on=sl&&sl.querySelector(".blc.on");if(on&&sl.offsetParent){const r=on.getBoundingClientRect(),q=sl.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)sl.scrollTop+=r.top-q.top-(q.height-r.height)/2;}main.querySelectorAll('.floorbtn[aria-current="true"],.slbtn[aria-current="true"]').forEach(b=>{const fs=b.closest(".floors,.slstrip");if(!fs||!fs.offsetParent||fs.scrollWidth<=fs.clientWidth)return;
   const r=b.getBoundingClientRect(),q=fs.getBoundingClientRect();if(r.left<q.left||r.right>q.right)fs.scrollLeft+=r.left-q.left-(q.width-r.width)/2;});}
 /* ---------- Tier表の絞り込み（Tier表と未配置の両方にかかる） ---------- */
 /* アナザーバベル・バベルリビルドは使える騎士団が決まっているので、使えないキャラは Tier表・未配置から自動で外す（騎士団が未登録のキャラは残す） */
@@ -2528,7 +2539,7 @@ function renderTier(){
   const fl=FLOORS.filter(x=>x.type===S.curType&&!x.seal).slice().reverse();
   const fbs=fl.map(x=>{const c=Object.keys(place(x.key)).length;return `<button class="floorbtn" data-floor="${esc(x.key)}" aria-current="${x.key===f.key}" aria-label="${esc(x.floor)}階"><b>${esc(x.floor)}</b>${c?`<small>${c}</small>`:""}</button>`;}).join("");
   const PUB=MODE!=="admin";
-  h+=PUB?`<div class="tierwrap flwrap"><section>`:`<div class="tierwrap"><aside class="tower" aria-label="階層">${typeSeg()}<div class="spire"></div><div class="floors">${fbs}</div><div class="base"></div></aside><section>`;
+  h+=PUB?`<div class="tierwrap flwrap"><aside class="flside" aria-label="階層一覧">${typeSeg()}<div class="flsl">${fl.map(x=>blCard(x,x.key===f.key)).join("")}</div></aside><section>`:`<div class="tierwrap"><aside class="tower" aria-label="階層">${typeSeg()}<div class="spire"></div><div class="floors">${fbs}</div><div class="base"></div></aside><section>`;
   /* 公開サイトは 一覧 → 階層 の流れ（左の塔は出さず、絵の左上に「‹ 階層一覧」、下に階層ボタン） */
   /* 階層の見出し：ボスの絵を大きく（案D）。スマホは種類の切り替えと階層ボタンを絵に重ねる */
   const bimg=BOSSF[f.bossId]||BOSS[f.bossId];
@@ -2675,6 +2686,9 @@ function renderChars(){
 }
 
 /* ---------- babel table ---------- */
+/* バベル一覧の1枚（一覧と PC の階層ページの左の一覧で使う） */
+function blCard(f,cur){const bi=BOSS[f.bossId]||BOSSF[f.bossId];const ls=f.lines.filter(l=>!l.sec&&l.pol).slice(0,2);const c=Object.keys(place(f.key)).length;
+    return `<button class="blc${cur?" on":""}" data-floor="${esc(f.key)}" data-go="1"><span class="blimg">${bi?`<img src="${encU(bi)}" alt="" loading="lazy">`:`<span class="noth">${esc([...(f.boss||"?")][0])}</span>`}</span><span class="blb"><span class="bltop"><b class="bldp">DEEP<i>${esc(f.floor)}</i></b>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>`:""}</span><b class="blnm">${esc(f.boss||"（ボス未登録）")}</b>${ls.map(l=>`<span class="blef ${l.pol>0?"pos":"neg"}">${esc(l.text)}</span>`).join("")}${MODE==="admin"?`<span class="blst"><i class="${c?"ok":""}">Tier ${c?c+"人":"未作成"}</i><i class="${(TEAMS[f.key]||[]).length?"ok":""}">編成例 ${(TEAMS[f.key]||[]).length}</i><i class="${(f.waves||[]).length?"ok":""}">WAVE ${(f.waves||[]).length||"なし"}</i>${f.point?"":"<i>コツなし</i>"}</span>`:""}</span><span class="blgo">›</span></button>`;}
 function renderBabel(){
   if(!FLOORS.length){main.innerHTML=emptyBlock("babel");return;}
   const st=tstate.babel;
@@ -2682,8 +2696,7 @@ function renderBabel(){
   if(st.q){const q=st.q;list=list.filter(f=>khit(f.boss+f.eff+f.point+f.comment,q));}
   /* 1階層＝1枚のカード（横スクロールなし）。上が新しい階層 */
   let h=`<div class="toolbar"><h2><small>FLOOR LIST</small>バベル一覧</h2>${typeSeg()}<input class="search" id="bq" placeholder="ボス名・効果で検索" value="${esc(st.q)}"></div>`;
-  h+=list.length?`<div class="blcards">${list.slice().reverse().map(f=>{const bi=BOSS[f.bossId]||BOSSF[f.bossId];const ls=f.lines.filter(l=>!l.sec&&l.pol).slice(0,2);const c=Object.keys(place(f.key)).length;
-    return `<button class="blc" data-floor="${esc(f.key)}" data-go="1"><span class="blimg">${bi?`<img src="${encU(bi)}" alt="" loading="lazy">`:`<span class="noth">${esc([...(f.boss||"?")][0])}</span>`}</span><span class="blb"><span class="bltop"><b class="bldp">DEEP<i>${esc(f.floor)}</i></b>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>`:""}</span><b class="blnm">${esc(f.boss||"（ボス未登録）")}</b>${ls.map(l=>`<span class="blef ${l.pol>0?"pos":"neg"}">${esc(l.text)}</span>`).join("")}${MODE==="admin"?`<span class="blst"><i class="${c?"ok":""}">Tier ${c?c+"人":"未作成"}</i><i class="${(TEAMS[f.key]||[]).length?"ok":""}">編成例 ${(TEAMS[f.key]||[]).length}</i><i class="${(f.waves||[]).length?"ok":""}">WAVE ${(f.waves||[]).length||"なし"}</i>${f.point?"":"<i>コツなし</i>"}</span>`:""}</span><span class="blgo">›</span></button>`;}).join("")}</div>`:'<div class="empty"><h2>該当する階層がありません</h2></div>';
+  h+=list.length?`<div class="blcards">${list.slice().reverse().map(f=>blCard(f)).join("")}</div>`:'<div class="empty"><h2>該当する階層がありません</h2></div>';
   main.innerHTML=h;
   const bq=document.getElementById("bq");
   liveInput(bq,()=>{st.q=bq.value;const p=bq.selectionStart;renderBabel();const n=document.getElementById("bq");n.focus();n.setSelectionRange(p,p);});
