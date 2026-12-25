@@ -620,7 +620,9 @@ function renderAdmin(soft) {
 // 管理画面のホーム：公開の状態（たたむ）・メニュー（カード）・ログイン中の人
 const AHI = { edit: "pen", tier: "tier", todo: "check", news: "mail", tips: "info", guide: "hand", fb: "chat", posts: "team", test: "check", ownst: "heart", stats: "eye", log: "refresh", img: "camera", io: "rows", members: "user" };
 const AHD = { edit: "キャラ・スクリプト・バベルなどの表を直す", tier: "運営Tier表を並べる", todo: "まだ入っていないデータを見る", news: "公開サイトのお知らせを書く", tips: "Tips の記事を書く・公開する", guide: "使い方ガイドと Q&A を直す", fb: "届いた不具合・ご要望に対応する", posts: "みんなの攻略の通報・非表示", test: "テスターの記録とチェック項目", ownst: "みんなの所持率を集計する", stats: "過去のアクセス数", log: "変更の記録・元に戻す", img: "画像を入れる・切り抜き位置", io: "スプレッドシート・data/*.json", members: "編集できる人を招待する" };
-const AHG = { 入力: "データを入れる", 運営: "サイトを見守る", 設定: "画像・バックアップ・メンバー" };
+const AHTI = { chars: "user", scripts: "grid", swords: "pen", babel: "tier", seals: "pin", people: "team", styles: "rows", bosses: "warn", events: "cal", options: "filter" };
+const AHTD = { chars: "キャラのステータス・スキル・画像", scripts: "スクリプトの効果・ステータス", swords: "魔剣の効果・入手方法", babel: "階層のボス・解析データ・編成例", seals: "封印戦のステージ効果", people: "騎士のプロフィール・立ち絵", styles: "スタイルの名前・略称", bosses: "ボスの名前・説明・絵", events: "イベントの日付・実装キャラ", options: "プルダウンの選択肢・アイコン" };
+const AHG = { 入力: "Tier表・お知らせ・記事", 運営: "サイトを見守る", 設定: "画像・バックアップ・メンバー" };
 // ホームの「すぐ開く」：名前で探して編集・バベルの最新階層（データ／Tier表）・表ごとの一覧
 const AHQ_K = ["chars", "scripts", "babel", "people", "swords", "events", "bosses", "seals", "styles"];
 const qn = x => String(x || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, "");
@@ -629,11 +631,8 @@ function quickHtml() {
   T.babel.rows.forEach((r, id) => { const c = r.c || {}; const t = c["バベル種類"] || "バベル", n = parseFloat(c["階層"]); if (!isFinite(n)) return; const o = bt.find(x => x.t === t); if (!o) bt.push({ t, n, id, c }); else if (n > o.n) Object.assign(o, { n, id, c }); });
   const order = (R.TYPES || []); bt.sort((a, b) => (order.indexOf(a.t) + 99 * (order.indexOf(a.t) < 0)) - (order.indexOf(b.t) + 99 * (order.indexOf(b.t) < 0)));
   const face = c => { const u = R.BOSS && R.BOSS[bossId(c["ボス"]) || c["ボス"]]; return u ? `<img src="${esc(u)}" alt="">` : `<span class="flnum">${esc(c["階層"] || "")}</span>`; };
-  return `<section class="ahgrp ahquick"><h3>すぐ開く<small>名前で探して、そのまま編集</small></h3>
+  return `<section class="ahgrp ahquick"><h3>探して開く<small>名前で探して、そのまま編集</small></h3>
   <div class="ahsearch"><input id="ahq" type="search" placeholder="キャラ・スクリプト・階層・騎士・イベントなどの名前" autocomplete="off" value="${esc(AHQ.q)}"><div id="ahres">${ahqRes()}</div></div>
-  <p class="ahsub">表から選ぶ（＋で新しく追加）</p><div class="ahtbl">${EDORDER.map(k => `<div class="aht"><button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b>${k === "options" ? "" : `<span>${T[k] ? T[k].rows.size : 0}</span>`}</button>${k === "options" ? "" : `<button class="ahadd" data-ahnew="${k}" aria-label="${esc(TLABEL[k])}を追加" title="${esc(TLABEL[k])}を追加">＋</button>`}</div>`).join("")}</div>
-  <p class="ahsub">バベルの最新の階層</p><div class="ahbab">${bt.map(b => `<div class="ahbc"><span class="ahbf">${face(b.c)}</span><span class="ahmt"><small>${esc(b.t)}</small><b>DEEP ${esc(b.c["階層"])}</b><small>${esc(bossName(b.c["ボス"]) || "")}</small></span><span class="ahbb"><button class="btn small" data-ahrow="babel|${esc(b.id)}">データ</button><button class="btn small" data-ahtier="${esc(b.t + "|" + b.c["階層"])}">Tier表</button></span></div>`).join("")}
-  </div>
 </section>`;
 }
 const AHQ = { q: "" };
@@ -657,11 +656,13 @@ function renderHome() {
   const ready = allReady() && !TABLES.some(k => !seeded(k));
   const ps = ready ? TABLES.map(k => [k, pubState(k)]) : [], nmid = ps.filter(([, p]) => p.cls !== "ok").length;
   const card = k => `<button class="ahm" data-atgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</b><small>${esc(AHD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
+  const tcard = k => `<button class="ahm" data-ahgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHTI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(TLABEL[k])}${k !== "options" && T[k] ? `<span class="ahcnt">${T[k].rows.size}件</span>` : ""}</b><small>${esc(AHTD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
   AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>ADMIN</small>管理画面ホーム</h2></div>
   <details class="ahcard ahpubd"${TOPOPEN.pub ? " open" : ""}><summary><b>公開サイト</b>${ready ? (nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`) : ""}<span class="ahgh">${ghStatusHtml() || ""}</span><span class="ahopen">表ごと ▾</span></summary>
   ${ready ? `<div class="ahpub">${ps.map(([k, p]) => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b><span>${T[k].rows.size}件</span><span class="mb ${p.cls}">${p.t}</span></button>`).join("")}</div><p class="count" style="margin:6px 0 0">保存すると管理画面にはすぐ、公開サイトには数分で反映されます。表を押すとその表の編集へ。</p>` : `<div id="adstatus">${statusBarRaw()}</div>`}</details>
   ${ready ? quickHtml() : ""}
-  ${ATAB_GROUPS.map(([g, ks]) => `<section class="ahgrp"><h3>${g}<small>${AHG[g] || ""}</small></h3><div class="ahms">${ks.filter(k => L[k] && k !== "home").map(card).join("")}</div></section>`).join("")}
+  <section class="ahgrp"><h3>データ<small>表ごとに一覧を開く</small></h3><div class="ahms">${EDORDER.map(tcard).join("")}</div></section>
+  ${ATAB_GROUPS.map(([g, ks]) => `<section class="ahgrp"><h3>${g}<small>${AHG[g] || ""}</small></h3><div class="ahms">${ks.filter(k => L[k] && k !== "home" && k !== "edit").map(card).join("")}</div></section>`).join("")}
   <section class="ahcard ahme"><div class="ahwho">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ahmi">${window.svgI ? svgI("user") : ""}</span>`}<span class="ahmt"><b>${esc(meName())} <span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></b><small>${esc(me())}</small></span></div><div class="row2"><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></section>`;
 }
 document.addEventListener("click", e => {
@@ -3213,7 +3214,7 @@ function injectStyle() {
 .ahwho .ahmi{border-radius:50%}
 .ahmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ahmt b{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}.ahm .ahmt small{font-size:11.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahme .ahmt small{color:var(--muted)}
 .ahmgo{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#14294f;display:grid;place-items:center;font-weight:900;font-size:15px}
-.ahm .nbadge{position:static}
+.ahm .nbadge{position:static}.ahcnt{font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
 .ahcard .atmgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .edmore{position:relative;display:inline-block}.edmore>summary{list-style:none;cursor:pointer}.edmore>summary::-webkit-details-marker{display:none}.edmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:max-content}.edmenu .btn{justify-content:flex-start;white-space:nowrap}
 .admtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.admtop .ghpubwrap{flex:1;min-width:0;margin:0}
