@@ -185,7 +185,7 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .tierwrap.flwrap{grid-template-columns:340px minmax(0,1fr)!important;gap:18px}
   .flside{display:flex;flex-direction:column;gap:10px;position:sticky;top:72px;max-height:calc(100vh - 84px)}
   .flside .seg{display:flex}.flside .seg button{flex:1;padding:8px 4px;font-size:12px}
-  .flsl{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 6px 12px 2px;scrollbar-width:thin}
+  .flsl{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 6px 12px 2px;scrollbar-width:thin}
   .flsl .blc{padding:8px}.flsl .blimg{width:58px;height:58px}.flsl .blef:nth-of-type(n+2){display:none}
   .flsl .blc.on{outline:3px solid #fff;background:#e8f3ff}
   .flwrap .fhero .fhtop2,.flwrap .fhero .fhfloors{display:none!important}.flwrap .fhero{padding-top:0}
@@ -258,7 +258,8 @@ main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
   .pgwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
   .pgside{display:flex;flex-direction:column;gap:8px;position:sticky;top:72px;max-height:calc(100vh - 84px)}
   .pgsh{display:flex;align-items:center;gap:8px}.pgsh .cpback{margin:0!important;width:auto!important}.pgsh small{margin-left:auto;color:#14294f;font-weight:700;font-size:12px}
-  .pgsl{overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:2px 6px 12px 2px;scrollbar-width:thin}
+  .pgsl{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:2px 6px 12px 2px;scrollbar-width:thin}
+  .pgq{width:100%;height:38px!important;flex:none;font-size:14px}.pgside>*{flex:none}.pgside>.pgsl{flex:0 1 auto;min-height:0}.pgtools{display:flex;gap:6px;align-items:center}.pgtools .sortbtn{flex:1;min-width:0}.pgtools .sortbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgnone{color:#14294f;font-size:13px;margin:8px 4px}
   .psi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:var(--panel);box-shadow:var(--shadow);padding:6px 10px 6px 6px;cursor:pointer;min-height:56px}
   .psi:hover{background:#f3f8ff}.psi.on{outline:3px solid #fff;background:#e8f3ff;box-shadow:inset 4px 0 0 var(--accent),var(--shadow)}
   .psi>img,.psnoth{width:44px;height:44px;flex:none;object-fit:cover;background:#0b2258}
@@ -2781,6 +2782,7 @@ function badge(t){const i=TIERS.indexOf(t);return `<span class="badge" style="ba
 /* ---------- chars table ---------- */
 const CORE=["キャラ名","騎士団","階級","スタイル","ロール","属性","ダメージタイプ","実装日","完凸 HP","完凸 攻撃力","攻撃速度","初期コスト","スキル名","スキルクールタイム","BLADE名","BLADEゲージ","特性名称"];
 function renderChars(){
+  if(tab==="char"&&CHMAP[PGID]){render();return;}
   const d=data("chars");if(!d.rows.length){main.innerHTML=emptyBlock("chars");return;}
   const st=tstate.chars;
   let cols=st.all?d.headers.map((_,i)=>i):CORE.map(n=>d.headers.indexOf(n)).filter(i=>i>=0);
@@ -2823,6 +2825,7 @@ function renderBabel(){
 /* ---------- scripts ---------- */
 const SCORE=["名前","レアリティ","ロール","実装日","Lv200 HP","完凸 HP","Lv200 攻撃力","完凸 攻撃力","スキル1効果","条件2","スキル2効果","条件3","スキル3効果"];
 function renderScripts(){
+  if(tab==="script"&&scOf(PGID)){render();return;}
   const d=data("scripts");const st=tstate.scripts;
   if(!d.rows.length){main.innerHTML=emptyBlock("scripts");return;}
   const cols=SCORE.map(n=>d.headers.indexOf(n)).filter(i=>i>=0);const C=cols.length?cols:d.headers.map((_,i)=>i);
@@ -3455,9 +3458,15 @@ function pgSideList(){const lz=(u,cls)=>u?`<img src="${encU(u)}" alt="" loading=
   if(tab==="sword"){const l=SWORDS.filter(x=>!SWF.q||khit(x.name+" "+x.yomi+" "+x.main+" "+x.sub+" "+x.get,SWF.q));const cur=(SWMAP[PGID]||SWORDS.find(y=>y.name===PGID)||{}).id;
     return {t:"魔剣",cur,items:l.map(x=>({id:x.id,h:`<button class="psi" data-sword="${x.i}">${lz(SWD[x.id]||SWDF[x.id],"psw")}<span><b>${esc(x.name)}</b><small>${esc(((x.main||"").split("\n").find(t=>t.trim()&&!/^最大侵食率/.test(t))||"").trim())}</small></span></button>`}))};}
   return null;}
+const PGSQ={char:()=>tstate.chars,script:()=>tstate.scripts,event:()=>EVF,knight:()=>KNFL,sword:()=>SWF};
+function pgSideItems(L){return L.items.length?L.items.map(x=>x.id===L.cur?x.h.replace('class="psi','class="psi on'):x.h).join(""):`<p class="pgnone">該当なし</p>`;}
 function pgSideWrap(){const L=pgSideList();if(!L)return;
-  const toList=!CPBACK||CPBACK.tab===PGTABS[tab];
-  main.innerHTML=`<div class="pgwrap${toList?" tolist":""}"><aside class="pgside" aria-label="${esc(L.t)}"><div class="pgsh"><button class="cpback" data-gosub="${PGTABS[tab]}">‹ ${esc(L.t)}</button><small>${L.items.length}件</small></div><div class="pgsl">${L.items.map(x=>x.id===L.cur?x.h.replace('class="psi','class="psi on'):x.h).join("")}</div></aside><section class="pgmain">${main.innerHTML}</section></div>`;
+  const toList=!CPBACK||CPBACK.tab===PGTABS[tab];const st=PGSQ[tab]();
+  const tools=tab==="char"?`${cfBar("chars").btn}${sortBar("chars")}`:tab==="script"?`<button class="btn primary small cfbtn" data-sfopen>${svgI("filter")} 絞り込み${sfActive().length?` <b>${sfActive().length}</b>`:""}</button>${sortBar("scripts")}`:"";
+  main.innerHTML=`<div class="pgwrap${toList?" tolist":""}"><aside class="pgside" aria-label="${esc(L.t)}"><div class="pgsh"><button class="cpback" data-gosub="home">‹ ホーム</button><small class="pgcnt">${L.t} ${L.items.length}件</small></div>
+    <input class="search pgq" id="pgq" placeholder="${esc(L.t)}をさがす" value="${esc(st.q||"")}">${tools?`<div class="pgtools">${tools}</div>`:""}
+    <div class="pgsl">${pgSideItems(L)}</div></aside><section class="pgmain">${main.innerHTML}</section></div>`;
+  const qi=document.getElementById("pgq");liveInput(qi,()=>{PGSQ[tab]().q=qi.value;const M=pgSideList();main.querySelector(".pgsl").innerHTML=pgSideItems(M);main.querySelector(".pgcnt").textContent=`${M.t} ${M.items.length}件`;});
   requestAnimationFrame(()=>{const sl=main.querySelector(".pgsl"),on=sl&&sl.querySelector(".psi.on");if(on&&sl.offsetParent)sl.scrollTop=on.offsetTop-sl.offsetTop-sl.clientHeight/2+on.offsetHeight/2;});}
 function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
