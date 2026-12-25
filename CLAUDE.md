@@ -72,6 +72,7 @@
 - `images/` … Web用に縮小した画像。サムネイルは 176px 正方形 webp。画像の置き場はここだけ（新しい画像は管理画面「画像」から入れる）。Discord の bot（negiramen1922/RxRDBbot）も data/all.json・data/images.json とこの画像を URL で読む。最初に取り込んだ元画像（RxRDBbot/images）は bot のリポジトリから削除済み（必要なら RxRDBbot のコミット `0ad147dfb5bec80afe3c8d3fc6ae6dc0c3a070b3` から取り出せる）。
 
 - 試験用の画面 `rxrwiki.com/test/`（作業中のブランチの画面をオーナーが実機で試す）：`python3 tools/make-test.py <main を checkout したフォルダ>` で main に `test/`（index.html に `<base href="/">`・noindex、js は test/js に写す）を作って main に push する。データ・画像・ログイン・端末の記録は本番と同じ。robots.txt で /test/ を除外。
+- 画面の仕様書 `rxrwiki.com/test/spec/`（テスターがバグか仕様かを見分ける。ページごとに見本のスクショ・要素とボタン・OKの条件・直す予定のこと）：`python3 tools/spec/make.py` で `tools/spec/index.html` を作る（中身は make.py の COMMON/PAGES/KNOWN。スクショは `tools/spec/img/*.webp`＝スマホの幅で撮って横540px）。make-test.py が test/spec/ に写す。画面を変えたら仕様書と画像も直す。
 
 ## Firebase（プロジェクト my-log-vh3o3b / 表示名 RxRbabelDB、Spark プラン）
 - データの正本は Firestore。`tables/{chars|scripts|babel|teams|seals|people|styles|bosses|events}`（headers）＋ `tables/{k}/rows/{id}`（`c`=列名→値, `o`=並び順, `t`, `by`, `rev`）。
