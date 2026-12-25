@@ -193,7 +193,7 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .flwrap .fhero{background:linear-gradient(100deg,#06122e 0%,#0b2a6b 55%,#123f8f 100%)}
   .flwrap .fhero .fhbg{display:none}
   .flwrap .fhero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
-  .flwrap .fhero .fhimg{max-width:46%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+  .flwrap .fhero .fhimg{top:16px;right:24px;height:calc(100% - 32px);width:auto;max-width:42%;aspect-ratio:1;object-fit:cover;object-position:center 22%;-webkit-mask-image:none;mask-image:none;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);background:#0b2258}
 }
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
