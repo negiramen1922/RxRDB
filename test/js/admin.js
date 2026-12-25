@@ -560,15 +560,20 @@ NAV.addEventListener("click", e => {
 function renderAll() { renderNav(); renderAdmin(false); }
 let softT = null;
 function softRender() { if (!S.open) return; if (document.activeElement && document.activeElement.id === "myname") return; clearTimeout(softT); softT = setTimeout(() => renderAdmin(true), 80); }
+// 上の「名前」「データ」の開いた状態（管理画面は描き直しが多いので覚えておく）
+const TOPOPEN = { who: false, pub: false };
+document.addEventListener("toggle", e => { const d = e.target; if (!(d instanceof HTMLDetailsElement)) return; if (d.classList.contains("whoami")) TOPOPEN.who = d.open; else if (d.classList.contains("pubbox")) TOPOPEN.pub = d.open; }, true);
+document.addEventListener("click", e => { if (TOPOPEN.who && !e.target.closest(".whoami")) { const d = document.querySelector(".whoami[open]"); if (d) d.open = false; } });
 function userBar() {
-  return rulesWarn() + `<div class="ghpubwrap">${ghStatusHtml()}</div><div class="whoami">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}<span><b>${esc(meName())}</b> <small>${esc(me())}</small></span><span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div>${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`;
+  return rulesWarn() + `<div class="admtop"><div class="ghpubwrap">${ghStatusHtml()}</div><details class="whoami"${TOPOPEN.who ? " open" : ""}><summary>${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}<b>${esc(meName())}</b><span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></summary><div class="whomenu"><small>${esc(me())}</small><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></details></div>${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`;
 }
 function rulesWarn() { return S.rulesOld ? `<div class="astatus warn conflict"><b>Firestore のルールが古いままのため、保存ができません。</b>Firebase コンソール → Firestore Database → ルール に、<a href="https://github.com/negiramen1922/RxRDB/blob/main/firestore.rules" target="_blank" rel="noopener">最新の firestore.rules</a> を丸ごと貼り付けて「公開」し、このページを再読み込みしてください。</div>` : ""; }
 function statusBar() {
   if (!allReady()) return `<div class="astatus">データを読み込んでいます…</div>`;
   const notSeeded = TABLES.filter(k => !seeded(k));
   if (notSeeded.length) return `<div class="astatus warn">まだ取り込んでいないデータがあります（${notSeeded.map(k => TLABEL[k]).join("・")}）。<button class="btn small primary" data-a="seed" ${SEEDING ? "disabled" : ""}>${SEEDING ? "登録中…" : "今のデータを取り込む"}</button></div>`;
-  return `<div class="astatus ok pubrow">${TABLES.map(k => { const p = pubState(k); return `<span>${TLABEL[k]} ${T[k].rows.size}件 <span class="mb ${p.cls}">${p.t}</span></span>`; }).join("")}<span class="count">保存すると管理画面にはすぐ、公開サイトには数分で反映されます</span></div>`;
+  const ps = TABLES.map(k => pubState(k)), nmid = ps.filter(p => p.cls !== "ok").length;
+  return `<details class="astatus ok pubbox"${TOPOPEN.pub ? " open" : ""}><summary>データ ${nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`}<span class="count">表ごとの件数</span></summary><div class="pubrow">${TABLES.map((k, i) => { const p = ps[i]; return `<span>${TLABEL[k]} ${T[k].rows.size}件 <span class="mb ${p.cls}">${p.t}</span></span>`; }).join("")}<span class="count">保存すると管理画面にはすぐ、公開サイトには数分で反映されます</span></div></details>`;
 }
 function renderAdmin(soft) {
   if (!S.open) return;
@@ -3108,7 +3113,12 @@ function injectStyle() {
   const s = document.createElement("style"); s.id = "adminCss";
   s.textContent = `
 .ghpubwrap{margin-bottom:6px;font-size:12.5px}.ghpub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 10px;border-radius:3px;background:var(--soft)}.ghpub.ok{color:#1a7f4b}.ghpub.mid{color:#a46800;background:#fff4dc}.ghpub.warn{color:#c0392b;background:#fdecea}.ghpub .btn{padding:2px 8px;font-size:12px}
-.whoami{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13.5px;flex-wrap:wrap}
+.admtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.admtop .ghpubwrap{flex:1;min-width:0;margin:0}
+.whoami{margin:0 0 0 auto;font-size:13px;position:relative}.whoami>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;background:var(--panel);box-shadow:var(--shadow);padding:5px 10px}.whoami>summary::-webkit-details-marker{display:none}.whoami>summary::after{content:"▾";color:var(--muted);font-size:11px}
+.whoami>summary img{width:22px;height:22px;border-radius:50%}.whoami .rolebadge{font-size:11px}
+.whomenu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:200px}.whomenu small{color:var(--muted);word-break:break-all}
+.pubbox{padding:8px 12px!important}.pubbox>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;list-style:none}.pubbox>summary::-webkit-details-marker{display:none}.pubbox>summary .count{margin-left:auto}.pubbox>summary .count::after{content:" ▾"}.pubbox[open]>summary{margin-bottom:8px}
+@media (max-width:720px){.edseg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.edseg::-webkit-scrollbar{display:none}.edseg>*{flex:none}.edseg .segsep{white-space:nowrap;writing-mode:horizontal-tb}}
 .whoami img{width:28px;height:28px;border-radius:50%}
 .whoami small{color:var(--muted)}
 .rolebadge{font-size:11.5px;font-weight:700;padding:1px 9px;background:linear-gradient(100deg,#0d3b8c,var(--accent));color:#fff;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
