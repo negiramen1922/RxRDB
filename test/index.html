@@ -198,9 +198,9 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .flwrap .fhero .fhimg{top:16px;right:24px;height:calc(100% - 32px);width:auto;max-width:42%;aspect-ratio:1;object-fit:cover;object-position:center 22%;-webkit-mask-image:none;mask-image:none;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);background:#0b2258}
 }
 /* 全階層まとめ（1行1人） */
-.smr{grid-template-columns:42px 40px minmax(0,1fr) 104px!important}
+.smr{grid-template-columns:35px 40px minmax(0,1fr) 104px!important}
 /* 順位のマークと顔のあいだを空ける（ランキング・全階層まとめ） */
-.rkr .rkn{justify-self:start;width:30px}
+.rkr .rkn{justify-self:start;width:28px}
 .smv{display:flex;flex-direction:column;gap:3px;align-items:stretch}
 .smtop{display:flex;align-items:center;justify-content:flex-end;gap:6px}.smtop b{font-size:15px;font-variant-numeric:tabular-nums}.smtop .badge{font-size:11px;padding:1px 6px}
 .smbar{display:flex;height:6px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%}
@@ -1143,10 +1143,10 @@ button.kv:hover .rki{opacity:1}
 .rkpick{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);box-shadow:var(--shadow);padding:9px 14px;margin-bottom:10px;cursor:pointer}
 .rkpick small{font-size:11px;color:var(--sub)}.rkpick b{font-size:16px;color:var(--accent-ink)}.rkpick i{margin-left:auto;font-style:normal;font-size:12px;color:var(--sub)}
 .rkbar .count{margin-left:auto;color:var(--sub)}
-@media (min-width:721px) and (max-width:999px){.rkr{grid-template-columns:44px 40px 1fr 240px;gap:14px}}
-@media (min-width:1000px){.rklist{display:grid;grid-template-columns:1fr 1fr}.rkr{grid-template-columns:44px 40px 1fr 200px;gap:14px}.rkr:nth-child(odd){border-right:1px solid var(--line)}}
+@media (min-width:721px) and (max-width:999px){.rkr{grid-template-columns:36px 40px 1fr 240px;gap:14px}}
+@media (min-width:1000px){.rklist{display:grid;grid-template-columns:1fr 1fr}.rkr{grid-template-columns:36px 40px 1fr 200px;gap:14px}.rkr:nth-child(odd){border-right:1px solid var(--line)}}
 .rklist{background:var(--panel);box-shadow:var(--shadow)}
-.rkr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:42px 40px 1fr minmax(80px,27%);gap:9px;align-items:center;width:100%;padding:7px 12px 7px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.rkr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:35px 40px 1fr minmax(80px,27%);gap:9px;align-items:center;width:100%;padding:7px 12px 7px 6px;border-bottom:1px solid var(--line);cursor:pointer}
 .rkr:hover{background:rgba(31,111,235,.06)}.rkr.rkrow-focus{background:rgba(255,201,60,.28)}
 .rkr .rkn{text-align:center;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
 .rkth{width:40px;height:40px;overflow:hidden;display:block}.rkth>*{width:40px!important;height:40px!important;object-fit:cover;display:grid;place-items:center;margin:0}
@@ -1866,7 +1866,7 @@ function emptyBlock(kind){
 /* ---------- ホーム・使い方ガイド・Q&A ---------- */
 const TABNAME={swords:"魔剣",updates:"アップデート内容",credits:"制作メンバー",chars:"キャラ一覧",ctier:"キャラクター全体Tier",knights:"騎士",events:"イベント",own:"キャラ所持率チェッカー",sown:"スクリプト所持率チェッカー","rank:chars":"キャラのランキング",scripts:"スクリプト一覧","rank:scripts":"スクリプトのランキング",tier:"バベル 攻略・Tier表",sum:"バベル 全階層まとめ",babel:"バベル 階層一覧",feed:"バベル みんなの投稿",seal:"封印戦 攻略・Tier表"};
 function lastLabel(){const k=S.lastTab;if(!k||!TABNAME[k])return "";let t=TABNAME[k];
-  if(k==="tier"){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)t+=`（${f.type} ${f.floor}F）`;}
+  if(k==="tier"){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)t+=`（${f.type} DEEP ${f.floor}）`;}
   if(k==="seal"){const f=FLOORS.find(x=>x.key===S.curSeal);if(f)t+=`（${f.floor}）`;}return t;}
 /* ランダムに選ぶ画像は、ページを切り替えるまで同じものを使う（描き直しのたびに変わらないように） */
 let PICKS={};
@@ -1886,7 +1886,7 @@ function renderHome(){
   ${last?`<button class="btn primary hlast" data-gosub="${esc(S.lastTab)}">▶ 前回の続き：${esc(last)}</button>`:""}</div>
   <div class="hgrid">
   ${card("01","chars",cimg,"CHARACTERS","キャラクター","ステータス・スキル・特性",hrow("chars","list","キャラ一覧")+hrow("ctier","tier","全体Tier","総合評価")+hrow("own","own","所持率チェッカー","",1)+hrow("rank:chars","rank","ランキング"))}
-  ${card("02","babel",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} ${esc(f.floor)}F</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
+  ${card("02","babel",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} DEEP ${esc(f.floor)}</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
   ${card("03","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
   ${NOSEAL()?"":card("04","seal",sealImg,"SEAL","封印戦","Tier表・ステージ効果・過去の開催日")}
   ${EVENTS.length?card(NOSEAL()?"04":"05","events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","復刻・実装キャラ・登場ボス"):""}
@@ -1935,7 +1935,7 @@ const EMBRE=/\[\[(char|script|floor|sword|event|knight|boss|tip)\s*[:：]\s*([^\
 function embObj(t,v){v=String(v||"").trim();
   if(t==="char"){const c=CHMAP[v];if(!c)return null;return {name:c.name,sub:[c.order,c.role,c.attr].filter(Boolean).join("・"),img:IMG[c.id],icons:[c.attr,c.role],act:`data-detail="${esc(c.id)}"`};}
   if(t==="script"){const x=scOf(v);if(!x)return null;return {name:x.name,sub:["スクリプト",x.role,x.rar].filter(Boolean).join("・"),img:SIMG[x.id],icons:[x.role],act:`data-sdetail="${x.i}"`};}
-  if(t==="floor"){const f=floorObj(v);if(!f)return null;return {name:f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F",sub:[f.boss,f.attr?"推奨 "+f.attr:""].filter(Boolean).join("・"),img:BOSS[f.bossId]||BOSS[f.boss]||(f.seal?SEAL[f.sid]:""),act:`data-sfloor="${esc(f.key)}"`};}
+  if(t==="floor"){const f=floorObj(v);if(!f)return null;return {name:f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor,sub:[f.boss,f.attr?"推奨 "+f.attr:""].filter(Boolean).join("・"),img:BOSS[f.bossId]||BOSS[f.boss]||(f.seal?SEAL[f.sid]:""),act:`data-sfloor="${esc(f.key)}"`};}
   if(t==="sword"){const x=swOf(v);if(!x)return null;return {name:x.name,sub:"魔剣"+(x.main?"・"+x.main.split("\n")[0].slice(0,30):""),img:SWD[x.id]||SWDF[x.id],act:`data-sword="${x.i}"`};}
   if(t==="event"){const x=eventOf(v);if(!x)return null;return {name:x.name,sub:["イベント",[x.start,x.end].filter(Boolean).join("〜")].filter(Boolean).join("・"),img:EVT[x.id]||EVTF[x.id],act:`data-sev="${x.i}"`};}
   if(t==="knight"){const x=personOf(v);if(!x)return null;return {name:x.name,sub:["騎士",x.order,x.rank].filter(Boolean).join("・"),img:knFace(x),act:`data-sknight="${esc(x.id)}"`};}
@@ -1952,7 +1952,7 @@ function embHtml(t,v,block){const o=embObj(t,v);
 function embCands(t,q){const L=[];const hit=s=>khit(s,q||"");
   if(t==="char")CH.filter(c=>!c.unrel&&hit(c.name+c.id+charKana(c))).forEach(c=>L.push({v:c.id,label:c.name,sub:[c.order,c.role].filter(Boolean).join("・"),img:IMG[c.id]}));
   else if(t==="script")SC.filter(x=>x.name&&!x.unrel&&hit(x.name+" "+(x.yomi||""))).forEach(x=>L.push({v:x.id,label:x.name,sub:[x.role,x.rar].filter(Boolean).join("・"),img:SIMG[x.id]}));
-  else if(t==="floor")FLOORS.filter(f=>hit((f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F ")+(f.boss||""))).forEach(f=>L.push({v:f.key,label:f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F",sub:f.boss||"",img:BOSS[f.bossId]||""}));
+  else if(t==="floor")FLOORS.filter(f=>hit((f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor+" "+f.floor+"F ")+(f.boss||""))).forEach(f=>L.push({v:f.key,label:f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor,sub:f.boss||"",img:BOSS[f.bossId]||""}));
   else if(t==="sword")SWORDS.filter(x=>hit(x.name+" "+(x.yomi||""))).forEach(x=>L.push({v:x.id,label:x.name,sub:"魔剣",img:SWD[x.id]||""}));
   else if(t==="event")EVENTS.filter(x=>hit(x.name)).forEach(x=>L.push({v:x.id,label:x.name,sub:[x.start,x.end].filter(Boolean).join("〜"),img:EVT[x.id]||""}));
   else if(t==="knight")PEOPLE.filter(x=>hit(x.name+" "+(x.kana||""))).forEach(x=>L.push({v:x.id,label:x.name,sub:[x.order,x.rank].filter(Boolean).join("・"),img:knFace(x)}));
@@ -2025,7 +2025,7 @@ function searchAll(q){const R=[];if(!kq(q))return R;
   CH.filter(c=>!c.unrel).forEach(c=>add("chars",c.id,c.name,[c.order,c.role,c.attr].filter(Boolean).join("・"),[["キャラ名",c.name+" "+charKana(c)]].concat(ch.map((h,i)=>[h,skip.has(h)||h==="キャラ名"?"":c.row[i]])),`data-detail="${esc(c.id)}"`));
   const sh=data("scripts").headers||[],sskip=new Set(["ID","実装","No"]);
   SC.filter(x=>x.name&&!x.unrel).forEach(x=>add("scripts",x.id,x.name,[x.role,x.rar].filter(Boolean).join("・"),[["名前",x.name+" "+(x.yomi||"")]].concat(sh.map((h,i)=>[h,sskip.has(h)||h==="名前"?"":x.row[i]])),`data-sdetail="${x.i}"`));
-  FLOORS.filter(f=>!(f.seal&&NOSEAL())).forEach(f=>add(f.seal?"seal":"babel",f.key,f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F",f.boss||"",[["ボス",f.boss],[f.seal?"ステージ効果":"解析データ",(f.lines||[]).map(l=>l.text).join("\n")],["攻略のコツ",f.point],["コメント",f.comment],["WAVE情報",(f.waves||[]).map((w,i)=>`WAVE${i+1} ${w.f||""} ${w.t||""}`).join("\n")]],`data-sfloor="${esc(f.key)}"`));
+  FLOORS.filter(f=>!(f.seal&&NOSEAL())).forEach(f=>add(f.seal?"seal":"babel",f.key,f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor,f.boss||"",[["ボス",f.boss],[f.seal?"ステージ効果":"解析データ",(f.lines||[]).map(l=>l.text).join("\n")],["攻略のコツ",f.point],["コメント",f.comment],["WAVE情報",(f.waves||[]).map((w,i)=>`WAVE${i+1} ${w.f||""} ${w.t||""}`).join("\n")]],`data-sfloor="${esc(f.key)}"`));
   EVENTS.forEach(x=>add("events",x.id,x.name,[x.start,x.end].filter(Boolean).join("〜"),[["イベント名",x.name],["説明",x.desc]],`data-sev="${x.i}"`));
   PEOPLE.forEach(x=>add("knights",x.id,x.name,[x.order,x.rank].filter(Boolean).join("・"),[["名前",x.name+" "+(x.kana||"")],["CV",x.cv],["プロフィール",x.profile]],`data-sknight="${esc(x.id)}"`));
   SWORDS.forEach(x=>add("swords",x.id,x.name,"魔剣",[["名前",x.name+" "+(x.yomi||"")],["メイン効果",x.main],["サブ効果",x.sub],["入手方法",x.get]],`data-ssword="${x.i}"`));
@@ -2329,7 +2329,7 @@ function scriptCard(s){const img=SFULL[s.id]||SIMG[s.id];
 
 /* 運用メモの入力（Tier表の編集ができるとき＝自分用Tier表・管理画面の運営Tier表） */
 function openTNote(k){const f=curFloor();if(!f)return;const e=eparse(k);const c=CHMAP[e.id];if(!c)return;
-  document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>${svgI("chat")} 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}）</p>
+  document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>${svgI("chat")} 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor)}）</p>
   <textarea id="tnText" placeholder="このキャラのこの階層での使い方・運用方法（置き場所、スキルを使うタイミング、相性の良い編成など）">${esc(tnote(f.key,k))}</textarea>
   <p class="hint">${MINE()?"自分用のメモです。このブラウザにだけ保存されます。":"運営Tier表のメモです。保存すると公開サイトにそのまま出ます。"}空にして保存すると消えます。</p>
   <div class="foot"><button class="btn primary" data-tnsave="${esc(k)}">保存</button></div></div>`;
@@ -2340,7 +2340,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tnedit],[d
 },true);
 /* 評価基準の文言を編集（管理画面の Tier表タブだけ）。scope＝"floor"（この階層だけ）／"base"（種類の基本） */
 function openCrit(scope){const f=curFloor();if(!f||!TIER_EDIT)return;const g=critGrp(f.key);if(g==="全体")scope="base";
-  const name=f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F";
+  const name=f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor;
   const cur=scope==="base"?(OFFICIAL_CRIT[g]||{}):(OFFICIAL_CRIT[f.key]||{});
   const rows=TIERS.map((t,i)=>{const v=scope==="base"?critBase(g,t):(cur[t]||"");const ph=scope==="base"?(g==="全体"?TDESC_ALL:TDESC)[t]:critBase(g,t);
     return `<div class="critrow"><b style="background:${TCOL[i]}">${t}</b><textarea data-crit="${t}" maxlength="200" placeholder="${esc(ph)}">${esc(v)}</textarea></div>`;}).join("");
@@ -2682,7 +2682,7 @@ function renderSum(){
   /* 1行1人（横スクロールなし）：順位・顔・名前・属性/ロール、右に平均の Tier と 評価の内訳の帯。押すとキャラのページ */
   const avgT=v=>TIERS[Math.max(0,Math.min(TIERS.length-1,TIERS.length-Math.round(v)))];
   h+=`<div class="rklist smlist">${rows.map((r,i)=>{const n={};r.ts.forEach(t=>{if(t)n[t]=(n[t]||0)+1;});const at=avgT(r.avg);
-    return `<button class="rkr smr" data-detail="${esc(r.c.id)}"><span class="rkn">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:i+1}</span><span class="rkth">${cth(r.c)}</span><span class="rknm"><b>${esc(r.c.name)}</b><small>${ic(r.c.attr)}${esc(r.c.attr||"")}<i class="rksp"></i>${ic(r.c.role)}${esc(r.c.role||"")}</small></span><span class="smv"><span class="smtop">${badge(at)}<b>${r.avg.toFixed(2)}</b></span><span class="smbar">${TIERS.filter(t=>n[t]).map(t=>`<i style="flex:${n[t]};background:${TCOLS[TIERS.indexOf(t)][0]}" title="${t} ${n[t]}"></i>`).join("")}</span><small>${r.cnt}階層で評価</small></span></button>`;}).join("")}</div>`;
+    return `<button class="rkr smr" data-detail="${esc(r.c.id)}"><span class="rkn">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:i+1}</span><span class="rkth">${cth(r.c)}</span><span class="rknm"><b>${esc(r.c.name)}</b><small>${ic(r.c.attr)}${esc(r.c.attr||"")}<i class="rksp"></i>${ic(r.c.role)}${esc(r.c.role||"")}</small></span><span class="smv"><span class="smtop">${badge(at)}<b>${r.avg.toFixed(2)}</b></span><span class="smbar">${TIERS.filter(t=>n[t]).map(t=>`<i style="flex:${n[t]};background:${TCOLS[TIERS.indexOf(t)][0]}" title="${t} ${n[t]}"></i>`).join("")}</span><small>${r.cnt}箇所で評価</small></span></button>`;}).join("")}</div>`;
   h+=`<p class="hint">押すとキャラのページで階層ごとの評価が見られます。帯は評価の内訳（左ほど高い Tier）。</p>`;
   main.innerHTML=h;
 }
@@ -2918,7 +2918,7 @@ const TBCODE={j:"",code:""};
 function tbPrepCode(){const o=tbObj(),j=JSON.stringify(o);if(TBCODE.j===j&&TBCODE.code)return;TBCODE.j=j;TBCODE.code="";teamEncode(o).then(c=>{if(TBCODE.j===j)TBCODE.code=c;}).catch(()=>{});}
 function tbShare(){const o=tbObj(),j=JSON.stringify(o);
   const code=TBCODE.j===j&&TBCODE.code?TBCODE.code:"j"+b64uEnc(new TextEncoder().encode(j));const f=FLOORS.find(x=>x.key===o.f)||SEALS.find(x=>x.key===o.f);
-  shareUrl(location.origin+location.pathname+"?team="+code,`${TB.ret&&TB.owner?TB.owner+"さんへ："+"":""}${o.n||"編成"}${f?`（${f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F"}）`:""} | RxRwiki`);}
+  shareUrl(location.origin+location.pathname+"?team="+code,`${TB.ret&&TB.owner?TB.owner+"さんへ："+"":""}${o.n||"編成"}${f?`（${f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor}）`:""} | RxRwiki`);}
 /* 階層の情報（ページを移らずにその場で開いて見る）：ボス・解析データ／ステージ効果・攻略のコツ・コメント・運営Tier表。pool があればその人が持っていないキャラをグレー */
 const FLOPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.dataset.fl)return;if(d.open)FLOPEN.add(d.dataset.fl);else FLOPEN.delete(d.dataset.fl);},true);
@@ -2929,7 +2929,7 @@ function floorInfoHtml(key,pool,label){const f=floorObj(key);if(!f)return "";con
   // 邪魔にならないよう、情報・編成例・Tier表はそれぞれ閉じたトグル（開いた状態は FLOPEN）
   const box=(id,sum,inner)=>`<details class="flinfo" data-fl="${esc(fk+"|"+id)}"${FLOPEN.has(fk+"|"+id)?" open":""}><summary>${sum}</summary><div class="flbody">${inner}</div></details>`;
   return `<div class="flinfos">`+box("info",`${svgI("info")} ${f.seal?"ステージ効果":"解析データ"}・攻略のコツ`,
-    `<p class="flboss">${BOSS[f.bossId]||BOSS[f.boss]?`<img src="${BOSS[f.bossId]||BOSS[f.boss]}" alt="">`:""}<span><b>${esc(f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F")}</b>${f.boss?` ${esc(f.boss)}`:""}${f.attr?` <span class="count">（推奨 ${esc(f.attr)}）</span>`:""}</span></p>
+    `<p class="flboss">${BOSS[f.bossId]||BOSS[f.boss]?`<img src="${BOSS[f.bossId]||BOSS[f.boss]}" alt="">`:""}<span><b>${esc(f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor)}</b>${f.boss?` ${esc(f.boss)}`:""}${f.attr?` <span class="count">（推奨 ${esc(f.attr)}）</span>`:""}</span></p>
     ${ef?`<p class="note-h">${f.seal?"ステージ効果":"解析データ"}</p><ul class="effects">${ef}</ul>`:""}
     ${f.point?`<p class="note-h">攻略のコツ</p><p class="note-b">${esc(f.point)}</p>`:""}${(f.waves||[]).length?`<p class="note-h">WAVE情報（全${f.waves.length} wave）</p>${f.waves.map((x,i)=>`<p class="note-b"><b>WAVE ${i+1}</b>${x.f?`\n${esc(x.f)}`:""}${x.t?`\n【立ち回り】${esc(x.t)}`:""}</p>`).join("")}`:""}${f.comment?`<p class="note-h">コメント</p><p class="note-b">${esc(f.comment)}</p>`:""}${!ef&&!f.point&&!f.comment?'<p class="count">まだ情報がありません</p>':""}`)
   +box("teams",`${svgI("team")} クリア編成例 <small class="count">${ts.length}件</small>`,ts.length?ts.map(t=>teamOneHtml(t,false,"fi|"+key+"|"+t.name)).join(""):`<p class="count">この${W}の編成例はまだありません</p>`)
@@ -2946,7 +2946,7 @@ function myTierRows(fk){const f=floorObj(fk);if(!f)return [];const P=(S.tiers||{
   return TIERS.map(t=>[t,entries(P).filter(e=>e.t===t&&grpOk(e.c,f)).sort((a,b)=>at(a.k)-at(b.k)).map(e=>e.k)]).filter(([,ks])=>ks.length);}
 async function openSharedTier(code){let t;try{t=await teamDecode(code);}catch(e){t=null;}
   if(!t||!Array.isArray(t.r)){toast("Tier表のリンクを読めませんでした（途中で切れているかもしれません）",6000);return;}
-  const f=t.f===ALLF.key?ALLF:floorObj(t.f);const nm=f?(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:`${f.type} ${f.floor}F`):"";
+  const f=t.f===ALLF.key?ALLF:floorObj(t.f);const nm=f?(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:`${f.type} DEEP ${f.floor}`):"";
   const ho=hasOwn(),own=OWN();
   const rows=t.r.filter(x=>Array.isArray(x)&&TIERS.includes(x[0])&&Array.isArray(x[1]));
   const h=`<h2>共有された Tier表</h2>${f?`<p class="tbfloor">${esc(nm)}${f.boss?" "+esc(f.boss):""} ${f.all?"":`<button class="btn small" data-floor="${esc(f.key)}" data-go="1">この${f.seal?"封印戦":"階層"}のページへ（運営Tier表）</button>`}</p>`:""}
@@ -2988,7 +2988,7 @@ function postTlHtml(){const P=TB.post,tl=P.tl||[],mine=TB.floor?myTierRows(TB.fl
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ptl]");if(!b||!TB.post)return;TB.post.tl=b.dataset.ptl==="mine"?myTierRows(TB.floor):[];tbRender();});
 // 「みんなの投稿」から投稿するときは、階層をここで選ぶ（バベルの種類→階層）
 function postFloorHtml(){const P=TB.post,f=floorObj(TB.floor),ty=P.type||(f&&f.type)||"";
-  return `<span class="tbfl">階層：<select data-ptype="1"><option value="">バベルを選ぶ</option>${TYPES.map(t=>`<option ${t===ty?"selected":""}>${esc(t)}</option>`).join("")}</select>${ty?`<select data-pfloor="1"><option value="">階層を選ぶ</option>${FLOORS.filter(x=>!x.seal&&x.type===ty).map(x=>`<option value="${esc(x.key)}" ${x.key===TB.floor?"selected":""}>${esc(x.floor)}F${x.boss?" "+esc(x.boss):""}</option>`).join("")}</select>`:""}</span>`;}
+  return `<span class="tbfl">階層：<select data-ptype="1"><option value="">バベルを選ぶ</option>${TYPES.map(t=>`<option ${t===ty?"selected":""}>${esc(t)}</option>`).join("")}</select>${ty?`<select data-pfloor="1"><option value="">階層を選ぶ</option>${FLOORS.filter(x=>!x.seal&&x.type===ty).map(x=>`<option value="${esc(x.key)}" ${x.key===TB.floor?"selected":""}>DEEP ${esc(x.floor)}${x.boss?" "+esc(x.boss):""}</option>`).join("")}</select>`:""}</span>`;}
 document.addEventListener("change",e=>{const b=e.target.closest("select[data-ptype],select[data-pfloor]");if(!b||!TB.post)return;
   if(b.dataset.ptype){TB.post.type=b.value;TB.floor="";}else TB.floor=b.value;TB.post.tl=[];tbRender();});
 function setWaves(n){const w=TB.post.w;if(n<w.length&&w.slice(n).some(x=>x&&x.trim())&&!confirm(`WAVE ${n+1} 以降に書いたメモが消えます。よろしいですか？`)){tbRender();return;}while(w.length<n)w.push("");w.length=n;tbRender();}
@@ -3136,7 +3136,7 @@ async function openSharedTeam(code){let t;try{t=await teamDecode(code);}catch(e)
   if(!t||!Array.isArray(t.m)){toast("編成のリンクを読めませんでした",6000);return;}TBSHARED=t;
   const ms=t.m.map(x=>x?{id:x[0]||"",star:x[1]?String(x[1]):"",sc:x[2]||"",ord:x[3]?String(x[3]):""}:{id:"",star:"",sc:"",ord:""});while(ms.length<6)ms.push({id:"",star:"",sc:"",ord:""});
   const f=FLOORS.find(x=>x.key===t.f)||SEALS.find(x=>x.key===t.f);
-  const h=`<h2>共有された編成</h2>${f?`<p class="tbfloor">${f.seal?"封印戦 "+esc(f.floor):esc(f.type)+" "+esc(f.floor)+"F"}${f.boss?" "+esc(f.boss):""} <button class="btn small" data-floor="${esc(f.key)}" data-go="1">ページへ</button></p>`:""}${t.o?`<p class="hint">${esc(t.o)} さんの所持キャラで組んだ編成です</p>`:""}
+  const h=`<h2>共有された編成</h2>${f?`<p class="tbfloor">${f.seal?"封印戦 "+esc(f.floor):esc(f.type)+" DEEP "+esc(f.floor)}${f.boss?" "+esc(f.boss):""} <button class="btn small" data-floor="${esc(f.key)}" data-go="1">ページへ</button></p>`:""}${t.o?`<p class="hint">${esc(t.o)} さんの所持キャラで組んだ編成です</p>`:""}
   <div class="teams" style="border:0;margin:0;padding:0">${teamOneHtml({name:t.n||"編成",members:ms,comment:t.c||"",sword:t.w||""},true)}</div>
   ${f?`<p class="note-h tbinfoh">この${f.seal?"封印戦":"階層"}の情報</p>${floorInfoHtml(f.key,null,"st")}`:""}
   <div class="foot"><button class="btn" data-tbedit="1">この編成をもとに組み直す</button></div>`;
@@ -3320,14 +3320,14 @@ function charParts(c,ctx){const d=data("chars");const P={};
     +block("特性","特性名称","",[["Lv1 特性効果","Lv1"],["Lv3 特性効果","Lv3"],["Lv5 特性効果","Lv5"],["特性開放 ★4","★4"],["特性開放 ★5","★5"]]);
   const rest=d.headers.map((n,i)=>[n,i]).filter(([n,i])=>!used.has(n)&&(c.row[i]||"").trim());
   P.rest=rest.length?`<h3>その他</h3><dl class="lv">${rest.map(([n,i])=>`<dt>${esc(n)}</dt><dd>${esc(c.row[i])}</dd>`).join("")}</dl>`:"";
-  P.note="";if(ctx){const es=entries(place(ctx.key)).filter(e=>e.id===c.id&&tnote(ctx.key,e.k));if(es.length)P.note=`<div class="tnotes cdnote"><h3>${esc(ctx.all?"全体Tier":ctx.seal?"封印戦 "+ctx.floor:ctx.type+" "+ctx.floor+"F")}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(ctx.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div>`;}
+  P.note="";if(ctx){const es=entries(place(ctx.key)).filter(e=>e.id===c.id&&tnote(ctx.key,e.k));if(es.length)P.note=`<div class="tnotes cdnote"><h3>${esc(ctx.all?"全体Tier":ctx.seal?"封印戦 "+ctx.floor:ctx.type+" DEEP "+ctx.floor)}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(ctx.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div>`;}
   {const es=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));P.allt=es.length?`<h3>キャラクター全体Tier</h3><div class="floortiers">${es.map(e=>`<div>総合${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`).join("")}</div>`:"";}
-  P.evals=TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));return fs.length?`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`:"";}).join("");
+  P.evals=TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));return fs.length?`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${f.seal?"":"DEEP "}${esc(f.floor)}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`:"";}).join("");
   P.ms=SC.map(s=>Object.assign({s},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||(RAR[b.s.rar]||0)-(RAR[a.s.rar]||0)||b.s.date-a.s.date);
   {const row=(l,items)=>items.length?`<div class="cper"><span class="cperl">${esc(l)}</span><span class="cperc">${items.join("")}</span></div>`:"";
    const ae=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));P.allTop=ae.length?ae[0].t:"";
-   P.evalRows=row("全体Tier",ae.map(e=>`<span class="cpch">総合${e.star?" ★"+esc(e.star):""}${badge(e.t)}</span>`))+TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>row(t.replace(/バベル$/,"")||t,FLOORS.filter(f=>f.type===t).flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<span class="cpch">${esc(f.floor)}${f.seal?"":"F"}${e.star?" ★"+esc(e.star):""}${badge(e.t)}</span>`)))).join("");}
-  P.fit="";if(ctx&&!ctx.all&&!ctx.seal){const r=fit(c,ctx);if(r.reasons.length)P.fit=`<h3>${esc(ctx.floor)}F（${esc(ctx.boss)}）との相性</h3><ul class="effects">${r.reasons.map(([s,t])=>`<li class="${s==="+"?"pos":"neg"}">${esc(t)}</li>`).join("")}</ul>`;}
+   P.evalRows=row("全体Tier",ae.map(e=>`<span class="cpch">総合${e.star?" ★"+esc(e.star):""}${badge(e.t)}</span>`))+TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>row(t.replace(/バベル$/,"")||t,FLOORS.filter(f=>f.type===t).flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<span class="cpch">${f.seal?"":"DEEP "}${esc(f.floor)}${e.star?" ★"+esc(e.star):""}${badge(e.t)}</span>`)))).join("");}
+  P.fit="";if(ctx&&!ctx.all&&!ctx.seal){const r=fit(c,ctx);if(r.reasons.length)P.fit=`<h3>DEEP ${esc(ctx.floor)}（${esc(ctx.boss)}）との相性</h3><ul class="effects">${r.reasons.map(([s,t])=>`<li class="${s==="+"?"pos":"neg"}">${esc(t)}</li>`).join("")}</ul>`;}
   return P;}
 const MSHINT=`<p class="hint" style="margin:0 0 6px">ロールが同じ（またはワイルド）で、条件2・条件3が属性・騎士団・階級・スタイル・キャラ・性別に合うもの。</p>`;
 function openChar(id){
@@ -3350,7 +3350,7 @@ function goPage(k,id){const o=pgObj(k,id);if(!o)return;id=k==="char"?id:o.id;
   document.querySelectorAll("dialog[open]").forEach(d=>{d._hp=0;if(d.id==="dlgDetail"){d._nb=1;DETAIL=null;DETPUSHED=false;}d.close();});
   if(!PGTABS[tab])CPBACK={tab,y:scrollY,floor:(tab==="tier"||tab==="seal"||tab==="ctier")?curFloor():null,rk:RK.t};
   track(k,{id});NAVSEQ++;PGID=id;tab=k;sel=null;render();window.scrollTo(0,0);}
-function cpBackLabel(){if(!CPBACK)return {char:"キャラ一覧",script:"スクリプト一覧",knight:"騎士",sword:"魔剣",event:"イベント"}[tab]||"前のページ";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" "+CPBACK.floor.floor+"F"):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
+function cpBackLabel(){if(!CPBACK)return {char:"キャラ一覧",script:"スクリプト一覧",knight:"騎士",sword:"魔剣",event:"イベント"}[tab]||"前のページ";const t=CPBACK.tab;if(t==="tier"||t==="seal")return CPBACK.floor?(CPBACK.floor.seal?"封印戦 "+CPBACK.floor.floor:CPBACK.floor.type+" DEEP "+CPBACK.floor.floor):"攻略・Tier表";if(t==="sov")return "共有された所持状況";if(t==="home")return "ホーム";
   for(const k in TOPS){const x=TOPS[k].find(([y])=>y===t||(t==="rank"&&y==="rank:"+CPBACK.rk));if(x)return x[1];}return "前のページ";}
 function renderCharPage(){const c=CHMAP[PGID];if(!c){tab="chars";renderChars();return;}
   const ctx=CPBACK&&CPBACK.floor||null;const P=charParts(c,ctx);const kana=(()=>{const i=data("chars").headers.indexOf("名前 ひらがな");return i>=0?String(c.row[i]||"").trim():"";})();
@@ -3421,7 +3421,7 @@ function renderEventPage(){const ev=eventOf(PGID);if(!ev){tab="events";renderEve
   const info=`<p class="evdate">${svgI("cal")} ${evDates(ev)||"日程未登録"}</p>`+(ev.desc?`<p class="knprof">${esc(ev.desc)}</p>`:"");
   const chars=cs.length?`<div class="ccards">${cs.map(charCard).join("")}</div>`:"";
   const boss=ev.bosses.length?`<div class="evboss">${ev.bosses.map(b=>{const bm=bossOf(b);const nm=bm?bm.name:b;const im=BOSS[bm?bm.id:b];const fl=FLOORS.filter(f=>!f.seal&&(bm?f.bossId===bm.id:bnormI(f.boss)===bnormI(b)));
-    return `<div class="evbcard">${im?`<img src="${im}" alt="">`:'<span class="noimg"></span>'}<div><b>${esc(nm)}</b>${bm&&bm.desc?`<small>${esc(bm.desc)}</small>`:""}${fl.length?`<span class="evfl">${fl.map(f=>`<button class="chip" data-floor="${esc(f.key)}" data-go="1">${esc(f.type)} ${esc(f.floor)}F</button>`).join("")}</span>`:""}</div></div>`;}).join("")}</div>`:"";
+    return `<div class="evbcard">${im?`<img src="${im}" alt="">`:'<span class="noimg"></span>'}<div><b>${esc(nm)}</b>${bm&&bm.desc?`<small>${esc(bm.desc)}</small>`:""}${fl.length?`<span class="evfl">${fl.map(f=>`<button class="chip" data-floor="${esc(f.key)}" data-go="1">${esc(f.type)} DEEP ${esc(f.floor)}</button>`).join("")}</span>`:""}</div></div>`;}).join("")}</div>`:"";
   const same=EVENTS.filter(x=>x!==ev&&bnormI(x.name.replace(/(復刻版?\d*|常設版?)$/,""))===bnormI(ev.name.replace(/(復刻版?\d*|常設版?)$/,"")));
   const sm=same.length?`<div class="evrel">${same.sort((a,b)=>a.s-b.s).map(x=>`<button class="chip" data-event="${x.i}">${esc(x.name)}（${evd(x.start)}）</button>`).join("")}</div>`:"";
   const J=[["cpinfo","概要",info],["cpchars",`実装キャラ（${cs.length}）`,chars],["cpboss","登場ボス",boss],["cpsame","同じイベント",sm]].filter(x=>x[2]);
@@ -3497,7 +3497,7 @@ document.addEventListener("click",e=>{
   else if(a==="ownon"||a==="ownoff"){S.ownOff=a==="ownoff";save();render();}
   else if(a==="nolim"){S.noLim=!S.noLim;save();render();}
   else if(a==="tfclear"){pool.attr=null;pool.role=null;S.onlyOwn=false;S.noLim=false;save();render();}
-  else if(a==="mylink"){const f=curFloor();const u=f&&myTierUrl(f);if(!u){toast("まだ配置がありません。キャラを配置してから共有してください");return;}shareUrl(u,`${f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F"} の自分のTier表 | RxRwiki`);track("share_mytier",{floor:f.key});}
+  else if(a==="mylink"){const f=curFloor();const u=f&&myTierUrl(f);if(!u){toast("まだ配置がありません。キャラを配置してから共有してください");return;}shareUrl(u,`${f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor} の自分のTier表 | RxRwiki`);track("share_mytier",{floor:f.key});}
   else if(a==="mytext"){const f=curFloor();const tx=f&&floorText(f);if(!tx){toast("まだ配置がありません");return;}navigator.clipboard.writeText(tx).then(()=>toast("テキストをコピーしました。SNSなどに貼り付けられます"),()=>toast("コピーできませんでした"));}
   else if(a==="allcols"){tstate.chars.all=!tstate.chars.all;renderChars();}
 });
@@ -3523,14 +3523,14 @@ let expKind="floor";const dlgE=document.getElementById("dlgExport");
 document.getElementById("openExport")?.addEventListener("click",()=>{updExport();dlgE.showModal();});
 document.querySelectorAll("#expKind .chip").forEach(c=>c.addEventListener("click",()=>{expKind=c.dataset.k;setChips("expKind",expKind);updExport();}));
 function floorText(f){
-  const P=place(f.key);let s=f.all?`【キャラクター全体Tier（総合評価）】\n`:f.seal?`【封印戦 ${f.floor}${f.boss?" "+f.boss:""}${f.dtype?"／"+f.dtype:""}】\n`:`【${f.type} ${f.floor}F ${f.boss}${f.attr?"／推奨"+f.attr:""}】\n`;
+  const P=place(f.key);let s=f.all?`【キャラクター全体Tier（総合評価）】\n`:f.seal?`【封印戦 ${f.floor}${f.boss?" "+f.boss:""}${f.dtype?"／"+f.dtype:""}】\n`:`【${f.type} DEEP ${f.floor} ${f.boss}${f.attr?"／推奨"+f.attr:""}】\n`;
   let any=false;TIERS.forEach(t=>{const l=rowSort(f.key,entries(P).filter(e=>e.t===t&&grpOk(e.c,f))).map(e=>e.c.name+(e.star?"★"+e.star:""));if(l.length){any=true;s+=`${t}：${l.join(" / ")}\n`;}});
   if(S.notes[f.key])s+=`メモ：${S.notes[f.key]}\n`;
   return any||S.notes[f.key]?s:"";
 }
 function updExport(){
   const ta=document.getElementById("expText");const f=curFloor();
-  if(expKind==="floor")ta.value=f?(floorText(f)||`【${f.type} ${f.floor}F】まだ配置がありません`):"";
+  if(expKind==="floor")ta.value=f?(floorText(f)||`【${f.type} DEEP ${f.floor}】まだ配置がありません`):"";
   else if(expKind==="type")ta.value=FLOORS.filter(x=>x.type===S.curType).map(floorText).filter(Boolean).join("\n")||"まだ配置がありません";
   else if(expKind==="backup")ta.value=JSON.stringify({tiers:S.tiers,notes:S.notes});
   else ta.value="";
@@ -3782,7 +3782,7 @@ async function makeTierImage(f,P,mine){
   if(hero){c.save();c.beginPath();c.rect(0,0,W,HEAD);c.clip();c.globalAlpha=.55;const s=Math.max(W/hero.width,HEAD/hero.height);c.drawImage(hero,(W-hero.width*s)/2,0,hero.width*s,hero.height*s);c.restore();
     g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(5,20,55,.92)");g.addColorStop(.7,"rgba(5,20,55,.35)");g.addColorStop(1,"rgba(5,20,55,.1)");c.fillStyle=g;c.fillRect(0,0,W,HEAD);}
   c.fillStyle="#cfe3ff";c.font=`600 15px ${EN}`;c.fillText("ReverseBlue×Re-birthEnd  /  RxRwiki BABEL",PAD,36);
-  c.fillStyle="#fff";c.font=`900 40px ${JP}`;c.fillText(f.all?"キャラクター全体Tier":f.seal?`封印戦  ${f.floor}`:`${f.type}  ${f.floor}F`,PAD,86);
+  c.fillStyle="#fff";c.font=`900 40px ${JP}`;c.fillText(f.all?"キャラクター全体Tier":f.seal?`封印戦  ${f.floor}`:`${f.type}  DEEP ${f.floor}`,PAD,86);
   c.font=`700 26px ${JP}`;c.fillText(f.all?"総合評価":f.boss||"",PAD,124);
   // badge
   const label=mine?"自分のTier表":"運営Tier表";c.font=`700 18px ${JP}`;const bw=c.measureText(label).width+32;
@@ -3815,7 +3815,7 @@ async function makeTierImage(f,P,mine){
 async function openShare(){
   const f=curFloor();if(!f)return;const mine=MINE();const P=place(f.key);
   if(!Object.keys(P).length){toast(mine?"まだ配置がありません。キャラを配置してから共有してください":"この階層の運営Tier表はまだありません");return;}
-  showShare(()=>makeTierImage(f,P,mine),f.all?`【リバリバ】キャラクター全体Tier（${mine?"自分の":"運営"}評価）\n#リバリバ #RxRwiki`:`【リバリバ ${f.seal?"封印戦":"バベル"}】${f.seal?f.floor:`${f.type} ${f.floor}F`} ${f.boss||""} の${mine?"自分の":"運営"}Tier表\n#リバリバ #リバリババベル #RxRwiki`,mine?myTierUrl(f):f.all?`${SITE_URL}?tab=ctier`:`${SITE_URL}?floor=${encodeURIComponent(f.key)}`,f.all?"character-tier.png":f.seal?`seal-tier.png`:`babel-tier-${f.floor}F.png`,"共有");
+  showShare(()=>makeTierImage(f,P,mine),f.all?`【リバリバ】キャラクター全体Tier（${mine?"自分の":"運営"}評価）\n#リバリバ #RxRwiki`:`【リバリバ ${f.seal?"封印戦":"バベル"}】${f.seal?f.floor:`${f.type} DEEP ${f.floor}`} ${f.boss||""} の${mine?"自分の":"運営"}Tier表\n#リバリバ #リバリババベル #RxRwiki`,mine?myTierUrl(f):f.all?`${SITE_URL}?tab=ctier`:`${SITE_URL}?floor=${encodeURIComponent(f.key)}`,f.all?"character-tier.png":f.seal?`seal-tier.png`:`babel-tier-${f.floor}F.png`,"共有");
   track("share_open",{floor:f.key,view:mine?"mine":"official"});
 }
 /* 共有はどこも同じ画面（#dlgShare）：上に見本（画像のある物は画像、ほかは題名とリンクのカード）、下に同じ並びのボタン。
@@ -3891,7 +3891,7 @@ function openEvent(i){if(MODE!=="admin"){const x=EVENTS.find(y=>y.i===i);if(x)go
   if(ev.desc)h+=`<p class="knprof">${esc(ev.desc)}</p>`;
   if(cs.length)h+=`<h3>実装キャラ（${cs.length}）</h3><div class="ccards">${cs.map(charCard).join("")}</div>`;
   if(ev.bosses.length){h+=`<h3>登場ボス</h3><div class="evboss">${ev.bosses.map(b=>{const bm=bossOf(b);const nm=bm?bm.name:b;const im=BOSS[bm?bm.id:b];const fl=FLOORS.filter(f=>!f.seal&&(bm?f.bossId===bm.id:bnormI(f.boss)===bnormI(b)));
-    return `<div class="evbcard">${im?`<img src="${im}" alt="">`:'<span class="noimg"></span>'}<div><b>${esc(nm)}</b>${bm&&bm.desc?`<small>${esc(bm.desc)}</small>`:""}${fl.length?`<span class="evfl">${fl.map(f=>`<button class="chip" data-floor="${esc(f.key)}" data-go="1">${esc(f.type)} ${esc(f.floor)}F</button>`).join("")}</span>`:""}</div></div>`;}).join("")}</div>`;}
+    return `<div class="evbcard">${im?`<img src="${im}" alt="">`:'<span class="noimg"></span>'}<div><b>${esc(nm)}</b>${bm&&bm.desc?`<small>${esc(bm.desc)}</small>`:""}${fl.length?`<span class="evfl">${fl.map(f=>`<button class="chip" data-floor="${esc(f.key)}" data-go="1">${esc(f.type)} DEEP ${esc(f.floor)}</button>`).join("")}</span>`:""}</div></div>`;}).join("")}</div>`;}
   const same=EVENTS.filter(x=>x!==ev&&bnormI(x.name.replace(/(復刻版?\d*|常設版?)$/,""))===bnormI(ev.name.replace(/(復刻版?\d*|常設版?)$/,"")));
   if(same.length)h+=`<h3>同じイベントの開催</h3><div class="evrel">${same.sort((a,b)=>a.s-b.s).map(x=>`<button class="chip" data-event="${x.i}">${esc(x.name)}（${evd(x.start)}）</button>`).join("")}</div>`;
   h+=``;
@@ -4096,7 +4096,7 @@ document.getElementById("dlgShare").addEventListener("click",async e=>{
 const LINKP={char:"char",script:"script",event:"event",knight:"knight",sword:"sword",floor:"floor",tab:"tab"};
 const shareBtn=(k,v)=>`<button class="ibtn linkbtn2" data-sharelink="${k}|${esc(v)}" title="共有" aria-label="共有">${svgI("share")}<span class="lbl">共有</span></button>`;
 function pageLinkBtn(){if(MODE==="admin")return "";if(ALLCTX())return shareBtn("tab","ctier");const f=curFloor();return f?shareBtn("floor",f.key):"";}
-function linkTitle(k,v){if(k==="char")return (CHMAP[v]?CHMAP[v].name:v);if(k==="floor"){const f=FLOORS.find(x=>x.key===v);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} ${f.floor}F`):v;}if(k==="tab")return "キャラクター全体Tier";if(k==="script"){const x=scOf(v);return x?x.name:v;}if(k==="event"){const x=eventOf(v);return x?x.name:v;}if(k==="knight"){const x=personOf(v);return x?x.name:v;}if(k==="sword"){const x=SWMAP[v];return x?x.name:v;}return v;}
+function linkTitle(k,v){if(k==="char")return (CHMAP[v]?CHMAP[v].name:v);if(k==="floor"){const f=FLOORS.find(x=>x.key===v);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} DEEP ${f.floor}`):v;}if(k==="tab")return "キャラクター全体Tier";if(k==="script"){const x=scOf(v);return x?x.name:v;}if(k==="event"){const x=eventOf(v);return x?x.name:v;}if(k==="knight"){const x=personOf(v);return x?x.name:v;}if(k==="sword"){const x=SWMAP[v];return x?x.name:v;}return v;}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-sharelink]");if(!b)return;e.preventDefault();e.stopPropagation();
   const i=b.dataset.sharelink.indexOf("|"),k=b.dataset.sharelink.slice(0,i),v=b.dataset.sharelink.slice(i+1);
   shareUrl(location.origin+location.pathname+"?"+LINKP[k]+"="+encodeURIComponent(v),linkTitle(k,v)+" | RxRwiki");},true);
@@ -4121,13 +4121,13 @@ function ownDecode(code){code=String(code||"");const dot=code.indexOf(".");if(do
 /* 所持キャラを共有するダイアログ：名前・困っている階層（任意）・ひとこと（任意）。階層を入れると、組む側の編成ビルダーはその階層で固定 */
 const OSH={floor:"",type:"",msg:"",auto:false,pick:false,sc:true,ret:null,url:""};
 const floorObj=k=>FLOORS.find(x=>x.key===k&&!x.seal)||SEALS.find(x=>x.key===k)||null;
-const floorName=k=>{const f=floorObj(k);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} ${f.floor}F`):"";};
+const floorName=k=>{const f=floorObj(k);return f?(f.seal?`封印戦 ${f.floor}`:`${f.type} DEEP ${f.floor}`):"";};
 function shareOwnLink(floor){OSH.url="";if(!floor&&!hasOwn()){toast("まず所持率チェッカーで持っているキャラを選んでください",5000);return;}
   OSH.floor=floor||"";OSH.auto=!!floor;OSH.pick=!floor;const f=floorObj(OSH.floor);OSH.type=f?(f.seal?"封印戦":f.type):"";
   let dl=document.getElementById("dlgOSH");if(!dl){dl=document.createElement("dialog");dl.id="dlgOSH";dl.innerHTML=`<div class="dlg" id="oshBody"></div>`;document.body.appendChild(dl);}
   oshRender();if(!dl.open)dl.showModal();const m=document.getElementById("oshMsg");if(m)agrow(m);}
 function oshRender(){const types=TYPES.concat(SEALS.length?["封印戦"]:[]);const t=OSH.type;
-  const fl=t==="封印戦"?SEALS.map(f=>[f.key,f.floor]):t?FLOORS.filter(f=>!f.seal&&f.type===t).map(f=>[f.key,f.floor+"F"]):[];
+  const fl=t==="封印戦"?SEALS.map(f=>[f.key,f.floor]):t?FLOORS.filter(f=>!f.seal&&f.type===t).map(f=>[f.key,"DEEP "+f.floor]):[];
   if(!hasOwn()){setDlg("oshBody",`<h2>編成を相談する</h2>
     <p class="hint" style="margin:0 0 8px">持っているキャラと「${esc(floorName(OSH.floor))}」を入れたリンクを詳しい人に送ると、そのキャラだけで編成を組んでもらえます。</p>
     <div class="oshwarn"><b>${svgI("warn")} まず持っているキャラを設定してください</b><p>キャラの画像を押していくだけです。終わったら上の「編成を組んでもらうに戻る」でここに戻れます。</p>
@@ -4234,7 +4234,7 @@ document.addEventListener("click",()=>{NAVPUSH=true;},true);
 function urlState(){
   if(DETAIL&&document.getElementById("dlgDetail").open&&DETAIL.n===document.getElementById("detailBody").firstElementChild){const k=DETAIL.k,v=DETAIL.v;return {q:`?${k}=${encodeURIComponent(v)}`,t:DETAIL.t};}
   if(PGTABS[tab]){const o=pgObj(tab,PGID);if(o)return {q:`?${tab}=${encodeURIComponent(PGID)}`,t:o.name};}
-  if(tab==="tier"&&S.curFloor){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`${f.type} ${f.floor}F${f.boss?" "+f.boss:""}`};}
+  if(tab==="tier"&&S.curFloor){const f=FLOORS.find(x=>x.key===S.curFloor);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`${f.type} DEEP ${f.floor}${f.boss?" "+f.boss:""}`};}
   if(tab==="seal"&&S.curSeal){const f=FLOORS.find(x=>x.key===S.curSeal);if(f)return {q:`?floor=${encodeURIComponent(f.key)}`,t:`封印戦 ${f.floor}`};}
   if(tab==="home")return {q:"",t:""};
   if(tab==="sov"&&SOV.q)return {q:SOV.q,t:SOV.floor&&floorObj(SOV.floor)||SOV.msg?"編成の相談":"共有された所持状況"};
@@ -4259,7 +4259,7 @@ function seoMeta(st){try{const q=new URLSearchParams(st.q),W="リバリバ（リ
   else if(ev){const x=eventOf(ev);if(x)d=`イベント「${x.name}」の開催期間・実装キャラ・登場ボス。`;}
   else if(kn){const x=personOf(kn);if(x)d=`${x.name}のプロフィール・誕生日・CV・騎士団と、スタイル（キャラ）の一覧。`;}
   else if(po){t=`${st.t}（みんなの攻略）`;d=`「${st.t}」みんなの攻略（ユーザー投稿）。編成・WAVEごとの立ち回り。`;}
-  else if(fl){const f=FLOORS.find(y=>y.key===fl);if(f){t=f.seal?`封印戦 ${f.floor} 攻略・Tier表`:`${st.t} 攻略・Tier表`;d=f.seal?`封印戦「${f.floor}」${f.boss?"（"+f.boss+"）":""}の攻略。Tier表・ステージ効果・WAVE情報・クリア編成例・みんなの攻略。`:`${f.type} ${f.floor}F${f.boss?"（"+f.boss+"）":""}の攻略。運営Tier表・おすすめキャラ・解析データ・WAVE情報・クリア編成例・みんなの攻略。`;}}
+  else if(fl){const f=FLOORS.find(y=>y.key===fl);if(f){t=f.seal?`封印戦 ${f.floor} 攻略・Tier表`:`${st.t} 攻略・Tier表`;d=f.seal?`封印戦「${f.floor}」${f.boss?"（"+f.boss+"）":""}の攻略。Tier表・ステージ効果・WAVE情報・クリア編成例・みんなの攻略。`:`${f.type} DEEP ${f.floor}${f.boss?"（"+f.boss+"）":""}の攻略。運営Tier表・おすすめキャラ・解析データ・WAVE情報・クリア編成例・みんなの攻略。`;}}
   else if(tb)d=TABDESC[tb]||"";
   document.title=t?`${t}｜リバリバ バベル攻略wiki RxRwiki`:TITLE0;
   const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",d?d+W:DESC0);
@@ -4344,7 +4344,7 @@ const dlgF=document.getElementById("dlgFeedback");
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-feedback]");if(!b)return;ev.preventDefault();
   document.getElementById("fbText").value="";document.getElementById("fbContact").value="";document.getElementById("fbErr").textContent="";
   document.getElementById("fbPage").textContent=feedbackPage();document.getElementById("fbDone").hidden=true;document.getElementById("fbForm").hidden=false;document.getElementById("fbHist").innerHTML=fbHistHtml();dlgF.showModal();});
-function feedbackPage(){const f=curFloor();const t={home:"ホーム",guide:"使い方ガイド",faq:"Q&A",tier:"バベル攻略",seal:"封印戦",sum:"全階層まとめ",chars:"キャラ一覧",babel:"階層一覧",scripts:"スクリプト",rank:"ランキング",ctier:"全体Tier",knights:"騎士",events:"イベント",own:"キャラ所持率チェッカー",sown:"スクリプト所持率チェッカー"}[tab]||tab;return t+(tab==="tier"&&f?`（${f.type} ${f.floor}F）`:"");}
+function feedbackPage(){const f=curFloor();const t={home:"ホーム",guide:"使い方ガイド",faq:"Q&A",tier:"バベル攻略",seal:"封印戦",sum:"全階層まとめ",chars:"キャラ一覧",babel:"階層一覧",scripts:"スクリプト",rank:"ランキング",ctier:"全体Tier",knights:"騎士",events:"イベント",own:"キャラ所持率チェッカー",sown:"スクリプト所持率チェッカー"}[tab]||tab;return t+(tab==="tier"&&f?`（${f.type} DEEP ${f.floor}）`:"");}
 document.getElementById("fbSend").addEventListener("click",async e=>{
   const text=document.getElementById("fbText").value.trim(),contact=document.getElementById("fbContact").value.trim(),kind=document.querySelector('input[name="fbKind"]:checked').value;
   const err=document.getElementById("fbErr");
