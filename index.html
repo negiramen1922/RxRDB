@@ -159,6 +159,15 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .psbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .pssort1{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;font-weight:800;color:var(--accent-ink);padding:4px 10px;margin-bottom:6px;cursor:pointer}.pssort1 svg{width:14px;height:14px}.pssort{display:flex}.pssort button{white-space:nowrap;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:6px 7px 7px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}.pssort button[aria-pressed=true]{color:var(--accent-ink);border-bottom-color:var(--accent)}
 .pslinks{display:flex;gap:10px;padding-bottom:7px}.pslinks button{white-space:nowrap;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--accent-ink);display:inline-flex;align-items:center;gap:3px;cursor:pointer;padding:0}.pslinks svg{width:14px;height:14px}.pslinks b{margin-left:2px;font-size:11px;background:var(--accent);color:#fff;border-radius:8px;padding:0 5px;line-height:1.5}
+/* 封印戦のページ（バベルの階層ページと同じ形） */
+.tierwrap.sealwrap{grid-template-columns:minmax(0,1fr)!important}
+.slhero{min-height:230px}.slhero .fhl b{font-size:12px;letter-spacing:.12em}
+.slhero h2{font-size:26px}.slhero .fhrec{display:flex;align-items:center;gap:8px}.slboss{font-size:14px;font-weight:700}
+.slstrip{position:relative;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.slstrip::-webkit-scrollbar{display:none}
+.slbtn{flex:0 0 auto;width:66px;border:1px solid rgba(255,255,255,.35);background:rgba(6,20,50,.45);color:#fff;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit}
+.slbtn img,.slbtn .noimg{width:56px;height:40px;object-fit:cover;display:block;background:#0a1d44}
+.slbtn small{font-size:10px;line-height:1.2;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slbtn[aria-current="true"]{background:#fff;color:#0d1f45;border-color:#fff}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1203,7 +1212,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
   body:not([data-tab="admin"]) #userTabs{display:none}
   body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
-  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs,body[data-tab="script"] #subTabs,body[data-tab="knight"] #subTabs,body[data-tab="sword"] #subTabs,body[data-tab="event"] #subTabs{position:absolute}
+  body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="seal"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs,body[data-tab="script"] #subTabs,body[data-tab="knight"] #subTabs,body[data-tab="sword"] #subTabs,body[data-tab="event"] #subTabs{position:absolute}
   body:not([data-tab="admin"]) .fjump{top:var(--hh);margin:0 -12px 10px}
   body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
@@ -1565,7 +1574,7 @@ function fjSpy(){const n=document.querySelector("#main .fjump");if(!n)return;if(
     if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=bs[bs.length-1];FJCUR=(cur||bs[0]).dataset.fjump;}
   cur=cur||bs[0];bs.forEach(x=>x.classList.toggle("on",x===cur));}
 let FJRAF=0;addEventListener("scroll",()=>{if(FJRAF)return;FJRAF=requestAnimationFrame(()=>{FJRAF=0;fjSpy();});},{passive:true});
-function wavesHtml(f){const w=(f&&f.waves)||[];if(!w.length)return "";
+function wavesHtml(f){const w=(f&&f.waves)||[];if(!w.length)return "";if(MODE!=="admin"&&!w.some(x=>x.f||x.t))return "";
   // 1 wave＝1行：左に番号、右に「特徴」「コツ」の小さいラベル付きの文
   if(MODE!=="admin")return `<div class="floorcard wavecard"><p class="note-h">${svgI("wave")} WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvl2">${w.map((x,i)=>`<div class="wv2"><b class="wvn2"><small>WAVE</small>${i+1}</b><div class="wvb2">${x.f?`<p><span class="wvt">特徴</span>${esc(x.f).replace(/\n/g,"<br>")}</p>`:""}${x.t?`<p><span class="wvt t">コツ</span>${esc(x.t).replace(/\n/g,"<br>")}</p>`:""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;
   return `<div class="floorcard wavecard"><p class="note-h">${svgI("wave")} WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvlist">${w.map((x,i)=>`<div class="wv"><b class="wvn">WAVE ${i+1}</b><div class="wvb">${x.f?clampBox("特徴",x.f,f.key+"|w"+i+"f"):""}${x.t?clampBox("立ち回りのコツ",x.t,f.key+"|w"+i+"t"):""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;}
@@ -2052,7 +2061,7 @@ document.addEventListener("click",e=>{
   addEventListener("pointerup",()=>{if(!el)return;const f=el;el=null;if(!moved)return;f.dataset.drag="1";setTimeout(()=>delete f.dataset.drag,0);
     let vv=v*16;const step=()=>{if(Math.abs(vv)<.4)return;f.scrollLeft+=vv;vv*=.95;raf=requestAnimationFrame(step);};step();});
   document.addEventListener("click",e=>{const f=e.target.closest("[data-drag]");if(f){e.stopPropagation();e.preventDefault();}},true);})();
-function floorIntoView(){main.querySelectorAll('.floorbtn[aria-current="true"]').forEach(b=>{const fs=b.closest(".floors");if(!fs||!fs.offsetParent||fs.scrollWidth<=fs.clientWidth)return;
+function floorIntoView(){main.querySelectorAll('.floorbtn[aria-current="true"],.slbtn[aria-current="true"]').forEach(b=>{const fs=b.closest(".floors,.slstrip");if(!fs||!fs.offsetParent||fs.scrollWidth<=fs.clientWidth)return;
   const r=b.getBoundingClientRect(),q=fs.getBoundingClientRect();if(r.left<q.left||r.right>q.right)fs.scrollLeft+=r.left-q.left-(q.width-r.width)/2;});}
 /* ---------- Tier表の絞り込み（Tier表と未配置の両方にかかる） ---------- */
 /* アナザーバベル・バベルリビルドは使える騎士団が決まっているので、使えないキャラは Tier表・未配置から自動で外す（騎士団が未登録のキャラは残す） */
@@ -2496,9 +2505,12 @@ function renderTier(){
     h+=`<div class="tierwrap allwrap"><section><div class="floorcard allcard"><div class="head"><div><h2>キャラクター全体Tier</h2><p class="sealboss">総合評価${OFFICIAL_AT&&!MINE()?`<span class="ctat">最終更新 ${fmtDay(OFFICIAL_AT)}</span>`:""}</p></div></div>
     <div class="fgrid"><div><details class="cthow"${S.critOpen?" open":""}><summary class="note-h">評価のしかた・評価基準</summary><p class="note-b">メインストーリー・バベル・封印戦・防衛戦・制圧戦など、いろいろなコンテンツでの<b>出番の多さ</b>・<b>使いやすさ</b>・<b>育成しても無駄になりにくいか</b>で総合的に評価しています。バベルの各階層の評価は「バベル」から見られます。</p><dl class="ctcrit">${TIERS.map((t,i)=>`<div><dt style="background:${TCOL[i]}">${t}</dt><dd>${esc(tdesc(t,f.key))}</dd></div>`).join("")}</dl>${TIER_EDIT?`<p class="critedit"><button class="btn sm" data-critedit="floor">✎ 評価基準の文言を編集</button></p>`:""}</details></div><div>`;
   }else if(seal){
-    h+=`<div class="tierwrap sealwrap"><aside class="seallist" aria-label="封印戦">${SEALS.map(x=>{const c=Object.keys(place(x.key)).length;return `<button class="sealbtn" data-seal="${esc(x.key)}" aria-current="${x.key===f.key}">${SEAL[x.sid]?`<img src="${SEAL[x.sid]}" alt="">`:'<span class="noimg"></span>'}<span><b>${esc(x.floor)}</b><small>${esc(x.boss||"")}${x.dtype?` ／ ${esc(x.dtype)}`:""}</small>${x.dates.length?`<small class="count">${esc(x.dates[x.dates.length-1])}${x.dates.length>1?` ほか${x.dates.length-1}回`:""}</small>`:""}</span>${c?`<i>${c}</i>`:""}</button>`;}).join("")}</aside><section>`;
-    h+=`<div class="floorcard sealcard"><div class="head">${SEALF[f.sid]||SEAL[f.sid]?`<img class="sealimg" src="${SEALF[f.sid]||SEAL[f.sid]}" alt="">`:""}<div><div class="type">封印戦</div><h2>${esc(f.floor)}</h2>${f.boss?`<p class="sealboss">${esc(f.boss)}</p>`:""}${f.dtype?`<span class="dtype ${f.dtype==="物理"?"phy":"spe"}">${esc(f.dtype)}</span>`:""}</div></div>
-    <div class="fgrid"><div><p class="note-h">ステージ効果</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>${f.dates.length?`<p class="note-h">過去の開催日</p><div class="sealdates">${f.dates.map(d=>`<span>${esc(d)}</span>`).join("")}</div>`:""}`;
+    /* 封印戦：バベルの階層ページと同じ形（大きな絵＋下に封印戦の切り替え＋ページ内タブ） */
+    const sim=SEALF[f.sid]||SEAL[f.sid];
+    const sbs=SEALS.map(x=>`<button class="slbtn" data-seal="${esc(x.key)}" aria-current="${x.key===f.key}" title="${esc(x.floor)}">${SEAL[x.sid]?`<img src="${SEAL[x.sid]}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<small>${esc(x.floor)}</small></button>`).join("");
+    h+=`<div class="tierwrap sealwrap"><section><div class="fhero slhero${sim?"":" noimg"}">${sim?`<span class="fhbg" style="background-image:url('${encU(sim)}')"></span><img class="fhimg" src="${encU(sim)}" alt="">`:""}<div class="fhtxt"><div class="fhl"><b>封印戦</b></div><h2>${esc(f.floor)}</h2><span class="fhrec">${f.boss?`<span class="slboss">${esc(f.boss)}</span>`:""}${f.dtype?`<span class="dtype ${f.dtype==="物理"?"phy":"spe"}">${esc(f.dtype)}</span>`:""}</span></div><div class="slstrip" aria-label="封印戦">${sbs}</div></div>`;
+    h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="fcbody" class="on">情報</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}<button data-fjump="tcrit">Tier表</button>${(f.waves||[]).some(w=>w.f||w.t)?`<button data-fjump="wavecard">WAVE</button>`:""}<button data-fjump="postsbox">みんなの攻略</button></nav>`;
+    h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">ステージ効果</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul>${f.dates.length?`<p class="note-h">開催日</p><div class="sealdates">${f.dates.slice().reverse().map(d=>`<span>${esc(d)}</span>`).join("")}</div>`:""}</div><div>`;
   }else{
   const fl=FLOORS.filter(x=>x.type===S.curType&&!x.seal).slice().reverse();
   const fbs=fl.map(x=>{const c=Object.keys(place(x.key)).length;return `<button class="floorbtn" data-floor="${esc(x.key)}" aria-current="${x.key===f.key}" aria-label="${esc(x.floor)}階"><b>${esc(x.floor)}</b>${c?`<small>${c}</small>`:""}</button>`;}).join("");
@@ -2749,7 +2761,7 @@ function teamOneHtml(t,open,tk){if(tk&&TEAMOPEN.has(tk))open=true;const ms=t.mem
 function teamsHtml(f){
   const ts=TEAMS[f.key]||[];
   return `<div class="teams"><p class="note-h">編成例</p>${ts.map(t=>teamOneHtml(t,false,f.key+"|"+t.name)).join("")||'<p class="count">まだ編成例がありません</p>'}
-  <div class="consult"><div class="cstxt"><b>${svgI("team")} この階層の編成を相談する</b><p>持っているキャラを送ると、詳しい人にそのキャラだけで編成を組んでもらえます</p></div><div class="csbtns"><button class="btn primary" data-ownhelp="1">相談する</button><button class="btn" data-tbopen="floor">自分で組む</button></div></div></div>`;
+  <div class="consult"><div class="cstxt"><b>${svgI("team")} この${f.seal?"封印戦":"階層"}の編成を相談する</b><p>持っているキャラを送ると、詳しい人にそのキャラだけで編成を組んでもらえます</p></div><div class="csbtns"><button class="btn primary" data-ownhelp="1">相談する</button><button class="btn" data-tbopen="floor">自分で組む</button></div></div></div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tmv]");if(!b)return;TMV=b.dataset.tmv==="s"?"s":"c";try{localStorage.setItem("rxr-tmview",TMV);}catch(_){}
   document.querySelectorAll("details.team,.team.pdteam").forEach(d=>{document.querySelectorAll(".pdtmv [data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));d.classList.toggle("tv-c",TMV==="c");d.classList.toggle("tv-s",TMV==="s");d.querySelectorAll("[data-tmv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tmv===TMV));});});
