@@ -249,6 +249,9 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
 .tiphead{display:flex;align-items:flex-start;gap:10px}.tiphead .tiph{flex:1;margin:0 0 6px;color:var(--ink)}
 .tipsh{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:#fff;color:var(--accent-ink);font:inherit;font-weight:700;font-size:12.5px;padding:5px 10px;cursor:pointer}.tipsh svg{width:15px;height:15px}
 .tipart .tipmeta2{padding-bottom:12px;border-bottom:1px solid var(--line)}
+/* 青い地の上に直接のる説明・件数の文字は紺（灰色だと地に溶けて読めない）。白いカードの中は今までどおり灰色 */
+main>.hint,main>p.hint,main>.toolbar .count,main>.toolbar+.hint,main>.doc>.hint,main>.doc>.toolbar .count,.tiptools .count,.sgrp>.fgh .count,.kngroup>h3 .count,.ctbar .limsw .count,.ownhint,.ownbulk>summary{color:#14294f!important}
+main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
