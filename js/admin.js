@@ -621,6 +621,36 @@ function renderAdmin(soft) {
 const AHI = { edit: "pen", tier: "tier", todo: "check", news: "mail", tips: "info", guide: "hand", fb: "chat", posts: "team", test: "check", ownst: "heart", stats: "eye", log: "refresh", img: "camera", io: "rows", members: "user" };
 const AHD = { edit: "キャラ・スクリプト・バベルなどの表を直す", tier: "運営Tier表を並べる", todo: "まだ入っていないデータを見る", news: "公開サイトのお知らせを書く", tips: "Tips の記事を書く・公開する", guide: "使い方ガイドと Q&A を直す", fb: "届いた不具合・ご要望に対応する", posts: "みんなの攻略の通報・非表示", test: "テスターの記録とチェック項目", ownst: "みんなの所持率を集計する", stats: "過去のアクセス数", log: "変更の記録・元に戻す", img: "画像を入れる・切り抜き位置", io: "スプレッドシート・data/*.json", members: "編集できる人を招待する" };
 const AHG = { 入力: "データを入れる", 運営: "サイトを見守る", 設定: "画像・バックアップ・メンバー" };
+// ホームの「すぐ開く」：名前で探して編集・バベルの最新階層（データ／Tier表）・表ごとの一覧
+const AHQ_K = ["chars", "scripts", "babel", "people", "swords", "events", "bosses", "seals", "styles"];
+const qn = x => String(x || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, "");
+function quickHtml() {
+  const bt = [];
+  T.babel.rows.forEach((r, id) => { const c = r.c || {}; const t = c["バベル種類"] || "バベル", n = parseFloat(c["階層"]); if (!isFinite(n)) return; const o = bt.find(x => x.t === t); if (!o) bt.push({ t, n, id, c }); else if (n > o.n) Object.assign(o, { n, id, c }); });
+  const order = (R.TYPES || []); bt.sort((a, b) => (order.indexOf(a.t) + 99 * (order.indexOf(a.t) < 0)) - (order.indexOf(b.t) + 99 * (order.indexOf(b.t) < 0)));
+  const face = c => { const u = R.BOSS && R.BOSS[bossId(c["ボス"]) || c["ボス"]]; return u ? `<img src="${esc(u)}" alt="">` : `<span class="flnum">${esc(c["階層"] || "")}</span>`; };
+  return `<section class="ahgrp ahquick"><h3>すぐ開く<small>名前で探して、そのまま編集</small></h3>
+  <div class="ahsearch"><input id="ahq" type="search" placeholder="キャラ・スクリプト・階層・騎士・イベントなどの名前" autocomplete="off" value="${esc(AHQ.q)}"><div id="ahres">${ahqRes()}</div></div>
+  <p class="ahsub">バベル（最新の階層）</p><div class="ahbab">${bt.map(b => `<div class="ahbc"><span class="ahbf">${face(b.c)}</span><span class="ahmt"><small>${esc(b.t)}</small><b>DEEP ${esc(b.c["階層"])}</b><small>${esc(bossName(b.c["ボス"]) || "")}</small></span><span class="ahbb"><button class="btn small" data-ahrow="babel|${esc(b.id)}">データ</button><button class="btn small" data-ahtier="${esc(b.t + "|" + b.c["階層"])}">Tier表</button></span></div>`).join("")}
+  <div class="ahbc ahbnew"><button class="btn small primary" data-ahnew="babel">＋ 新しい階層</button><button class="btn small" data-ahgo="babel">階層一覧</button></div></div>
+  <p class="ahsub">表から選ぶ</p><div class="ahtbl">${EDORDER.map(k => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b>${k === "options" ? "" : `<span>${T[k] ? T[k].rows.size : 0}</span>`}</button>`).join("")}</div></section>`;
+}
+const AHQ = { q: "" };
+function ahqRes() {
+  const q = qn(AHQ.q); if (!q) return "";
+  const out = [];
+  for (const k of AHQ_K) { if (!T[k]) continue; for (const [id, r] of T[k].rows) { const c = r.c || {}; const hay = qn([labelOf(k, c), c["ID"], c["よみ"], c["ひらがな"], c["ふりがな"], k === "babel" ? bossName(c["ボス"]) : ""].join(" ")); if (hay.includes(q)) { out.push([k, id, c]); if (out.length >= 12) break; } } if (out.length >= 12) break; }
+  if (!out.length) return `<p class="count">見つかりません</p>`;
+  return `<div class="ahrl">${out.map(([k, id, c]) => `<button data-ahrow="${k}|${esc(id)}"><span class="ahrth">${k === "babel" ? `<span class="flnum">${esc(c["階層"] || "")}</span>` : ["chars", "scripts"].includes(k) ? thumbOf(k, c) : k === "people" && R.KN && R.KN[c["ID"] || c["名前"]] ? `<img src="${esc(R.KN[c["ID"] || c["名前"]])}" alt="">` : ""}</span><b>${esc(labelOf(k, c))}${k === "babel" ? ` <small>${esc(bossName(c["ボス"]) || "")}</small>` : ""}</b><span class="ahrk">${esc(TLABEL[k])}</span></button>`).join("")}</div>`;
+}
+document.addEventListener("input", e => { if (e.target.id !== "ahq") return; AHQ.q = e.target.value; const r = document.getElementById("ahres"); if (r) r.innerHTML = ahqRes(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ahrow],[data-ahtier],[data-ahnew]"); if (!b || !AM.contains(b)) return;
+  const ds = b.dataset;
+  if (ds.ahrow) { const i = ds.ahrow.indexOf("|"), k = ds.ahrow.slice(0, i), id = ds.ahrow.slice(i + 1); S.tab = "edit"; ED.k = k; ED.listK = k; renderAll(); openEditor(k, id); return; }
+  if (ds.ahtier) { R.setTierCtx("babel"); R.setCurFloor(ds.ahtier); S.tab = "tier"; renderAll(); window.scrollTo(0, 0); return; }
+  if (ds.ahnew) { S.tab = "edit"; ED.k = ds.ahnew; ED.listK = ds.ahnew; renderAll(); resetEd(); edAction("new"); return; }
+});
 function renderHome() {
   const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
   const ready = allReady() && !TABLES.some(k => !seeded(k));
@@ -629,6 +659,7 @@ function renderHome() {
   AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>ADMIN</small>管理画面ホーム</h2></div>
   <details class="ahcard ahpubd"${TOPOPEN.pub ? " open" : ""}><summary><b>公開サイト</b>${ready ? (nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`) : ""}<span class="ahgh">${ghStatusHtml() || ""}</span><span class="ahopen">表ごと ▾</span></summary>
   ${ready ? `<div class="ahpub">${ps.map(([k, p]) => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b><span>${T[k].rows.size}件</span><span class="mb ${p.cls}">${p.t}</span></button>`).join("")}</div><p class="count" style="margin:6px 0 0">保存すると管理画面にはすぐ、公開サイトには数分で反映されます。表を押すとその表の編集へ。</p>` : `<div id="adstatus">${statusBarRaw()}</div>`}</details>
+  ${ready ? quickHtml() : ""}
   ${ATAB_GROUPS.map(([g, ks]) => `<section class="ahgrp"><h3>${g}<small>${AHG[g] || ""}</small></h3><div class="ahms">${ks.filter(k => L[k] && k !== "home").map(card).join("")}</div></section>`).join("")}
   <section class="ahcard ahme"><div class="ahwho">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ahmi">${window.svgI ? svgI("user") : ""}</span>`}<span class="ahmt"><b>${esc(meName())} <span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></b><small>${esc(me())}</small></span></div><div class="row2"><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></section>`;
 }
@@ -3166,6 +3197,14 @@ function injectStyle() {
 .ahpub{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.ahpub button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.ahpub button b{flex:1;white-space:nowrap}.ahpub button .mb{flex-basis:100%;text-align:center}.ahpub button span:not(.mb){color:var(--muted);font-size:12px}
 .ahwho{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ahwho img{width:40px;height:40px;border-radius:50%}
 .ahpubd>summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}.ahpubd>summary::-webkit-details-marker{display:none}.ahpubd>summary>b{font-size:15px}.ahgh .ghpub{margin:0}.ahopen{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-ink)}.ahpubd[open] .ahopen{opacity:.6}
+.ahquick{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px}
+.ahsearch input{width:100%;box-sizing:border-box;font-size:15px;padding:10px 12px;border:1px solid var(--line)}
+.ahrl{display:flex;flex-direction:column;margin-top:6px;border:1px solid var(--line);background:#fff}.ahrl button{display:flex;align-items:center;gap:10px;padding:6px 10px;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer}.ahrl button:first-child{border-top:0}.ahrl b{flex:1;min-width:0;font-size:14px}.ahrl b small{color:var(--muted);font-weight:600}
+.ahrth{flex:none;width:32px;height:32px;display:grid;place-items:center;overflow:hidden}.ahrth img{width:32px;height:32px;object-fit:cover}.ahrth .flnum,.ahbf .flnum{font-weight:900;color:#14294f}.ahrk{font-size:11px;font-weight:800;color:#fff;background:#14294f;padding:2px 6px}
+.ahsub{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink)}
+.ahbab{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}.ahbc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:6px 8px}.ahbf{flex:none;width:46px;height:46px;display:grid;place-items:center;background:#e8f0fb;overflow:hidden}.ahbf img{width:46px;height:46px;object-fit:cover}
+.ahbc .ahmt small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahbc .ahmt b{font-size:15px;color:#14294f}.ahbb{display:flex;gap:4px;flex:none}.ahbnew{justify-content:center;background:none;border-style:dashed}
+.ahtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}.ahtbl button{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid var(--line);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}.ahtbl b{color:#14294f;white-space:nowrap}.ahtbl span{font-size:11px;color:var(--muted)}
 .ahgrp{margin:0 0 14px}.ahgrp>h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px;color:#14294f}.ahgrp>h3 small{font-size:12px;font-weight:600;color:#14294f;opacity:.75}
 .ahms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));background:#14294f;box-shadow:var(--shadow)}
 .ahm{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative}.ahm:hover{background:rgba(255,255,255,.06)}
