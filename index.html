@@ -2421,7 +2421,8 @@ const cmpBtn=(k,id)=>`<span class="cmpbtn${inCmp(k,id)?" on":""}" role="button" 
 const cmpDBtn=(k,id)=>{const others=CMP(k).filter(x=>x!==id).length;
   return `<button class="btn small cmpdbtn${inCmp(k,id)?" on":""}" data-cmp="${k}|${esc(id)}">${inCmp(k,id)?"✓ くらべるに入れた":"＋くらべる"}</button>${others?`<button class="btn small primary" data-cmpwith="${k}|${esc(id)}">⇄ くらべるの${others}${k==="c"?"人":"枚"}と比べる</button>`:""}`;};
 /* いま見ているページで使うトレイ（キャラのページ＝キャラ、スクリプトのページ＝スクリプト） */
-function cmpKind(){if(tab==="scripts"||tab==="script"||tab==="sown"||(tab==="rank"&&RK.t==="scripts"))return "s";if(["chars","char","own","knights","ctier"].includes(tab)||(tab==="rank"&&RK.t==="chars"))return "c";return null;}
+/* くらべるの帯は 入れる所（キャラ・スクリプトの一覧とページ）だけ。所持率・騎士・全体Tier・ランキングではカードに重なるので出さない */
+function cmpKind(){if(tab==="scripts"||tab==="script")return "s";if(tab==="chars"||tab==="char")return "c";return null;}
 function renderCmpBar(){let bar=document.getElementById("cmpbar");if(!bar){bar=document.createElement("div");bar.id="cmpbar";bar.className="cmpbar";document.body.appendChild(bar);}
   const k=cmpKind();const l=k?CMP(k):[];const show=MODE!=="admin"&&SITE_LOADED&&k&&l.length;
   bar.hidden=!show;if(!show){bar.innerHTML="";document.body.classList.remove("hascmp");return;}document.body.classList.add("hascmp");
