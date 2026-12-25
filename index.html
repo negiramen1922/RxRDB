@@ -169,14 +169,16 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
 .slbtn img,.slbtn .noimg{width:56px;height:40px;object-fit:cover;display:block;background:#0a1d44}
 .slbtn small{font-size:10px;line-height:1.2;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slbtn[aria-current="true"]{background:#fff;color:#0d1f45;border-color:#fff}
-/* 階層ページ（公開）：一覧 → 階層。左の塔・横スクロールの階層ボタンは出さない */
+/* 階層ページ（公開）：一覧 → 階層。左の塔は出さない（階層ボタンは絵の下） */
 .tierwrap.flwrap{grid-template-columns:minmax(0,1fr)!important}
 .fhero .fhtop.fhtop2{display:block;position:absolute;left:12px;top:10px;right:auto;z-index:3}
 .fhero .fhtop2 .cpback{margin:0}
+.flwrap .fhero{padding-top:54px}.flwrap .fhero .floorbtn b{color:#fff}.flwrap .fhero .floorbtn small{color:#bfe0ff}
+.flwrap .fhero .fhfloors{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:0 12px 12px;scrollbar-width:none;flex-direction:row;flex-wrap:nowrap;margin:0;position:relative;z-index:2}
+.flwrap .fhero .fhfloors::-webkit-scrollbar{display:none}
+.flwrap .fhero .floorbtn[aria-current="true"]{background:#fff;color:#0b4fb3;border-color:#fff}.flwrap .fhero .floorbtn[aria-current="true"] b,.flwrap .fhero .floorbtn[aria-current="true"] small{color:#0b4fb3}
+.flwrap .fhero .floorbtn{flex:0 0 auto;min-width:52px;background:rgba(6,20,50,.45);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:none;backdrop-filter:none}
 .fhty{font-size:12px;color:#cfe3ff;font-weight:700;letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.fhnav{position:relative;z-index:2;display:flex;justify-content:space-between;gap:8px;padding:0 12px 12px}
-.fhnav button{border:1px solid rgba(255,255,255,.4);background:rgba(6,20,50,.5);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:6px 12px;cursor:pointer;font-style:italic}
-.fhnav button small{font-size:10px;letter-spacing:.1em;color:#8fd2ff}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2527,12 +2529,10 @@ function renderTier(){
   const fbs=fl.map(x=>{const c=Object.keys(place(x.key)).length;return `<button class="floorbtn" data-floor="${esc(x.key)}" aria-current="${x.key===f.key}" aria-label="${esc(x.floor)}階"><b>${esc(x.floor)}</b>${c?`<small>${c}</small>`:""}</button>`;}).join("");
   const PUB=MODE!=="admin";
   h+=PUB?`<div class="tierwrap flwrap"><section>`:`<div class="tierwrap"><aside class="tower" aria-label="階層">${typeSeg()}<div class="spire"></div><div class="floors">${fbs}</div><div class="base"></div></aside><section>`;
-  /* 公開サイトは 一覧 → 階層 の流れ（横スクロールの階層ボタンは出さない）。前後の階層へは ‹ › */
-  const fi=fl.findIndex(x=>x.key===f.key),fUp=fi>0?fl[fi-1]:null,fDn=fi>=0&&fi<fl.length-1?fl[fi+1]:null;
-  const fnav=PUB?`<div class="fhnav">${fDn?`<button data-floor="${esc(fDn.key)}" aria-label="DEEP ${esc(fDn.floor)}へ">‹ <small>DEEP</small> ${esc(fDn.floor)}</button>`:"<span></span>"}${fUp?`<button data-floor="${esc(fUp.key)}" aria-label="DEEP ${esc(fUp.floor)}へ"><small>DEEP</small> ${esc(fUp.floor)} ›</button>`:"<span></span>"}</div>`:"";
+  /* 公開サイトは 一覧 → 階層 の流れ（左の塔は出さず、絵の左上に「‹ 階層一覧」、下に階層ボタン） */
   /* 階層の見出し：ボスの絵を大きく（案D）。スマホは種類の切り替えと階層ボタンを絵に重ねる */
   const bimg=BOSSF[f.bossId]||BOSS[f.bossId];
-  h+=`<div class="fhero${bimg?"":" noimg"}">${bimg?`<span class="fhbg" style="background-image:url('${encU(bimg)}')"></span><img class="fhimg" src="${encU(bimg)}" alt="">`:""}${PUB?`<div class="fhtop fhtop2"><button class="cpback" data-gosub="babel">‹ 階層一覧</button></div>`:`<div class="fhtop">${typeSeg("fhseg")}</div>`}<div class="fhtxt">${PUB?`<div class="fhty">${esc(f.type)}</div>`:""}<div class="fhl"><b>DEEP<i>${esc(f.floor)}</i></b></div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="fhrec"><span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}</span>`:""}</div>${PUB?fnav:`<div class="floors fhfloors" aria-label="階層">${fbs}</div>`}</div>`;
+  h+=`<div class="fhero${bimg?"":" noimg"}">${bimg?`<span class="fhbg" style="background-image:url('${encU(bimg)}')"></span><img class="fhimg" src="${encU(bimg)}" alt="">`:""}${PUB?`<div class="fhtop fhtop2"><button class="cpback" data-gosub="babel">‹ 階層一覧</button></div>`:`<div class="fhtop">${typeSeg("fhseg")}</div>`}<div class="fhtxt">${PUB?`<div class="fhty">${esc(f.type)}</div>`:""}<div class="fhl"><b>DEEP<i>${esc(f.floor)}</i></b></div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="fhrec"><span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}</span>`:""}</div><div class="floors fhfloors" aria-label="階層">${fbs}</div></div>`;
   /* ページ内ジャンプ：下線のタブ。下へ進んでもヘッダーの下に残り、今いる所に下線（サブメニューはこのページだけ上に流れる） */
   h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="fcbody" class="on">情報</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}<button data-fjump="tcrit">Tier表</button>${(f.waves||[]).length?`<button data-fjump="wavecard">WAVE</button>`:""}${f.all?"":`<button data-fjump="postsbox">みんなの攻略</button>`}</nav>`;
   h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">解析データ</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>`;
