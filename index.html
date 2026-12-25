@@ -2741,13 +2741,14 @@ function renderSum(){
   const sc=t=>{const i=TIERS.indexOf(t);return i<0?null:TIERS.length-i;};
   const rows=CH.map(c=>{const ts=fl.map(f=>bestTier(place(f.key),c.id));const v=ts.map(sc).filter(x=>x!=null);return{c,ts,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,cnt:v.length};})
     .filter(r=>r.cnt).sort((a,b)=>b.avg-a.avg||b.cnt-a.cnt);
-  let h=viewSeg()+`<div class="toolbar"><h2><small>SUMMARY</small>全階層まとめ</h2>${typeSeg()}<span class="count">SSS=7 … D=1 で平均。評価した階層だけで計算します。</span></div>`;
+  /* 上から 題名 → バベルの種類 → 運営Tier表／自分用（リストのすぐ上）。点数の説明は一番下 */
+  let h=`<div class="toolbar"><h2><small>SUMMARY</small>全階層まとめ</h2>${typeSeg()}</div>${viewSeg()}`;
   if(!rows.length){main.innerHTML=h+`<div class="empty"><h2>Tier表は準備中です</h2><p>運営が${esc(S.curType)}のTier表を公開すると、ここに全階層の評価がまとめて並びます。</p></div>`;return;}
   /* 1行1人（横スクロールなし）：順位・顔・名前・属性/ロール、右に平均の Tier と 評価の内訳の帯。押すとキャラのページ */
   const avgT=v=>TIERS[Math.max(0,Math.min(TIERS.length-1,TIERS.length-Math.round(v)))];
   h+=`<div class="rklist smlist">${rows.map((r,i)=>{const n={};r.ts.forEach(t=>{if(t)n[t]=(n[t]||0)+1;});const at=avgT(r.avg);
     return `<button class="rkr smr" data-detail="${esc(r.c.id)}"><span class="rkn">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:i+1}</span><span class="rkth">${cth(r.c)}</span><span class="rknm"><b>${esc(r.c.name)}</b><small>${ic(r.c.attr)}${esc(r.c.attr||"")}<i class="rksp"></i>${ic(r.c.role)}${esc(r.c.role||"")}</small></span><span class="smv"><span class="smtop">${badge(at)}<b>${r.avg.toFixed(2)}</b></span><span class="smbar">${TIERS.filter(t=>n[t]).map(t=>`<i style="flex:${n[t]};background:${TCOLS[TIERS.indexOf(t)][0]}" title="${t} ${n[t]}"></i>`).join("")}</span><small>${r.cnt}箇所で評価</small></span></button>`;}).join("")}</div>`;
-  h+=`<p class="hint">押すとキャラのページで階層ごとの評価が見られます。帯は評価の内訳（左ほど高い Tier）。</p>`;
+  h+=`<p class="hint">点数は SSS=7 … D=1 の平均（評価した階層だけで計算）。帯は評価の内訳（左ほど高い Tier）。押すとキャラのページで階層ごとの評価が見られます。</p>`;
   main.innerHTML=h;
 }
 function badge(t){const i=TIERS.indexOf(t);return `<span class="badge" style="background:${TCOL[i]||"var(--line)"}">${esc(t)}</span>`;}
