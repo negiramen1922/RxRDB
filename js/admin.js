@@ -3118,7 +3118,7 @@ function injectStyle() {
 .whoami>summary img{width:22px;height:22px;border-radius:50%}.whoami .rolebadge{font-size:11px}
 .whomenu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:200px}.whomenu small{color:var(--muted);word-break:break-all}
 .pubbox{padding:8px 12px!important}.pubbox>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;list-style:none}.pubbox>summary::-webkit-details-marker{display:none}.pubbox>summary .count{margin-left:auto}.pubbox>summary .count::after{content:" ▾"}.pubbox[open]>summary{margin-bottom:8px}
-@media (max-width:720px){.edseg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.edseg::-webkit-scrollbar{display:none}.edseg>*{flex:none}}
+@media (max-width:720px){.edseg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.edseg::-webkit-scrollbar{display:none}.edseg>*{flex:none}.edseg .segsep{white-space:nowrap;writing-mode:horizontal-tb}}
 .whoami img{width:28px;height:28px;border-radius:50%}
 .whoami small{color:var(--muted)}
 .rolebadge{font-size:11.5px;font-weight:700;padding:1px 9px;background:linear-gradient(100deg,#0d3b8c,var(--accent));color:#fff;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
