@@ -114,7 +114,7 @@ const meId = () => S.user ? S.user.uid : "";
 let NAMES = {};          // uid -> {name}（メンバーの表示名。メールアドレスは持たない）
 // 表示名：uid → 名前。古いデータのメールアドレスはオーナーにだけ見せる
 const shortName = x => { if (!x) return "メンバー"; if (NAMES[x] && NAMES[x].name) return NAMES[x].name; if (x === meId()) return meName(); if (String(x).includes("@")) { if (S.role !== "owner") return "メンバー"; const r = ROLES.find(m => m.email === x); return (r && r.name) || x.split("@")[0]; } return "メンバー"; };
-const fmtTime = t => { if (!t) return ""; const d = new Date(t); const p = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fmtTime = t => { if (!t) return ""; const d = new Date(t && t.toMillis ? t.toMillis() : t && t.seconds ? t.seconds * 1000 : t); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const ago = t => { const s = (now() - t) / 1000; if (s < 60) return "たった今"; if (s < 3600) return Math.floor(s / 60) + "分前"; if (s < 86400) return Math.floor(s / 3600) + "時間前"; return fmtTime(t); };
 function fbErr(e) {
   const c = e && e.code || "";
@@ -628,7 +628,7 @@ function resetEd() { Object.assign(ED, { lock: null, manual: {}, id: null, isNew
 function keyOf(k, hd, r) { const g = n => { const i = hd.indexOf(n); return i >= 0 ? String(r[i] || "").trim() : ""; }; return KEYCOLS[k].map(g).join("|"); }
 function keyOfCells(k, c) { return KEYCOLS[k].map(n => String(c[n] || "").trim()).join("|"); }
 function labelOf(k, c) {
-  if (k === "babel") return `${c["バベル種類"] || ""} ${c["階層"] || ""}F ${c["ボス"] || ""}`.trim();
+  if (k === "babel") return `${c["バベル種類"] || ""} DEEP ${c["階層"] || ""}`.trim();
   if (k === "chars") return c["キャラ名"] || c["ID"] || "(名前なし)";
   if (k === "styles") return c["スタイル"] || "(名前なし)";
   if (k === "seals") return c["封印戦名"] || "(名前なし)";
@@ -777,7 +777,7 @@ function customList(k) {
     <p class="hint" style="margin:-6px 0 12px">バベルの「ボス」・イベントの「登場ボス」で選ぶと、自動でつながります。名前を直しても ID は変わらないので、つながりや画像は切れません。</p>
     <div class="pgrid">${list.map(r => { const c = r.c || {}; const fl = floorsOfBoss(c); const ev = eventsOfBoss(c); const im = R.BOSS[idOf("bosses", c)];
       return `<button class="pcard" data-adrow="${esc(r.id)}">${im ? `<img src="${esc(im)}" alt="">` : '<span class="noimg"></span>'}<span class="pinfo"><b>${esc(c["名前"] || "")}</b>${c["よみ"] ? `<small>${esc(c["よみ"])}</small>` : ""}
-      <span class="ptags">${fl.map(f => `<span>${esc(String(f["バベル種類"] || "").replace("バベル", ""))} ${esc(f["階層"])}F</span>`).join("") || '<span class="count">バベル未登場</span>'}</span>${ev.length ? `<small class="count">イベント：${esc(ev.map(e => e["イベント名"]).join("、"))}</small>` : ""}</span></button>`; }).join("")}</div>`;
+      <span class="ptags">${fl.map(f => `<span>${esc(String(f["バベル種類"] || "").replace("バベル", ""))} DEEP ${esc(f["階層"])}</span>`).join("") || '<span class="count">バベル未登場</span>'}</span>${ev.length ? `<small class="count">イベント：${esc(ev.map(e => e["イベント名"]).join("、"))}</small>` : ""}</span></button>`; }).join("")}</div>`;
   }
   if (k === "teams") {
     const list = [...T.teams.rows.values()].filter(r => !q || Object.values(r.c || {}).some(v => String(v).toLowerCase().includes(q)));
@@ -853,7 +853,7 @@ function teamCard(r) {
   const c = r.c || {}; const ms = parseTeam(c["メンバー"]);
   return `<button class="pcard teamcard" data-adrow="${esc(r.id)}"><span class="pinfo"><b>${esc(c["編成名"] || "(名前なし)")}</b><span class="tmfaces">${ms.map(m => R.IMG[m.id] ? `<img src="${esc(R.IMG[m.id])}" alt="" title="${esc(R.CHMAP[m.id] ? R.CHMAP[m.id].name : m.id)}">` : `<span class="tag">${esc(R.CHMAP[m.id] ? R.CHMAP[m.id].name : m.id)}</span>`).join("")}</span>${c["コメント"] ? `<small class="count">${esc(String(c["コメント"]).slice(0, 60))}</small>` : ""}</span></button>`;
 }
-function floorsList() { return rowsOf("babel").map(b => ({ key: keyOfCells("babel", b), label: `${b["バベル種類"] || ""} ${b["階層"] || ""}F${b["ボス"] ? " " + bossName(b["ボス"]) : ""}` })).filter(x => x.key.replace("|", "")).concat(seeded("seals") ? rowsOf("seals").filter(x => String(x["封印戦名"] || "").trim()).map(x => ({ key: "封印戦|" + idOf("seals", x), label: `封印戦 ${x["封印戦名"]}` })) : []); }
+function floorsList() { return rowsOf("babel").map(b => ({ key: keyOfCells("babel", b), label: `${b["バベル種類"] || ""} DEEP ${b["階層"] || ""}${b["ボス"] ? " " + bossName(b["ボス"]) : ""}` })).filter(x => x.key.replace("|", "")).concat(seeded("seals") ? rowsOf("seals").filter(x => String(x["封印戦名"] || "").trim()).map(x => ({ key: "封印戦|" + idOf("seals", x), label: `封印戦 ${x["封印戦名"]}` })) : []); }
 // 編成例の「バベル種類|階層」の表示（封印戦は「封印戦 名前」）
 const teamPlace = (t, f) => { if (t !== "封印戦") return `${t || ""} DEEP ${f || ""}`; const s = R.sealOf(f); return `封印戦 ${s ? s.floor : f || ""}`; };
 function teamField(v) {
@@ -1408,7 +1408,7 @@ function editForm() {
   const th = ik === "char" ? R.IMG[ikey] : ik === "script" ? R.SIMG[ikey] : ik === "boss" ? R.BOSS[ikey] : ik === "event" ? R.EVT[ikey] : ik === "knight" ? R.KN[ikey] : ik === "seal" ? R.SEAL[ikey] : ik === "sword" ? R.SWD[ikey] : ik === "fate" ? R.FATE[ikey] : null;
   const full = ik && ikey ? R.cropSrc(ik, ikey) : null;
   const adj = ik && ikey && R.CROPS["c_" + ik + "_" + R.hashId(ikey)];
-  let h = `<div class="edhead"><h2>${ED.isNew ? `${TLABEL[ED.k]}を追加` : esc(labelOf(ED.k, ED.draft))}</h2><span class="count">${TLABEL[ED.k]}</span></div><div id="edbanner">${bannerHtml()}</div>`;
+  let h = `<div class="edhead"><span class="edkind">${TLABEL[ED.k]}</span><h2>${ED.isNew ? `${TLABEL[ED.k]}を追加` : esc(labelOf(ED.k, ED.draft))}</h2>${ED.k === "babel" && ED.draft["ボス"] ? `<span class="edsub">${esc(bossName(ED.draft["ボス"]))}</span>` : ""}${r && !ED.isNew && fmtTime(r.t) ? `<small class="edupd">最終更新：${esc(shortName(r.by))}（${esc(fmtTime(r.t))}）</small>` : ""}</div><div id="edbanner">${bannerHtml()}</div>`;
   if (ik) {
     if (IMGSLOTS[ED.k] && !ED.isNew && ikey) h += `<div class="seg edimgslot">${IMGSLOTS[ED.k].map(([k2, l], i) => `<button data-imslot="${i}" aria-pressed="${ik === k2}">${l}</button>`).join("")}</div>`;
     h += `<section class="edimgs">${ED.isNew || !ikey ? `<p class="hint" style="margin:0">画像は、保存したあとにここから追加できます。</p>` : `
@@ -1417,10 +1417,9 @@ function editForm() {
       ${QUP && QUP.id === ik + "|" + ikey ? `<div class="edimgbtns">${progHtml()}</div>` : `<div class="edimgbtns">${ik === "event" ? '<b class="count">テーマイラスト</b>' : ""}${full ? `<button class="btn small" data-a="edcrop">サムネイルの切り抜きを調整</button>` : ""}<label class="btn small filebtn">${full ? "画像を差し替え" : "画像を追加"}<input type="file" accept="image/*" id="edimg" hidden></label>${GH && (th || full) ? (IMGDEL === ik + "|" + ikey ? `<span class="danger-q">この画像を削除しますか？公開サイトからも消えます</span><button class="btn small danger" data-a="edimgdelyes" ${IMGDEL_BUSY ? "disabled" : ""}>${IMGDEL_BUSY ? "削除中…" : "削除する"}</button><button class="btn small" data-a="edimgdelno" ${IMGDEL_BUSY ? "disabled" : ""}>やめる</button>` : `<button class="btn small" data-a="edimgdel">画像を削除</button>`) : ""}
       <p class="hint" style="margin:4px 0 0">${GH ? "画像はサイズを整えて GitHub に保存され、公開サイトには1〜2分で反映されます。" : "画像のアップロードには、オーナーが「画像」タブで GitHub 連携を設定する必要があります。"}</p></div>`}`}</section>`;
   }
-  if (r && !ED.isNew) h += `<p class="count" style="margin:-6px 0 10px">最終更新：${esc(shortName(r.by))}（${esc(fmtTime(r.t))}）</p>`;
   h += formFields(both) + linkInfo();
   h += `<details class="addcolbox"><summary>列を追加する</summary><div class="addcol"><input id="ednewcol" placeholder="新しい列の名前" value="${esc(ED.newCol)}"><button class="btn small" data-ed="addcol">列を追加</button></div></details>`;
-  h += `<div class="formfoot">${ED.confirmDel ? `<span class="danger-q">この行を削除しますか？</span><button class="btn small danger" data-ed="delyes">削除する</button><button class="btn small" data-ed="delno">やめる</button>` : (!ED.isNew ? `<button class="btn small" data-ed="del">この行を削除</button>` : "")}<span style="flex:1"></span>${ED.dirty && !ED.isNew ? `<button class="btn small" data-ed="cancel">変更を取り消す</button>` : ""}<button class="btn" data-ed="close">閉じる</button><button class="btn primary" id="edsave" data-ed="save" ${ED.dirty || ED.gone ? "" : "disabled"}>${ED.isNew ? "追加して公開" : "保存して公開"}</button></div>`;
+  h += `<div class="formfoot">${ED.confirmDel ? `<span class="danger-q">この行を削除しますか？</span><button class="btn small danger" data-ed="delyes">削除する</button><button class="btn small" data-ed="delno">やめる</button>` : (!ED.isNew ? `<button class="edlink danger" data-ed="del">この行を削除</button>` : "")}<span style="flex:1"></span>${ED.dirty && !ED.isNew ? `<button class="btn" data-ed="cancel">変更を取り消す</button>` : ""}<button class="btn primary" id="edsave" data-ed="save" ${ED.dirty || ED.gone ? "" : "disabled"}>${ED.isNew ? "追加して公開" : "保存して公開"}</button></div>`;
   return h;
 }
 function diffCells(a, b, headers) { return headers.filter(h => String(a[h] || "") !== String(b[h] || "")); }
@@ -3179,12 +3178,19 @@ function injectStyle() {
 .steps{margin:4px 0 8px;padding-left:1.4em;font-size:13.5px;line-height:1.8}
 #dlgEdit{width:min(1080px,calc(100% - 24px))}
 #dlgEdit .dlg{padding:18px 22px 0}
-.edhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.edhead h2{margin:0}
-.edimgs{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:12px 14px;background:var(--field);margin:8px 0 14px;border:1px solid var(--line)}
+.edhead{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:0 40px 10px 0}
+.edhead h2{margin:0;font-size:20px;line-height:1.3}.edkind{flex-basis:100%;font-size:11.5px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
+.edsub{font-size:14px;font-weight:700;color:var(--sub)}.edupd{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+#dlgEdit .formfoot{position:sticky;bottom:0;background:#fff;box-shadow:0 -6px 14px rgba(20,41,79,.10);margin:16px -18px -14px;padding:10px 18px 12px;border-top:1px solid var(--line);flex-wrap:nowrap;z-index:5}
+#dlgEdit .formfoot .btn.primary{min-width:150px;justify-content:center}
+.edlink{background:none;border:0;padding:4px 2px;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent-ink);text-decoration:underline;cursor:pointer;white-space:nowrap}.edlink.danger{color:#c62828}
+#dlgEdit .addcol:has(.refname){flex-wrap:wrap;align-items:center;gap:6px 10px}#dlgEdit .addcol .refname{flex:1 1 calc(100% - 90px);min-width:0;white-space:normal}
+#dlgEdit .addcol:has(.refname) .btn{flex:none;width:auto;writing-mode:horizontal-tb}
+.edimgs{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--field);margin:8px 0 14px;border:1px solid var(--line)}
 .edth,.edfull{display:flex;flex-direction:column;gap:3px}
-.edth img,.edth .noimg{width:104px;height:104px;object-fit:cover;display:block;background:var(--soft)}
-.edfull img{height:150px;max-width:280px;object-fit:contain;display:block;background:var(--soft)}
+.edth img,.edth .noimg{width:76px;height:76px;object-fit:cover;display:block;background:var(--soft)}
+.edfull img{height:76px;max-width:200px;width:auto!important;object-fit:contain;display:block;background:var(--soft)}
+#dlgEdit .edimgbtns{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#dlgEdit .edimgbtns .hint{flex-basis:100%;font-size:11.5px}
 .edth small,.edfull small{font-size:11px;color:var(--muted)}
 .edprog{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;min-width:240px;padding:10px 12px;border:1px solid var(--accent);background:rgba(26,134,255,.08)}
 .edprog .spin{width:18px;height:18px;border:3px solid rgba(26,134,255,.25);border-top-color:var(--accent);border-radius:50%;animation:edspin .8s linear infinite}
