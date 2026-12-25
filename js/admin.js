@@ -631,9 +631,10 @@ function quickHtml() {
   const face = c => { const u = R.BOSS && R.BOSS[bossId(c["ボス"]) || c["ボス"]]; return u ? `<img src="${esc(u)}" alt="">` : `<span class="flnum">${esc(c["階層"] || "")}</span>`; };
   return `<section class="ahgrp ahquick"><h3>すぐ開く<small>名前で探して、そのまま編集</small></h3>
   <div class="ahsearch"><input id="ahq" type="search" placeholder="キャラ・スクリプト・階層・騎士・イベントなどの名前" autocomplete="off" value="${esc(AHQ.q)}"><div id="ahres">${ahqRes()}</div></div>
-  <p class="ahsub">バベル（最新の階層）</p><div class="ahbab">${bt.map(b => `<div class="ahbc"><span class="ahbf">${face(b.c)}</span><span class="ahmt"><small>${esc(b.t)}</small><b>DEEP ${esc(b.c["階層"])}</b><small>${esc(bossName(b.c["ボス"]) || "")}</small></span><span class="ahbb"><button class="btn small" data-ahrow="babel|${esc(b.id)}">データ</button><button class="btn small" data-ahtier="${esc(b.t + "|" + b.c["階層"])}">Tier表</button></span></div>`).join("")}
-  <div class="ahbc ahbnew"><button class="btn small primary" data-ahnew="babel">＋ 新しい階層</button><button class="btn small" data-ahgo="babel">階層一覧</button></div></div>
-  <p class="ahsub">表から選ぶ</p><div class="ahtbl">${EDORDER.map(k => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b>${k === "options" ? "" : `<span>${T[k] ? T[k].rows.size : 0}</span>`}</button>`).join("")}</div></section>`;
+  <p class="ahsub">表から選ぶ（＋で新しく追加）</p><div class="ahtbl">${EDORDER.map(k => `<div class="aht"><button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b>${k === "options" ? "" : `<span>${T[k] ? T[k].rows.size : 0}</span>`}</button>${k === "options" ? "" : `<button class="ahadd" data-ahnew="${k}" aria-label="${esc(TLABEL[k])}を追加" title="${esc(TLABEL[k])}を追加">＋</button>`}</div>`).join("")}</div>
+  <p class="ahsub">バベルの最新の階層</p><div class="ahbab">${bt.map(b => `<div class="ahbc"><span class="ahbf">${face(b.c)}</span><span class="ahmt"><small>${esc(b.t)}</small><b>DEEP ${esc(b.c["階層"])}</b><small>${esc(bossName(b.c["ボス"]) || "")}</small></span><span class="ahbb"><button class="btn small" data-ahrow="babel|${esc(b.id)}">データ</button><button class="btn small" data-ahtier="${esc(b.t + "|" + b.c["階層"])}">Tier表</button></span></div>`).join("")}
+  </div>
+</section>`;
 }
 const AHQ = { q: "" };
 function ahqRes() {
@@ -3204,7 +3205,7 @@ function injectStyle() {
 .ahsub{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink)}
 .ahbab{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}.ahbc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:6px 8px}.ahbf{flex:none;width:46px;height:46px;display:grid;place-items:center;background:#e8f0fb;overflow:hidden}.ahbf img{width:46px;height:46px;object-fit:cover}
 .ahbc .ahmt small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahbc .ahmt b{font-size:15px;color:#14294f}.ahbb{display:flex;gap:4px;flex:none}.ahbnew{justify-content:center;background:none;border-style:dashed}
-.ahtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}.ahtbl button{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid var(--line);padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}.ahtbl b{color:#14294f;white-space:nowrap}.ahtbl span{font-size:11px;color:var(--muted)}
+.ahtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.aht{display:flex;background:#fff;border:1px solid var(--line)}.aht>button:first-child{flex:1;min-width:0}.ahadd{flex:none;width:38px;border:0;border-left:1px solid var(--line);background:#eaf3ff;color:var(--accent-ink);font:inherit;font-size:18px;font-weight:900;cursor:pointer}.ahtbl .aht>button:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:0;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}.ahtbl b{color:#14294f;white-space:nowrap}.ahtbl span{font-size:11px;color:var(--muted)}
 .ahgrp{margin:0 0 14px}.ahgrp>h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px;color:#14294f}.ahgrp>h3 small{font-size:12px;font-weight:600;color:#14294f;opacity:.75}
 .ahms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));background:#14294f;box-shadow:var(--shadow)}
 .ahm{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative}.ahm:hover{background:rgba(255,255,255,.06)}
