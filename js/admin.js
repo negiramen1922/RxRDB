@@ -2282,7 +2282,7 @@ function tierInfo() {
   const n = Object.keys(R.OFFICIAL[fk] || {}).length;
   const ctx = R.TIER_CTX;
   const what = ctx === "seal" ? "封印戦" : ctx === "all" ? "全体Tier" : "階層";
-  return `<div class="toolbar"><div class="seg"><button data-tierctx="babel" aria-pressed="${ctx === "babel"}">バベル</button><button data-tierctx="seal" aria-pressed="${ctx === "seal"}">封印戦</button><button data-tierctx="all" aria-pressed="${ctx === "all"}">キャラ全体</button></div><span style="flex:1"></span>${ctx === "all" ? "" : `${f ? `<button class="btn small" data-a="tieredit">この${what}のデータを編集</button>` : ""}<button class="btn primary small" data-a="tieradd">＋ ${what}を追加</button>`}</div><div class="astatus ok tierbar"><span>ここで並べた配置は、<b>そのまま公開サイトのTier表になります</b>（公開サイトには数分で反映）。キャラを選んで下のバーからTierを選ぶか、ドラッグで動かしてください。</span>
+  return `<div class="toolbar"><div class="seg"><button data-tierctx="babel" aria-pressed="${ctx === "babel"}">バベル</button><button data-tierctx="seal" aria-pressed="${ctx === "seal"}">封印戦</button><button data-tierctx="all" aria-pressed="${ctx === "all"}">キャラ全体</button></div><span style="flex:1"></span>${ctx === "all" ? "" : `${f ? `<button class="btn small" data-a="tieredit">この${what}のデータを編集</button>` : ""}<button class="btn primary small" data-a="tieradd">＋ ${what}を追加</button>`}</div><div class="astatus ok tierbar"><span>並べるとそのまま公開されます（数分で反映）。キャラを押して下のバーで Tier を選ぶか、ドラッグ。</span>
   <span class="tieracts">${n ? (TT.confirm === fk ? `<span class="danger-q">${esc(floorLabel(fk))}の配置${n}件をすべて外しますか？</span><button class="btn small danger" data-a="tierclearyes">外す</button><button class="btn small" data-a="tierclearno">やめる</button>` : `<button class="btn small" data-a="tierclear">この階層の配置をすべて外す</button>`) : ""}
   ${nLocal ? (TT.confirm === "import" ? `<span class="danger-q">このブラウザの配置${nLocal}件で、同じキャラの公開中の配置を上書きします。</span><button class="btn small primary" data-a="tierimportyes">取り込む</button><button class="btn small" data-a="tierclearno">やめる</button>` : `<button class="btn small" data-a="tierimport">このブラウザに保存していた配置（${nLocal}件）を取り込む</button>`) : ""}</span></div>`;
 }
@@ -3195,6 +3195,13 @@ function injectStyle() {
 .atmg{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
 .atmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.atmgrid button{position:relative;background:#fff;border:1px solid var(--line);padding:12px 4px;font:inherit;font-size:13px;font-weight:700;color:#14294f;cursor:pointer}
 .atmgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.atmgrid .nbadge{position:absolute;top:3px;right:4px}
+/* Tier表タブ：公開サイトの階層ページの部品のうち、並べるのに要らないもの（大きな絵・ページ内タブ・情報・編成例）を出さない */
+#admtier .fhero{min-height:0!important;height:auto!important;aspect-ratio:auto!important;background:#14294f;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;overflow:visible}
+#admtier .fhero .fhimg,#admtier .fhero .fhbg{display:none}
+#admtier .fhero>*{position:static!important;inset:auto!important;transform:none!important}
+#admtier .fhero .fhtxt{padding:0;background:none}#admtier .fhero .fhtxt h2{font-size:18px;margin:0}
+#admtier .fhero .fhfloors{background:none;padding:0;margin:0}
+#admtier .fjump,#admtier .fcbody{display:none}
 .ahcard{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px;margin:0 0 12px}.ahcard>h3{margin:0 0 8px;font-size:15px}
 .ahpub{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.ahpub button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.ahpub button b{flex:1;white-space:nowrap}.ahpub button .mb{flex-basis:100%;text-align:center}.ahpub button span:not(.mb){color:var(--muted);font-size:12px}
 .ahwho{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ahwho img{width:40px;height:40px;border-radius:50%}
