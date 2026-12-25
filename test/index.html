@@ -236,6 +236,21 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .cmptable tbody tr:not(.eff) td{border-bottom:1px solid var(--line)}
   .cmptable tr.eff,.cmptable tr.cmpsec,.cmptable tr.cmpsk{grid-template-columns:minmax(0,1fr)!important}
   .cmptable.showsk tr.eff{display:grid}.cmptable tr.cmpsec,.cmptable tr.cmpsk{grid-template-columns:minmax(0,1fr)}}
+/* Tips（UI 見直し 2026-12）：一覧は1行のカード、記事は白い1枚（上に ‹ Tips 一覧・題名の右に共有） */
+.tiplist{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+@media(min-width:721px){.tiplist{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.tipcard{flex-direction:row!important;gap:10px!important;padding:0!important;border-left:0!important;align-items:stretch;min-width:0;overflow:hidden}
+.tipth{flex:0 0 104px;min-height:84px;background:center 25%/cover no-repeat #0b2258}
+.tipth.none{display:flex;align-items:center;justify-content:center;color:#8fd2ff;font-family:var(--display);font-style:italic;font-weight:900;letter-spacing:.12em;font-size:15px;background:linear-gradient(120deg,#06122e,#123f8f)}
+.tipcb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:9px 12px 9px 0}
+.tipcb b{font-size:14.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tipday{font-size:11px;color:var(--muted);margin-top:auto}
+.tiptags{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px!important;padding:0 14px}.tiptags::-webkit-scrollbar{display:none}.tiptags button{flex:none}
+.tiptop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}.tipart .tiph{margin:0 0 6px;color:var(--ink)}
+.tipart .cpback{margin:0;width:max-content!important;max-width:100%;align-self:flex-start;display:inline-flex!important}
+.tiphead{display:flex;align-items:flex-start;gap:10px}.tiphead .tiph{flex:1;margin:0 0 6px;color:var(--ink)}
+.tipsh{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:#fff;color:var(--accent-ink);font:inherit;font-weight:700;font-size:12.5px;padding:5px 10px;cursor:pointer}.tipsh svg{width:15px;height:15px}
+.tipart .tipmeta2{padding-bottom:12px;border-bottom:1px solid var(--line)}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2015,14 +2030,17 @@ function mdHtml(text){const out=[];let list=null,para=[];
 // 一覧・検索に出す本文の地の文（記号を外す）
 const mdPlain=t=>String(t||"").replace(EMBRE,(m,ty,v)=>embName(ty,v)).replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm,"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*\*/g,"").replace(/^\s*(#{1,3}\s+|[>＞]\s?|[-・•*]\s|\d+[.．)）]\s+)/gm,"").replace(/^\s*-{3,}\s*$/gm,"").replace(/\s+/g," ").trim();
 const tday=t=>{if(!t)return "";const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;};
-function tipCardHtml(x){const ex=mdPlain(x.body);return `<button class="tipcard" data-tip="${esc(x.id)}"><b>${esc(x.title)}</b><span class="tipex">${esc(ex.slice(0,90))}${ex.length>90?"…":""}</span><span class="tipmeta">${x.tags.slice(0,6).map(g=>`<i>#${esc(g)}</i>`).join("")}<small>${tday(x.t)} 更新</small></span></button>`;}
+/* Tips の一覧のカード：左に絵（本文の最初の画像か、埋め込んだキャラ・階層などの絵。無ければ紺に TIPS）、右に題名2行・タグ・更新日 */
+function tipThumb(x){const b=String(x.body||"");const m=b.match(/!\[[^\]]*\]\(([^)\s]+)\)/);if(m)return m[1];EMBRE.lastIndex=0;let e;while((e=EMBRE.exec(b))){const o=embObj(e[1],e[2]);if(o&&o.img){EMBRE.lastIndex=0;return o.img;}}EMBRE.lastIndex=0;return "";}
+function tipCardHtml(x){const im=tipThumb(x);return `<button class="tipcard" data-tip="${esc(x.id)}"><span class="tipth${im?"":" none"}"${im?` style="background-image:url('${encU(im)}')"`:""}>${im?"":"TIPS"}</span><span class="tipcb"><b>${esc(x.title)}</b><span class="tipmeta">${x.tags.slice(0,3).map(g=>`<i>#${esc(g)}</i>`).join("")}</span><small class="tipday">${tday(x.t)} 更新</small></span></button>`;}
 function renderTips(){
   const x=TIPID&&tipOf(TIPID);
   if(TIPID&&!x){main.innerHTML=`<section class="doc"><div class="empty"><h2>記事が見つかりません</h2><p>公開が終わったか、URL がまちがっているかもしれません。</p><button class="btn" data-tipback="1">Tips の一覧へ</button></div></section>`;return;}
   if(x){const rel=TIPS.filter(y=>y.id!==x.id&&y.tags.some(g=>x.tags.includes(g))).slice(0,4);
-    main.innerHTML=`<article class="doc tipart"><p class="tipnav"><button class="aclink2" data-tipback="1">← Tips の一覧</button></p><h2 class="tiph">${esc(x.title)}</h2>
+    main.innerHTML=`<article class="doc tipart"><div class="tiptop"><button class="cpback" data-tipback="1">‹ Tips 一覧</button><button class="tipsh" data-tipshare="${esc(x.id)}" aria-label="共有">${svgI("share")} 共有</button></div>
+    <div class="tipbody docsec"><h2 class="tiph">${esc(x.title)}</h2>
     <p class="tipmeta2"><span>${tday(x.t)} 更新</span>${x.at&&tday(x.at)!==tday(x.t)?`<span>${tday(x.at)} 公開</span>`:""}${x.tags.map(g=>`<a class="tiptagl" href="?tab=tips&amp;tag=${encodeURIComponent(g)}" data-tiptag="${esc(g)}">#${esc(g)}</a>`).join("")}</p>
-    <div class="tipbody docsec">${mdHtml(x.body)}</div>
+    ${mdHtml(x.body)}</div>
     <p class="tipshare"><button class="btn small" data-tipshare="${esc(x.id)}">${svgI("share")} 共有</button></p>
     ${rel.length?`<h3 class="fgh">関連する Tips</h3><div class="tiplist">${rel.map(tipCardHtml).join("")}</div>`:""}</article>`;return;}
   const tags={};TIPS.forEach(y=>y.tags.forEach(g=>tags[g]=(tags[g]||0)+1));
