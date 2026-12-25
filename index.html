@@ -221,6 +221,19 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .cmptable tr.eff td{border-right:0;border-bottom:1px solid var(--line)}
   .cmptn{display:flex;align-items:center;gap:6px;margin:0 0 3px}.cmptn img{width:22px;height:22px;object-fit:cover}.cmptn b{font-size:12px;color:var(--accent-ink)}
 }
+/* くらべる：ステータスが先。スキルなどの長い文は「スキル・特性も見る」で開く */
+.cmptable tr.eff{display:none}.cmptable.showsk tr.eff{display:table-row}
+.cmptable tr.cmpsec th{background:var(--accent-ink)!important;color:#fff!important;font-size:12px;letter-spacing:.08em;padding:5px 8px!important}
+.cmptable tr.cmpsk th{background:none!important;border:0!important;padding:10px 0!important;text-align:center}
+.cmptable tr.cmpsk button{border:1px solid var(--accent);background:#fff;color:var(--accent-ink);font:inherit;font-weight:800;font-size:13px;padding:8px 18px;cursor:pointer}
+@media (max-width:720px){
+  /* 数値・短い値は 左に項目名の列＋値（1行で済む）。上の顔の列も同じ幅をあける */
+  .cmptable tr{grid-template-columns:62px repeat(var(--n),minmax(0,1fr))!important}
+  .cmptable thead th:first-child{display:block!important;border:0;border-bottom:2px solid var(--accent)}
+  .cmptable tbody tr:not(.eff):not(.cmpsec):not(.cmpsk) th{grid-column:auto!important;font-size:10.5px!important;line-height:1.3;padding:6px 4px!important;border-bottom:1px solid var(--line)!important;display:flex;align-items:center}
+  .cmptable tbody tr:not(.eff) td{border-bottom:1px solid var(--line)}
+  .cmptable tr.eff,.cmptable tr.cmpsec,.cmptable tr.cmpsk{grid-template-columns:minmax(0,1fr)!important}
+  .cmptable.showsk tr.eff{display:grid}.cmptable tr.cmpsec,.cmptable tr.cmpsk{grid-template-columns:minmax(0,1fr)}}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2407,36 +2420,46 @@ function cmpRows(l,v){const row=(label,cells,cls)=>`<tr class="${cls||""}${cells
     if(Math.max(...cells.map(x=>String(x||"").replace(/<[^>]+>/g,"").length))<=14)return row(label,cells.map(x=>x||'<span class="dash">—</span>'));
     return row(label,cells.map((x,i)=>who(l[i])+(x||'<span class="dash">—</span>')),"eff");};
   return {row,numRow,txt};}
+/* くらべる：見出しの帯と「スキル・特性も見る」（ステータスを先に。長い文は閉じておく。開いた状態は S.cmpSk） */
+let CMPN=2;const cmpSec=t=>`<tr class="cmpsec"><th colspan="${CMPN+1}">${t}</th></tr>`;
+const cmpSkTog=n=>`<tr class="cmpsk"><th colspan="${CMPN+1}"><button data-cmpsk="1">${S.cmpSk?"スキル・特性をたたむ ▲":"スキル・特性も見る ▼"}</button></th></tr>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cmpsk]");if(!b)return;S.cmpSk=!S.cmpSk;save();const t=b.closest(".cmptable");if(t)t.classList.toggle("showsk",S.cmpSk);b.textContent=S.cmpSk?"スキル・特性をたたむ ▲":"スキル・特性も見る ▼";});
 function openCompare(k){
   k=k||CMPK;CMPK=k;
-  const l=CMP(k).map(id=>cmpFind(k,id)).filter(Boolean);if(l.length<2){toast("2つ以上選ぶと比べられます");return;}
+  const l=CMP(k).map(id=>cmpFind(k,id)).filter(Boolean);if(l.length<2){toast("2つ以上選ぶと比べられます");return;}CMPN=l.length;
   const d=data(k==="c"?"chars":"scripts");const v=(x,n)=>{const i=d.headers.indexOf(n);return i>=0?String(x.row[i]||"").trim():"";};
   const {row,numRow,txt}=cmpRows(l,v);
   let h;
   if(k==="c"){
     h=`<h2>キャラをくらべる</h2><div class="cmphead"><span class="count">いちばん良い数値は色付き（コスト・再出撃時間は少ないほうが良い）。</span>${cmpDiffSw()}</div>`;
-    h+=`<div class="cmpwrap"><table class="cmptable${S.cmpDiff?" onlydiff":""}" style="--n:${l.length}"><thead><tr><th></th>${l.map(c=>`<th><button class="cmpcol" data-detail="${esc(c.id)}">${BANNER[c.id]||IMG[c.id]?`<img src="${BANNER[c.id]||IMG[c.id]}" alt="">`:""}<b>${esc(c.name)}</b></button><button class="cmpx" data-cmprm="c|${esc(c.id)}">✕ 外す</button></th>`).join("")}</tr></thead><tbody>`;
+    h+=`<div class="cmpwrap"><table class="cmptable${S.cmpDiff?" onlydiff":""}${S.cmpSk?" showsk":""}" style="--n:${l.length}"><thead><tr><th></th>${l.map(c=>`<th><button class="cmpcol" data-detail="${esc(c.id)}">${BANNER[c.id]||IMG[c.id]?`<img src="${BANNER[c.id]||IMG[c.id]}" alt="">`:""}<b>${esc(c.name)}</b></button><button class="cmpx" data-cmprm="c|${esc(c.id)}">✕ 外す</button></th>`).join("")}</tr></thead><tbody>`;
+    const H0=h;h="";
     const at=entries(place(ALLF.key));if(l.some(c=>at.some(e=>e.id===c.id)))h+=row("全体Tier",l.map(c=>{const t=bestTier(place(ALLF.key),c.id);return t?badge(t):'<span class="dash">—</span>';}));
     h+=row("レアリティ",l.map(c=>c.rar?`<span class="rar ${esc(c.rar)}">${esc(c.rar)}</span>`:""))+row("ロール",l.map(c=>`${ic(c.role)} ${esc(c.role||"")}`))+row("属性",l.map(c=>c.attr?`${ic(c.attr)} <span class="attr ${esc(c.attr)}">${esc(c.attr)}</span>`:""))+row("ダメージタイプ",l.map(c=>esc(c.dtype||"")))
       +row("騎士団",l.map(c=>c.order?`${ic(c.order,"ord")} ${esc(c.order)}`:""))+row("階級",l.map(c=>c.rank?`${ic(c.rank)} ${esc(c.rank)}`:""))+row("スタイル",l.map(c=>esc(c.style||"")));
     if(l.some(c=>c.limit))h+=row("限定",l.map(c=>c.limit?limBadge(c.limit):"通常"));
     h+=row("実装日",l.map(c=>esc(v(c,"実装日"))||'<span class="dash">—</span>'));
+    const BASIC=h;h=cmpSec("ステータス");
     h+=numRow("HP 初期値","HP初期値")+numRow("HP Lv200","Lv200 HP")+numRow("HP 完凸","完凸 HP")+numRow("攻撃力 初期値","攻撃力初期値")+numRow("攻撃力 Lv200","Lv200 攻撃力")+numRow("攻撃力 完凸","完凸 攻撃力")
       +numRow("物理防御","物理防御")+numRow("特殊防御","特殊防御")+txt("攻撃速度",c=>esc(v(c,"攻撃速度")))+numRow("抵抗値","抵抗値")
       +numRow("出撃コスト","初期コスト","min")+numRow("育成後コスト","育成後コスト","min")+numRow("再出撃コスト","再出撃コスト","min")+numRow("再出撃時間（秒）","再出撃時間(S)","min");
     const blk=(name,sub,eff)=>c=>{const n=v(c,name),e=v(c,eff);return n||e?`${n?`<b>${esc(n)}</b>`:""}${sub&&v(c,sub)?` <small class="count">${esc(sub.replace(/名$/,""))} ${esc(v(c,sub))}</small>`:""}${e?`<div class="cmpeff">${kwHtml(e)}</div>`:""}`:"";};
+    h=H0+h+cmpSec("基本情報")+BASIC+cmpSkTog(l.length);
     h+=txt("スキル（覚醒13）",blk("スキル名","スキルクールタイム","覚醒13 スキル効果"))+txt("BLADE（Lv13）",blk("BLADE名","BLADEゲージ","Lv13 BLADE効果"))+txt("特性（Lv5）",blk("特性名称","","Lv5 特性効果"))
       +txt("特性開放 ★4",c=>v(c,"特性開放 ★4")?`<div class="cmpeff">${kwHtml(v(c,"特性開放 ★4"))}</div>`:"")+txt("特性開放 ★5",c=>v(c,"特性開放 ★5")?`<div class="cmpeff">${kwHtml(v(c,"特性開放 ★5"))}</div>`:"")
       +txt("強いところ",c=>esc(v(c,"強いところ")).replace(/\n/g,"<br>"))+txt("弱いところ",c=>esc(v(c,"弱いところ")).replace(/\n/g,"<br>"));
   }else{
     const c=CMPF.char?CHMAP[CMPF.char]:null;
     h=`<h2>スクリプトをくらべる</h2><div class="cmphead"><span class="cmpwith">キャラとの相性も見る：<button class="btn small" data-cmpcharpick="1">${c?`${IMG[c.id]?`<img src="${IMG[c.id]}" alt="">`:""}${esc(c.name)}`:"キャラを選ぶ"}</button>${c?`<button class="btn small" data-cmpcharclr="1" aria-label="キャラを外す">✕</button>`:""}</span><span class="count">いちばん高い数値は色付き。</span>${cmpDiffSw()}</div>`;
-    h+=`<div class="cmpwrap"><table class="cmptable${S.cmpDiff?" onlydiff":""}" style="--n:${l.length}"><thead><tr><th></th>${l.map(s=>`<th><button class="cmpcol" data-sdetail="${s.i}">${SFULL[s.id]||SIMG[s.id]?`<img src="${SFULL[s.id]||SIMG[s.id]}" alt="">`:""}<b>${esc(s.name)}</b></button><button class="cmpx" data-cmprm="s|${esc(s.id)}">✕ 外す</button></th>`).join("")}</tr></thead><tbody>`;
+    h+=`<div class="cmpwrap"><table class="cmptable${S.cmpDiff?" onlydiff":""}${S.cmpSk?" showsk":""}" style="--n:${l.length}"><thead><tr><th></th>${l.map(s=>`<th><button class="cmpcol" data-sdetail="${s.i}">${SFULL[s.id]||SIMG[s.id]?`<img src="${SFULL[s.id]||SIMG[s.id]}" alt="">`:""}<b>${esc(s.name)}</b></button><button class="cmpx" data-cmprm="s|${esc(s.id)}">✕ 外す</button></th>`).join("")}</tr></thead><tbody>`;
     if(c){const ms=l.map(s=>scMatch(s,c));h+=row(`${esc(c.name)}との相性`,ms.map((m,i)=>`<span class="cmpfit ${m.roleOk?"ok":"ng"}">${m.roleOk?"○ ロールOK":"× ロールが違う"}</span><span class="cmpfit">条件 ${m.n}/${l[i].conds.length||0} 一致</span>`),"fit");}
+    const S0=h;h="";
     h+=row("レアリティ",l.map(s=>s.rar?`<span class="rar ${esc(s.rar)}">${esc(s.rar)}</span>`:""))+row("ロール",l.map(s=>`${ic(s.role)} ${esc(s.role||"")}`));
     if(l.some(s=>s.limit))h+=row("限定",l.map(s=>s.limit?limBadge(s.limit):"通常"));
     h+=row("実装日",l.map(s=>esc(v(s,"実装日"))||'<span class="dash">—</span>'));
+    const SB=h;h=S0+cmpSec("ステータス");
     h+=numRow("HP 初期値","HP初期値")+numRow("HP Lv200","Lv200 HP")+numRow("HP 完凸","完凸 HP")+numRow("攻撃力 初期値","攻撃力初期値")+numRow("攻撃力 Lv200","Lv200 攻撃力")+numRow("攻撃力 完凸","完凸 攻撃力")+numRow("物理防御","物理防御")+numRow("特殊防御","特殊防御");
+    h+=cmpSec("基本情報")+SB+cmpSkTog(l.length);
     const sk=(n,cond)=>s=>`${cond&&v(s,cond)?`<div class="cmpcond">条件：${condChips([v(s,cond)],c)}</div>`:""}${v(s,n)?`<div class="cmpeff">${kwHtml(v(s,n))}</div>`:""}`;
     h+=txt("スキル1",sk("スキル1効果"))+txt("スキル2",sk("スキル2効果","条件2"))+txt("スキル3",sk("スキル3効果","条件3"));
   }
