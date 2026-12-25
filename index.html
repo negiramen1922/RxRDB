@@ -801,9 +801,9 @@ dialog{overflow:auto;overscroll-behavior:contain}
 .kngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media (min-width:721px) and (max-width:999px){.kngrid{grid-template-columns:repeat(6,1fr)}}
 @media (min-width:1000px){main:has(.kngroup){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;align-items:start}main:has(.kngroup)>:not(.kngroup){grid-column:1/-1}}
-/* 騎士団のボタン：横スクロールにしない（2列で全部見せる。広い画面は折り返し） */
-.knords{margin:0 0 12px;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.knords .chip{min-width:0;justify-content:flex-start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:721px){.knords{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.knords{margin:0 0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.knords::-webkit-scrollbar{display:none}.knords .chip{flex:0 0 auto}
+@media (max-width:1199px){.knords{margin:0 -14px 12px;padding:2px 14px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+@media (min-width:1200px){.knords{flex-wrap:wrap}}
 .kncard{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);padding:0;cursor:pointer;color:inherit;font:inherit;min-width:0}.kncard>span{display:block;padding:6px 8px 8px;min-width:0}
 .kncard:hover{border-color:var(--accent)}.kncard img,.kncard .noimg{width:100%;aspect-ratio:1;height:auto;object-fit:cover;display:block;background:var(--soft)}
 .kncard b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kncard small{display:block;color:var(--muted);font-size:10.5px}.kntags{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:11px;margin-top:2px;align-items:center}.kntags>span[title]{display:none}.kntags .ic{width:14px;height:14px;flex:none}.kntags>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.kntags>.knbd{grid-column:1/-1}
