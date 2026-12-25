@@ -321,6 +321,13 @@ div.sres{cursor:default}.srh{display:flex;flex-wrap:wrap;align-items:baseline;ga
 .limb.inh,.limimg.inh{vertical-align:middle;font-size:12px}h2 .limimg.inh{height:38px}
 .ccbadges .limimg{height:42px}#dlgDetail h2 .limimg{height:46px;vertical-align:middle;margin:-8px 0 -6px}
 .ccbadges .ccown{position:static}
+/* キャラ一覧のカード：右上＝限定、右下＝くらべる。所持の印は出さない（所持は所持率チェッカーと絞り込みの「所持」で見る） */
+.ccard .cmpbtn{top:auto!important;bottom:10px!important}
+.ccard:has(.cmpbtn) .cctop{padding-right:0}
+.ccard .ccbadges,.ccard:has(.cmpbtn) .ccbadges{top:6px!important;right:6px;flex-direction:column;align-items:flex-end;gap:3px}
+.ccard .ccbadges .limimg{height:36px;margin:0}
+.ccard:has(.cmpbtn) .ccname{padding-right:44px}
+
 .ccown{position:absolute;z-index:1;right:8px;top:8px;background:#ffd54a;color:#3a2a00;font-size:11px;font-weight:900;padding:1px 6px;border-radius:2px}
 @media (max-width:820px){.ccards{grid-template-columns:1fr 1fr;gap:6px}.ccname b{font-size:14px}.cctop .ic{width:20px;height:20px}.tbright{margin-left:0}}
 .cfbtn b{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;border-radius:1em;background:#fff;color:var(--accent-ink);font-size:11px;margin-left:4px}
@@ -2239,7 +2246,7 @@ function limBadge(v,cls){if(!v)return "";return ICON[v]?`<img class="limimg ${cl
 function charCard(c){const img=BANNER[c.id]||IMG[c.id];const st=RAR[c.rar]||0;
   return `<button class="ccard" data-detail="${esc(c.id)}">${lbgTag("ccimg",img,IMG[c.id])}
   <span class="cctop">${ic(c.role)}${ic(c.attr)}${st?`<span class="ccstar">${"★".repeat(st)}</span>`:""}</span>
-  <span class="ccname"><b>${esc(c.bname||c.base||c.name)}</b>${c.style?`<small>[${esc(c.style)}]</small>`:""}</span><span class="ccbadges">${OWN()[c.id]?'<span class="ccown">所持</span>':""}${limBadge(c.limit)}${unrelBadge(c)}</span>${MODE==="admin"?"":cmpBtn("c",c.id)}</button>`;}
+  <span class="ccname"><b>${esc(c.bname||c.base||c.name)}</b>${c.style?`<small>[${esc(c.style)}]</small>`:""}</span><span class="ccbadges">${limBadge(c.limit)}${unrelBadge(c)}</span>${MODE==="admin"?"":cmpBtn("c",c.id)}</button>`;}
 /* スクリプトのカード表示 */
 function scriptCard(s){const img=SFULL[s.id]||SIMG[s.id];
   return `<button class="ccard scard2" data-sdetail="${s.i}">${lbgTag("ccimg",img,SIMG[s.id])}
