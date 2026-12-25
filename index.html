@@ -203,6 +203,24 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
 .smtop{display:flex;align-items:center;justify-content:flex-end;gap:6px}.smtop b{font-size:15px;font-variant-numeric:tabular-nums}.smtop .badge{font-size:11px;padding:1px 6px}
 .smbar{display:flex;height:6px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%}
 .smv small{font-size:10px;color:var(--sub);text-align:right}
+.cmptn{display:none}
+/* スマホのくらべる：横スクロールなし。上に顔の列（付いてくる）、項目ごとに見出しの帯＋値を横に等分。文の項目は縦に並べて顔と名前を付ける */
+@media (max-width:720px){
+  .cmpwrap{overflow:visible!important}
+  .cmptable,.cmptable thead,.cmptable tbody{display:block;min-width:0!important;width:100%!important}
+  .cmptable tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .cmptable thead{position:sticky;top:-1px;z-index:3;background:#fff}.cmptable thead th{background:#fff!important}
+  .cmptable thead th:first-child{display:none}
+  .cmptable thead th{min-width:0!important;width:auto!important;padding:4px!important;border:0;border-bottom:2px solid var(--accent)}
+  .cmpcol img{height:52px!important;margin-bottom:2px!important}.cmpcol b{font-size:11px;line-height:1.25;display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;text-decoration:none!important}
+  .cmpx{font-size:10px;padding:0 5px}
+  .cmptable tbody th{grid-column:1/-1;position:static!important;width:auto!important;white-space:normal!important;word-break:normal!important;font-size:11.5px!important;padding:4px 8px!important;border:0;background:var(--soft)}
+  .cmptable td{border:0;border-right:1px solid var(--line);padding:6px 6px 8px!important;min-width:0;overflow-wrap:anywhere}.cmptable td:last-child{border-right:0}
+  .cmptable tr.num td{font-size:14px}
+  .cmptable tr.eff{grid-template-columns:minmax(0,1fr)}
+  .cmptable tr.eff td{border-right:0;border-bottom:1px solid var(--line)}
+  .cmptn{display:flex;align-items:center;gap:6px;margin:0 0 3px}.cmptn img{width:22px;height:22px;object-fit:cover}.cmptn b{font-size:12px;color:var(--accent-ink)}
+}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2383,7 +2401,11 @@ document.addEventListener("change",e=>{if(e.target.id!=="cmpDiff")return;S.cmpDi
 function cmpRows(l,v){const row=(label,cells,cls)=>`<tr class="${cls||""}${cells.length>1&&cells.every(x=>x===cells[0])?" same":""}"><th>${label}</th>${cells.map(x=>`<td>${x}</td>`).join("")}</tr>`;
   const numRow=(label,n,best)=>{const vals=l.map(x=>num(v(x,n)));if(vals.every(x=>x==null))return "";const ok=vals.filter(x=>x!=null);const b=best==="min"?Math.min(...ok):Math.max(...ok);
     return row(label+(best==="min"?' <small class="lessg"><span>（少ないほど良い）</span><i>↓良</i></small>':""),vals.map(x=>x==null?'<span class="dash">—</span>':`<span class="${x===b&&vals.filter(y=>y===b).length<l.length?"cmpbest":""}">${x.toLocaleString()}</span>`),"num");};
-  const txt=(label,f)=>{const cells=l.map(f);if(cells.every(x=>!x))return "";return row(label,cells.map(x=>x||'<span class="dash">—</span>'),"eff");};
+  /* 文の行はスマホで縦に並べるので、だれの文かが分かるよう小さな顔と名前を付ける（PC では隠す） */
+  const who=x=>{const im=CHMAP[x.id]===x?IMG[x.id]:SIMG[x.id];return `<span class="cmptn">${im?`<img src="${im}" alt="">`:""}<b>${esc(x.name)}</b></span>`;};
+  const txt=(label,f)=>{const cells=l.map(f);if(cells.every(x=>!x))return "";
+    if(Math.max(...cells.map(x=>String(x||"").replace(/<[^>]+>/g,"").length))<=14)return row(label,cells.map(x=>x||'<span class="dash">—</span>'));
+    return row(label,cells.map((x,i)=>who(l[i])+(x||'<span class="dash">—</span>')),"eff");};
   return {row,numRow,txt};}
 function openCompare(k){
   k=k||CMPK;CMPK=k;
@@ -2392,7 +2414,7 @@ function openCompare(k){
   const {row,numRow,txt}=cmpRows(l,v);
   let h;
   if(k==="c"){
-    h=`<h2>キャラをくらべる</h2><div class="cmphead"><span class="count">いちばん良い数値は色付き（コスト・再出撃時間は少ないほうが良い）。スマホは横にスクロールできます。</span>${cmpDiffSw()}</div>`;
+    h=`<h2>キャラをくらべる</h2><div class="cmphead"><span class="count">いちばん良い数値は色付き（コスト・再出撃時間は少ないほうが良い）。</span>${cmpDiffSw()}</div>`;
     h+=`<div class="cmpwrap"><table class="cmptable${S.cmpDiff?" onlydiff":""}" style="--n:${l.length}"><thead><tr><th></th>${l.map(c=>`<th><button class="cmpcol" data-detail="${esc(c.id)}">${BANNER[c.id]||IMG[c.id]?`<img src="${BANNER[c.id]||IMG[c.id]}" alt="">`:""}<b>${esc(c.name)}</b></button><button class="cmpx" data-cmprm="c|${esc(c.id)}">✕ 外す</button></th>`).join("")}</tr></thead><tbody>`;
     const at=entries(place(ALLF.key));if(l.some(c=>at.some(e=>e.id===c.id)))h+=row("全体Tier",l.map(c=>{const t=bestTier(place(ALLF.key),c.id);return t?badge(t):'<span class="dash">—</span>';}));
     h+=row("レアリティ",l.map(c=>c.rar?`<span class="rar ${esc(c.rar)}">${esc(c.rar)}</span>`:""))+row("ロール",l.map(c=>`${ic(c.role)} ${esc(c.role||"")}`))+row("属性",l.map(c=>c.attr?`${ic(c.attr)} <span class="attr ${esc(c.attr)}">${esc(c.attr)}</span>`:""))+row("ダメージタイプ",l.map(c=>esc(c.dtype||"")))
@@ -2408,7 +2430,7 @@ function openCompare(k){
       +txt("強いところ",c=>esc(v(c,"強いところ")).replace(/\n/g,"<br>"))+txt("弱いところ",c=>esc(v(c,"弱いところ")).replace(/\n/g,"<br>"));
   }else{
     const c=CMPF.char?CHMAP[CMPF.char]:null;
-    h=`<h2>スクリプトをくらべる</h2><div class="cmphead"><span class="cmpwith">キャラとの相性も見る：<button class="btn small" data-cmpcharpick="1">${c?`${IMG[c.id]?`<img src="${IMG[c.id]}" alt="">`:""}${esc(c.name)}`:"キャラを選ぶ"}</button>${c?`<button class="btn small" data-cmpcharclr="1" aria-label="キャラを外す">✕</button>`:""}</span><span class="count">いちばん高い数値は色付き。スマホは横にスクロールできます。</span>${cmpDiffSw()}</div>`;
+    h=`<h2>スクリプトをくらべる</h2><div class="cmphead"><span class="cmpwith">キャラとの相性も見る：<button class="btn small" data-cmpcharpick="1">${c?`${IMG[c.id]?`<img src="${IMG[c.id]}" alt="">`:""}${esc(c.name)}`:"キャラを選ぶ"}</button>${c?`<button class="btn small" data-cmpcharclr="1" aria-label="キャラを外す">✕</button>`:""}</span><span class="count">いちばん高い数値は色付き。</span>${cmpDiffSw()}</div>`;
     h+=`<div class="cmpwrap"><table class="cmptable${S.cmpDiff?" onlydiff":""}" style="--n:${l.length}"><thead><tr><th></th>${l.map(s=>`<th><button class="cmpcol" data-sdetail="${s.i}">${SFULL[s.id]||SIMG[s.id]?`<img src="${SFULL[s.id]||SIMG[s.id]}" alt="">`:""}<b>${esc(s.name)}</b></button><button class="cmpx" data-cmprm="s|${esc(s.id)}">✕ 外す</button></th>`).join("")}</tr></thead><tbody>`;
     if(c){const ms=l.map(s=>scMatch(s,c));h+=row(`${esc(c.name)}との相性`,ms.map((m,i)=>`<span class="cmpfit ${m.roleOk?"ok":"ng"}">${m.roleOk?"○ ロールOK":"× ロールが違う"}</span><span class="cmpfit">条件 ${m.n}/${l[i].conds.length||0} 一致</span>`),"fit");}
     h+=row("レアリティ",l.map(s=>s.rar?`<span class="rar ${esc(s.rar)}">${esc(s.rar)}</span>`:""))+row("ロール",l.map(s=>`${ic(s.role)} ${esc(s.role||"")}`));
