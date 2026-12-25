@@ -1,5 +1,7 @@
 # RxRwiki（リポジトリ RxRDB。リバリバ バベル攻略wiki 公開サイト）
 
+**作業の続き（UI 見直し 2026-12）は `tools/HANDOFF.md` を最初に読む**（今の状態・進め方・次にやること・作業用の道具 tools/dev）。
+
 リバースブルー×リバースエンド（英語表記は「ReverseBlue×Re-birthEnd」。ヘッダーの小さな英字・画像で共有の画像に使う）のバベル階層別Tier表サイト。GitHub Pages（main ブランチ / ルート）で公開。ドメインは rxrwiki.com（Cloudflare Registrar で取得・DNS も Cloudflare。旧アドレス negiramen1922.github.io/RxRDB は GitHub が自動で転送）。ビルド不要の静的サイト。
 
 ## 構成
