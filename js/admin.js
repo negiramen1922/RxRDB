@@ -488,14 +488,14 @@ const bundleJson = () => "{" + BUNDLE_KEYS.filter(k => PUBRAW[k] != null).map(k 
 const SITE_ORIGIN = "https://rxrwiki.com/";
 function sitemapXml() {
   const tb = k => { try { const d = JSON.parse(PUBRAW[k] || "null"); return d && d.headers ? d : { headers: [], rows: [] }; } catch (e) { return { headers: [], rows: [] }; } };
-  const urls = [""].concat(["tips", "guide", "faq", "updates", "credits", "chars", "swords", "rank", "knights", "ctier", "scripts", "babel", "feed", "seal", "events"].map(t => "?tab=" + t));
+  const urls = [""].concat(["tips", "guide", "faq", "updates", "credits", "chars", "swords", "rank", "knights", "ctier", "scripts", "babel", "feed", ...(window.SITE && window.SITE.hideSeal ? [] : ["seal"]), "events"].map(t => "?tab=" + t));
   try { (JSON.parse(PUBRAW.tips || "null") || { list: [] }).list.forEach(x => urls.push("?tip=" + encodeURIComponent(x.id))); } catch (e) { }
   const add = (k, cols, fn) => { const d = tb(k), ix = c => d.headers.indexOf(c); d.rows.forEach(r => { const v = c => { const i = ix(c); return i >= 0 ? String(r[i] == null ? "" : r[i]).trim() : ""; }; const u = fn(v); if (u) urls.push(u); }); };
   const q = (k, v) => v ? `?${k}=${encodeURIComponent(v)}` : "";
   add("chars", 0, v => v("実装") === "未実装" ? "" : q("char", v("ID")));
   add("scripts", 0, v => v("実装") === "未実装" ? "" : q("script", v("ID") || v("名前")));
   add("babel", 0, v => v("階層") ? q("floor", (v("バベル種類") || "バベル") + "|" + v("階層")) : "");
-  add("seals", 0, v => v("封印戦名") ? q("floor", "封印戦|" + (v("ID") || v("封印戦名"))) : "");
+  if (!(window.SITE && window.SITE.hideSeal)) add("seals", 0, v => v("封印戦名") ? q("floor", "封印戦|" + (v("ID") || v("封印戦名"))) : "");
   add("events", 0, v => q("event", v("ID") || v("イベント名")));
   add("people", 0, v => q("knight", v("ID") || v("名前")));
   add("swords", 0, v => q("sword", v("ID") || v("名前")));

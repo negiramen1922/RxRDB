@@ -161,6 +161,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .pslinks{display:flex;gap:10px;padding-bottom:7px}.pslinks button{white-space:nowrap;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--accent-ink);display:inline-flex;align-items:center;gap:3px;cursor:pointer;padding:0}.pslinks svg{width:14px;height:14px}.pslinks b{margin-left:2px;font-size:11px;background:var(--accent);color:#fff;border-radius:8px;padding:0 5px;line-height:1.5}
 /* 封印戦のページ（バベルの階層ページと同じ形） */
 .tierwrap.sealwrap{grid-template-columns:minmax(0,1fr)!important}
+body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-gosub="seal"]{display:none!important}
 .slhero{min-height:230px}.slhero .fhl b{font-size:12px;letter-spacing:.12em}
 .slhero h2{font-size:26px}.slhero .fhrec{display:flex;align-items:center;gap:8px}.slboss{font-size:14px;font-weight:700}
 .slstrip{position:relative;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.slstrip::-webkit-scrollbar{display:none}
@@ -1455,7 +1456,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 /* サイト設定：アクセス解析のIDを入れると有効になります */
 /* authX: X（Twitter）ログインのボタンを出す（Firebase コンソールで X を有効にしてから true に） */
 /* ver：サイトのバージョン（大きな節目＝1.1.000→1.2.000、main に入れる細かい調整＝1.1.001→1.1.002。中身は data/updates.json） */
-window.SITE={ver:"1.1.015",authX:false,cfBeacon:"",ga:"G-ZLFG00YE2J",firebase:{apiKey:"AIzaSyCYj4L5oskCq3mOM3vuRJoSzaC8n1at0dM",projectId:"my-log-vh3o3b"},
+window.SITE={ver:"1.1.015",hideSeal:true,authX:false,cfBeacon:"",ga:"G-ZLFG00YE2J",firebase:{apiKey:"AIzaSyCYj4L5oskCq3mOM3vuRJoSzaC8n1at0dM",projectId:"my-log-vh3o3b"},
   /* 記録の引き継ぎ（旧アドレス negiramen1922.github.io/RxRDB → 新しいドメイン）。hosts で開いた端末に記録が無ければ、一度だけ from（旧アドレスと同じオリジンに置いた引き継ぎページ）へ飛んで記録を持ち帰る。from を空にすると止まる */
   move:{from:"https://negiramen1922.github.io/rxr-move/",hosts:["rxrwiki.com","www.rxrwiki.com"],until:"2027-06-30"}};
 </script>
@@ -1756,7 +1757,7 @@ function openMenu(){const cur=subKey();const rnd=a=>a.length?a[Math.floor(Math.r
   document.getElementById("menuBody").innerHTML=`<button class="mnsearch" data-gsearch="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>キャラ・スクリプト・階層をさがす</button>
   <div class="mntop"><button data-mnsub="home" class="${tab==="home"?"on":""}">${mnSvg("home")}ホーム</button><button data-account="">${mnSvg("user")}ログイン</button></div>
   ${card("chara","CHARACTERS","キャラクター")}${card("script","SCRIPTS","スクリプト")}${card("babel","BABEL","バベル")}
-  <div class="mnminis">${mini("seal","封印戦")}${EVENTS.length?mini("events","イベント"):""}${mini("tips","Tips")}</div>
+  <div class="mnminis">${NOSEAL()?"":mini("seal","封印戦")}${EVENTS.length?mini("events","イベント"):""}${mini("tips","Tips")}</div>
   <div class="mngrp">このサイトのこと</div><div class="mnsite"><button data-mnsub="guide">使い方ガイド</button><button data-mnsub="faq">Q&amp;A</button><button data-news="">お知らせ</button><button data-mnsub="updates">アップデート</button><button data-mnsub="credits">制作メンバー</button><button data-feedback="">不具合・ご要望</button></div>`;
   const d=document.getElementById("dlgMenu");if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{if(e.target.closest("[data-pchome]")){goSub("home");window.scrollTo(0,0);return;}if(e.target.closest("[data-menu]")){e.preventDefault();openMenu();return;}
@@ -1777,7 +1778,9 @@ function switchTab(t){track("tab",{tab:t});NAVSEQ++;tab=t;sel=null;HEROKEY=null;
 /* 日本語入力（IME）の変換中は再描画しない */
 function liveInput(el,fn){if(!el)return;el.addEventListener("input",e=>{if(e.isComposing||el._comp)return;fn();});el.addEventListener("compositionstart",()=>{el._comp=true;});el.addEventListener("compositionend",()=>{el._comp=false;fn();});}
 let main=document.getElementById("main");
-function render(){document.body.dataset.tab=MODE==="admin"?"admin":tab;renderMain();syncUrl();armLazy();renderNewsBadge();}
+/* 封印戦を公開サイトから隠す（window.SITE.hideSeal。Tier表ができたら false に。管理画面は今までどおり） */
+const NOSEAL=()=>MODE!=="admin"&&!!(window.SITE&&window.SITE.hideSeal);
+function render(){if(NOSEAL()&&tab==="seal")tab="home";document.body.classList.toggle("noseal",NOSEAL());document.body.dataset.tab=MODE==="admin"?"admin":tab;renderMain();syncUrl();armLazy();renderNewsBadge();}
 function renderMain(){
   if(MODE==="admin"){if(ADMIN_LIST)ADMIN_LIST();return;}
   if(!SITE_LOADED){main.innerHTML=`<div class="empty"><h2>読み込み中…</h2><p>データを読み込んでいます。</p></div>`;return;}
@@ -1839,8 +1842,8 @@ function renderHome(){
   ${card("01","chars",cimg,"CHARACTERS","キャラクター","ステータス・スキル・特性",hrow("chars","list","キャラ一覧")+hrow("ctier","tier","全体Tier","総合評価")+hrow("own","own","所持率チェッカー","",1)+hrow("rank:chars","rank","ランキング"))}
   ${card("02","tier",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} ${esc(f.floor)}F</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
   ${card("03","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
-  ${card("04","seal",sealImg,"SEAL","封印戦","Tier表・ステージ効果・過去の開催日")}
-  ${EVENTS.length?card("05","events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","復刻・実装キャラ・登場ボス"):""}
+  ${NOSEAL()?"":card("04","seal",sealImg,"SEAL","封印戦","Tier表・ステージ効果・過去の開催日")}
+  ${EVENTS.length?card(NOSEAL()?"04":"05","events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","復刻・実装キャラ・登場ボス"):""}
   </div>
   <div class="hbox hposts"><div class="hphead"><h3>${svgI("pen")} 新着のみんなの攻略</h3><button class="aclink2" data-gosub="feed">みんなの投稿へ ›</button></div><div data-hposts>${HP.list?"":'<p class="count">読み込んでいます…</p>'}</div></div>
   <div class="hgrid2">
@@ -1976,7 +1979,7 @@ function searchAll(q){const R=[];if(!kq(q))return R;
   CH.filter(c=>!c.unrel).forEach(c=>add("chars",c.id,c.name,[c.order,c.role,c.attr].filter(Boolean).join("・"),[["キャラ名",c.name+" "+charKana(c)]].concat(ch.map((h,i)=>[h,skip.has(h)||h==="キャラ名"?"":c.row[i]])),`data-detail="${esc(c.id)}"`));
   const sh=data("scripts").headers||[],sskip=new Set(["ID","実装","No"]);
   SC.filter(x=>x.name&&!x.unrel).forEach(x=>add("scripts",x.id,x.name,[x.role,x.rar].filter(Boolean).join("・"),[["名前",x.name+" "+(x.yomi||"")]].concat(sh.map((h,i)=>[h,sskip.has(h)||h==="名前"?"":x.row[i]])),`data-sdetail="${x.i}"`));
-  FLOORS.forEach(f=>add(f.seal?"seal":"babel",f.key,f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F",f.boss||"",[["ボス",f.boss],[f.seal?"ステージ効果":"解析データ",(f.lines||[]).map(l=>l.text).join("\n")],["攻略のコツ",f.point],["コメント",f.comment],["WAVE情報",(f.waves||[]).map((w,i)=>`WAVE${i+1} ${w.f||""} ${w.t||""}`).join("\n")]],`data-sfloor="${esc(f.key)}"`));
+  FLOORS.filter(f=>!(f.seal&&NOSEAL())).forEach(f=>add(f.seal?"seal":"babel",f.key,f.seal?"封印戦 "+f.floor:f.type+" "+f.floor+"F",f.boss||"",[["ボス",f.boss],[f.seal?"ステージ効果":"解析データ",(f.lines||[]).map(l=>l.text).join("\n")],["攻略のコツ",f.point],["コメント",f.comment],["WAVE情報",(f.waves||[]).map((w,i)=>`WAVE${i+1} ${w.f||""} ${w.t||""}`).join("\n")]],`data-sfloor="${esc(f.key)}"`));
   EVENTS.forEach(x=>add("events",x.id,x.name,[x.start,x.end].filter(Boolean).join("〜"),[["イベント名",x.name],["説明",x.desc]],`data-sev="${x.i}"`));
   PEOPLE.forEach(x=>add("knights",x.id,x.name,[x.order,x.rank].filter(Boolean).join("・"),[["名前",x.name+" "+(x.kana||"")],["CV",x.cv],["プロフィール",x.profile]],`data-sknight="${esc(x.id)}"`));
   SWORDS.forEach(x=>add("swords",x.id,x.name,"魔剣",[["名前",x.name+" "+(x.yomi||"")],["メイン効果",x.main],["サブ効果",x.sub],["入手方法",x.get]],`data-ssword="${x.i}"`));
@@ -4229,7 +4232,7 @@ addEventListener("popstate",()=>{if(MODE==="admin"||!SITE_LOADED)return;if(IGNOR
   if(pk){tab=pk;PGID=pk==="char"?q.get(pk):pgObj(pk,q.get(pk)).id;}
   else if(tq){tab="tips";TIPID=tq;}
   else if(q.get("own")&&SOV.o&&SOV.q===location.search)tab="sov";
-  else if(fl){const f=FLOORS.find(x=>x.key===fl);if(f){if(f.seal){S.curSeal=f.key;tab="seal";}else{S.curType=f.type;S.curFloor=f.key;tab="tier";}}}
+  else if(fl){const f=FLOORS.find(x=>x.key===fl&&!(x.seal&&NOSEAL()));if(f){if(f.seal){S.curSeal=f.key;tab="seal";}else{S.curType=f.type;S.curFloor=f.key;tab="tier";}}}
   else if(tp&&URLTABS.includes(tp)){tab=tp;if(tp==="rank"){const rk=q.get("rk");if(rk==="chars"||rk==="scripts")RK.t=rk;}if(tp==="tips")TIPTAG=q.get("tag")||"";if(tp==="search")SQ=q.get("q")||"";}
   else if(!det)tab="home";
   sel=null;HEROKEY=null;render();
