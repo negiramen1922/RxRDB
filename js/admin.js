@@ -549,9 +549,21 @@ const TABS = [["edit", "データ編集"], ["tier", "Tier表"], ["todo", "入力
 function renderNav() {
   if (!S.role) { NAV.innerHTML = ""; return; }
   const nf = S.fbNew || 0;
-  NAV.innerHTML = TABS.map(([k, l]) => `<button role="tab" data-atab="${k}" aria-selected="${S.tab === k}">${l}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("");
+  NAV.innerHTML = TABS.map(([k, l]) => `<button role="tab" data-atab="${k}" aria-selected="${S.tab === k}"${ATAB_MAIN.includes(k) ? "" : ' class="atsub"'}>${l}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")
+    // スマホ：よく使う4つ＋「その他」（押すと下から全部のタブ）
+    + (() => { const cur = TABS.find(([k]) => k === S.tab); const other = cur && !ATAB_MAIN.includes(cur[0]); return `<button class="atmore" data-atmore="1" aria-selected="${!!other}">${other ? esc(cur[1]) : "その他"} ▾${nf && S.tab !== "fb" ? `<span class="nbadge">${nf}</span>` : ""}</button>`; })();
+}
+const ATAB_MAIN = ["edit", "tier", "todo", "news"];
+const ATAB_GROUPS = [["入力", ["edit", "tier", "todo", "news", "tips", "guide"]], ["運営", ["fb", "posts", "test", "ownst", "stats", "log"]], ["設定", ["img", "io", "members"]]];
+let ATDLG = null;
+function openAtMenu() {
+  if (!ATDLG) { ATDLG = document.createElement("dialog"); ATDLG.id = "dlgAtMenu"; document.body.appendChild(ATDLG); ATDLG.addEventListener("click", e => { if (e.target === ATDLG) ATDLG.close(); const b = e.target.closest("[data-atgo]"); if (b) { ATDLG.close(); NAV.querySelector(`[data-atab="${b.dataset.atgo}"]`).click(); } if (e.target.closest("[data-atx]")) ATDLG.close(); }); }
+  const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
+  ATDLG.innerHTML = `<div class="atmhead"><b>管理画面のメニュー</b><button class="dlgx" data-atx="1" aria-label="閉じる">✕</button></div>${ATAB_GROUPS.map(([g, ks]) => `<p class="atmg">${g}</p><div class="atmgrid">${ks.filter(k => L[k]).map(k => `<button data-atgo="${k}" aria-pressed="${S.tab === k}">${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")}</div>`).join("")}`;
+  ATDLG.showModal();
 }
 NAV.addEventListener("click", e => {
+  if (e.target.closest("[data-atmore]")) { openAtMenu(); return; }
   const b = e.target.closest("[data-atab]"); if (!b) return;
   const t = b.dataset.atab;
   if ((S.tab === "edit" || S.tab === "tier") && t !== S.tab) { R.setMain(null); R.setTierEdit(false); }
@@ -3113,6 +3125,14 @@ function injectStyle() {
   const s = document.createElement("style"); s.id = "adminCss";
   s.textContent = `
 .ghpubwrap{margin-bottom:6px;font-size:12.5px}.ghpub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 10px;border-radius:3px;background:var(--soft)}.ghpub.ok{color:#1a7f4b}.ghpub.mid{color:#a46800;background:#fff4dc}.ghpub.warn{color:#c0392b;background:#fdecea}.ghpub .btn{padding:2px 8px;font-size:12px}
+#adminTabs .atmore{display:none}
+@media (max-width:720px){#adminTabs .atsub{display:none}#adminTabs .atmore{display:inline-flex}#adminTabs{overflow:visible!important;flex-wrap:nowrap}#adminTabs>button{flex:1 1 0;min-width:0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;justify-content:center}#adminTabs .atmore{flex:1.3 1 0}}
+#dlgAtMenu{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:85vh;border:0;padding:0 16px 22px;background:#f4f8ff;box-shadow:0 -10px 30px rgba(10,30,70,.3);animation:atup .2s ease-out}
+#dlgAtMenu::backdrop{background:rgba(8,20,50,.45)}@keyframes atup{from{transform:translateY(40px);opacity:.4}}
+.atmhead{display:flex;align-items:center;justify-content:space-between;margin:0 -16px 6px;padding:12px 16px;background:#14294f;color:#fff}.atmhead b{font-size:15px}.atmhead .dlgx{position:static;background:none;color:#fff;border:0;font-size:18px}
+.atmg{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
+.atmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.atmgrid button{position:relative;background:#fff;border:1px solid var(--line);padding:12px 4px;font:inherit;font-size:13px;font-weight:700;color:#14294f;cursor:pointer}
+.atmgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.atmgrid .nbadge{position:absolute;top:3px;right:4px}
 .admtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.admtop .ghpubwrap{flex:1;min-width:0;margin:0}
 .whoami{margin:0 0 0 auto;font-size:13px;position:relative}.whoami>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;background:var(--panel);box-shadow:var(--shadow);padding:5px 10px}.whoami>summary::-webkit-details-marker{display:none}.whoami>summary::after{content:"▾";color:var(--muted);font-size:11px}
 .whoami>summary img{width:22px;height:22px;border-radius:50%}.whoami .rolebadge{font-size:11px}
