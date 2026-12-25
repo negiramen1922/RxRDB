@@ -36,3 +36,4 @@ try { const a = await (await fetch("/data/all.json")).json(); for (const k of ["
 for (const [k, f] of [["news", "news"], ["guide", "guide"], ["testlist", "testlist"]]) { try { STORE.set(`public/${k}`, { json: JSON.stringify(await (await fetch(`/data/${f}.json`)).json()) }); } catch (e) {} }
 STORE.set("names/u_owner", { name: "オーナー", custom: true, role: "owner" });
 STORE.set("tables/tips/rows/t1", { title: "95Fの攻略メモ", body: "## はじめに\n本文のサンプルです。", tags: ["バベル"], status: "draft", by: "u_owner", at: now, t: now, ts: now, rev: 1, c: {} });
+globalThis.__fbput = (p, d) => { put(p, d); fire(); }; // 見本のデータを足す（スクリーンショット用）
