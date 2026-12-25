@@ -161,6 +161,17 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .psbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .pssort1{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;font-weight:800;color:var(--accent-ink);padding:4px 10px;margin-bottom:6px;cursor:pointer}.pssort1 svg{width:14px;height:14px}.pssort{display:flex}.pssort button{white-space:nowrap;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:6px 7px 7px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}.pssort button[aria-pressed=true]{color:var(--accent-ink);border-bottom-color:var(--accent)}
 .pslinks{display:flex;gap:10px;padding-bottom:7px}.pslinks button{white-space:nowrap;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--accent-ink);display:inline-flex;align-items:center;gap:3px;cursor:pointer;padding:0}.pslinks svg{width:14px;height:14px}.pslinks b{margin-left:2px;font-size:11px;background:var(--accent);color:#fff;border-radius:8px;padding:0 5px;line-height:1.5}
+/* バベル一覧（1階層＝1枚） */
+.blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
+@media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.blc{min-width:0;box-sizing:border-box;display:flex;align-items:stretch;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 6px 8px 8px;box-shadow:var(--shadow);color:inherit;font:inherit;cursor:pointer;width:100%}
+.blimg{flex:0 0 76px;height:76px;border-radius:8px;overflow:hidden;background:#0a1d44;display:grid;place-items:center}.blimg img{width:100%;height:100%;object-fit:cover}.blimg .noth{color:#fff;font-weight:700}
+.blb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bltop{display:flex;align-items:center;gap:8px}.bldp{font-size:11px;letter-spacing:.08em;color:#1f5fc9;font-style:italic}.bldp i{font-size:22px;margin-left:3px;color:#0d1f45;letter-spacing:0;line-height:1}
+.bltop .attr{font-size:11px;padding:1px 7px}
+.blnm{font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blef{font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blef.pos{color:var(--good)}.blef.neg{color:var(--bad)}.blef:before{content:"・"}
+.blgo{flex:0 0 auto;align-self:center;font-size:22px;color:#8aa0c4;padding:0 2px}
 .pscard2{display:flex;flex-direction:column;gap:7px;text-align:left;border:1px solid var(--line);border-left:3px solid var(--accent);background:#fff;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;width:100%;box-shadow:0 1px 3px rgba(13,59,140,.08)}
 .pst2{display:flex;gap:8px;align-items:flex-start}.pst2 b{flex:1;font-size:15px;line-height:1.4}.pslk{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:800;color:#e0457b}.pslk svg{width:15px;height:15px}
 .psfaces2{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:360px}.psfaces2>span{aspect-ratio:1;line-height:0}.psfaces2 img,.psfaces2 .noth{width:100%;height:100%;object-fit:cover;border-radius:4px}
@@ -2640,10 +2651,11 @@ function renderBabel(){
   const st=tstate.babel;
   let list=FLOORS.filter(f=>f.type===S.curType);
   if(st.q){const q=st.q;list=list.filter(f=>khit(f.boss+f.eff+f.point+f.comment,q));}
-  let h=`<div class="toolbar"><h2><small>FLOOR LIST</small>バベル一覧</h2>${typeSeg()}<input class="search" id="bq" placeholder="ボス名・効果で検索" value="${esc(st.q)}"></div>
-  <div class="tscroll"><table><thead><tr><th>階層</th><th>ボス</th><th>推奨</th><th>解析データ</th><th>配置</th></tr></thead><tbody>`;
-  list.forEach(f=>{const c=Object.keys(place(f.key)).length;h+=`<tr data-floor="${esc(f.key)}" data-go="1"><td><b>${esc(f.floor)}</b></td><td>${esc(f.boss)}</td><td>${f.attr?`<span class="attr ${esc(f.attr)}">${esc(f.attr)}</span>`:""}</td><td class="wrap">${f.lines.filter(l=>!l.sec).map(l=>`<div style="color:${l.pol>0?"var(--good)":l.pol<0?"var(--bad)":"inherit"}">${esc(l.text)}</div>`).join("")}</td><td>${c||""}</td></tr>`;});
-  main.innerHTML=h+`</tbody></table></div><p class="hint">行をタップするとその階層のTier表を開きます。</p>`;
+  /* 1階層＝1枚のカード（横スクロールなし）。上が新しい階層 */
+  let h=`<div class="toolbar"><h2><small>FLOOR LIST</small>バベル一覧</h2>${typeSeg()}<input class="search" id="bq" placeholder="ボス名・効果で検索" value="${esc(st.q)}"></div>`;
+  h+=list.length?`<div class="blcards">${list.slice().reverse().map(f=>{const bi=BOSS[f.bossId]||BOSSF[f.bossId];const ls=f.lines.filter(l=>!l.sec&&l.pol).slice(0,2);const c=Object.keys(place(f.key)).length;
+    return `<button class="blc" data-floor="${esc(f.key)}" data-go="1"><span class="blimg">${bi?`<img src="${encU(bi)}" alt="" loading="lazy">`:`<span class="noth">${esc([...(f.boss||"?")][0])}</span>`}</span><span class="blb"><span class="bltop"><b class="bldp">DEEP<i>${esc(f.floor)}</i></b>${f.attr?`<span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>`:""}</span><b class="blnm">${esc(f.boss||"（ボス未登録）")}</b>${ls.map(l=>`<span class="blef ${l.pol>0?"pos":"neg"}">${esc(l.text)}</span>`).join("")}</span><span class="blgo">›</span></button>`;}).join("")}</div>`:'<div class="empty"><h2>該当する階層がありません</h2></div>';
+  main.innerHTML=h;
   const bq=document.getElementById("bq");
   liveInput(bq,()=>{st.q=bq.value;const p=bq.selectionStart;renderBabel();const n=document.getElementById("bq");n.focus();n.setSelectionRange(p,p);});
 }
