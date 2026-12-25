@@ -787,7 +787,7 @@ function customList(k) {
     return `<div class="toolbar"><h2><small>TEAMS</small>編成例</h2><input class="search" id="clq" placeholder="編成名・キャラ・コメントで検索" value="${esc(CL.q)}"><span class="count">${list.length}件</span></div>
     <p class="hint" style="margin:-6px 0 12px">バベルの階層ごとの編成例です。公開サイトの各階層のページに表示されます。バベルの編集画面からも追加できます。</p>
     ${used.length ? "" : `<div class="empty"><h2>まだ編成例がありません</h2><p>右上の「＋ 編成例を追加」か、バベルの階層の編集画面から追加できます。</p></div>`}
-    ${used.map(([key, rs]) => `<h3 class="fgh">${esc(key.replace("|", " ") + "F")}</h3><div class="pgrid">${rs.map(r => teamCard(r)).join("")}</div>`).join("")}`;
+    ${used.map(([key, rs]) => `<h3 class="fgh">${esc(key.replace("|", " DEEP "))}</h3><div class="pgrid">${rs.map(r => teamCard(r)).join("")}</div>`).join("")}`;
   }
   if (k === "seals") {
     const list = [...T.seals.rows.values()].filter(r => !q || Object.values(r.c || {}).some(v => String(v).toLowerCase().includes(q))).sort((a, b) => lastDate(b.c) - lastDate(a.c));
@@ -855,7 +855,7 @@ function teamCard(r) {
 }
 function floorsList() { return rowsOf("babel").map(b => ({ key: keyOfCells("babel", b), label: `${b["バベル種類"] || ""} ${b["階層"] || ""}F${b["ボス"] ? " " + bossName(b["ボス"]) : ""}` })).filter(x => x.key.replace("|", "")).concat(seeded("seals") ? rowsOf("seals").filter(x => String(x["封印戦名"] || "").trim()).map(x => ({ key: "封印戦|" + idOf("seals", x), label: `封印戦 ${x["封印戦名"]}` })) : []); }
 // 編成例の「バベル種類|階層」の表示（封印戦は「封印戦 名前」）
-const teamPlace = (t, f) => { if (t !== "封印戦") return `${t || ""} ${f || ""}F`; const s = R.sealOf(f); return `封印戦 ${s ? s.floor : f || ""}`; };
+const teamPlace = (t, f) => { if (t !== "封印戦") return `${t || ""} DEEP ${f || ""}`; const s = R.sealOf(f); return `封印戦 ${s ? s.floor : f || ""}`; };
 function teamField(v) {
   return `<div class="tmslots">${teamSlots(v).map((m, i) => {
     const cr = m.id ? charRow(m.id) : null; const min = cr ? (RARSTAR[cr["レアリティ"]] || 1) : 1;
@@ -2142,7 +2142,7 @@ function applyOfficial(at) {
   TIERPEND.forEach(([fk, id, t, ol, nt, c]) => { if (c != null) { if (Object.keys(c).length) cr[fk] = c; else delete cr[fk]; return; } if (nt != null) { const m = nts[fk] || (nts[fk] = {}); if (nt) m[id] = nt; else delete m[id]; return; } if (ol) { ord[fk] = ol; return; } const P = o[fk] || (o[fk] = {}); if (t) P[id] = t; else delete P[id]; });
   R.setOfficial(o, at, ord, nts, cr);
 }
-function floorLabel(fk) { const [t, f] = String(fk).split("|"); return t === "全体" ? "キャラクター全体Tier" : t === "封印戦" ? `封印戦 ${(R.sealOf(f) || { floor: f }).floor}` : `${t} ${f}F`; }
+function floorLabel(fk) { const [t, f] = String(fk).split("|"); return t === "全体" ? "キャラクター全体Tier" : t === "封印戦" ? `封印戦 ${(R.sealOf(f) || { floor: f }).floor}` : `${t} DEEP ${f}`; }
 const TIERQ = { busy: false, q: [] };
 // ol があれば並び順の変更（その階層のキーの配列）
 // nt（文字列）があれば、そのキャラ（キー）の運用メモの変更
