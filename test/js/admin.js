@@ -81,7 +81,7 @@ const PH = { "誕生日": "例：4月1日", "CV": "声優", "階層": "例：110
 const STALE = 5 * 60e3;
 
 const S = {
-  open: false, user: null, role: null, authReady: false, tab: "edit",
+  open: false, user: null, role: null, authReady: false, tab: "home",
   unsubs: [], heartbeat: null,
 };
 const T = {};            // T[k] = {headers, hdrReady, rowsReady, rows: Map(id -> {id,c,o,t,by,rev})}
@@ -545,13 +545,25 @@ function othersOn(k, id) {
 }
 
 /* ================= shell ================= */
-const TABS = [["edit", "データ編集"], ["tier", "Tier表"], ["todo", "入力状況"], ["news", "お知らせ"], ["tips", "Tips"], ["guide", "ガイド・Q&A"], ["io", "読み込み・書き出し"], ["img", "画像"], ["log", "変更履歴"], ["fb", "ご意見"], ["posts", "投稿"], ["ownst", "所持率"], ["test", "テスト"], ["stats", "アクセス"], ["members", "メンバー"]];
+const TABS = [["home", "ホーム"], ["edit", "データ編集"], ["tier", "Tier表"], ["todo", "入力状況"], ["news", "お知らせ"], ["tips", "Tips"], ["guide", "ガイド・Q&A"], ["io", "読み込み・書き出し"], ["img", "画像"], ["log", "変更履歴"], ["fb", "ご意見"], ["posts", "投稿"], ["ownst", "所持率"], ["test", "テスト"], ["stats", "アクセス"], ["members", "メンバー"]];
 function renderNav() {
   if (!S.role) { NAV.innerHTML = ""; return; }
   const nf = S.fbNew || 0;
-  NAV.innerHTML = TABS.map(([k, l]) => `<button role="tab" data-atab="${k}" aria-selected="${S.tab === k}">${l}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("");
+  NAV.innerHTML = TABS.map(([k, l]) => `<button role="tab" data-atab="${k}" aria-selected="${S.tab === k}"${ATAB_MAIN.includes(k) ? "" : ' class="atsub"'}>${l}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")
+    // スマホ：よく使う4つ＋「その他」（押すと下から全部のタブ）
+    + (() => { const cur = TABS.find(([k]) => k === S.tab); const other = cur && !ATAB_MAIN.includes(cur[0]); return `<button class="atmore" data-atmore="1" aria-selected="${!!other}">${other ? esc(cur[1]) : "その他"} ▾${nf && S.tab !== "fb" ? `<span class="nbadge">${nf}</span>` : ""}</button>`; })();
+}
+const ATAB_MAIN = ["home", "edit", "tier", "todo"];
+const ATAB_GROUPS = [["入力", ["home", "edit", "tier", "todo", "news", "tips", "guide"]], ["運営", ["fb", "posts", "test", "ownst", "stats", "log"]], ["設定", ["img", "io", "members"]]];
+let ATDLG = null;
+function openAtMenu() {
+  if (!ATDLG) { ATDLG = document.createElement("dialog"); ATDLG.id = "dlgAtMenu"; document.body.appendChild(ATDLG); ATDLG.addEventListener("click", e => { if (e.target === ATDLG) ATDLG.close(); const b = e.target.closest("[data-atgo]"); if (b) { ATDLG.close(); NAV.querySelector(`[data-atab="${b.dataset.atgo}"]`).click(); } if (e.target.closest("[data-atx]")) ATDLG.close(); }); }
+  const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
+  ATDLG.innerHTML = `<div class="atmhead"><b>管理画面のメニュー</b><button class="dlgx" data-atx="1" aria-label="閉じる">✕</button></div>${ATAB_GROUPS.map(([g, ks]) => `<p class="atmg">${g}</p><div class="atmgrid">${ks.filter(k => L[k]).map(k => `<button data-atgo="${k}" aria-pressed="${S.tab === k}">${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")}</div>`).join("")}`;
+  ATDLG.showModal();
 }
 NAV.addEventListener("click", e => {
+  if (e.target.closest("[data-atmore]")) { openAtMenu(); return; }
   const b = e.target.closest("[data-atab]"); if (!b) return;
   const t = b.dataset.atab;
   if ((S.tab === "edit" || S.tab === "tier") && t !== S.tab) { R.setMain(null); R.setTierEdit(false); }
@@ -561,17 +573,24 @@ function renderAll() { renderNav(); renderAdmin(false); }
 let softT = null;
 function softRender() { if (!S.open) return; if (document.activeElement && document.activeElement.id === "myname") return; clearTimeout(softT); softT = setTimeout(() => renderAdmin(true), 80); }
 // 上の「名前」「データ」の開いた状態（管理画面は描き直しが多いので覚えておく）
-const TOPOPEN = { who: false, pub: false };
-document.addEventListener("toggle", e => { const d = e.target; if (!(d instanceof HTMLDetailsElement)) return; if (d.classList.contains("whoami")) TOPOPEN.who = d.open; else if (d.classList.contains("pubbox")) TOPOPEN.pub = d.open; }, true);
-document.addEventListener("click", e => { if (TOPOPEN.who && !e.target.closest(".whoami")) { const d = document.querySelector(".whoami[open]"); if (d) d.open = false; } });
+const TOPOPEN = { who: false, pub: false, more: false };
+document.addEventListener("toggle", e => { const d = e.target; if (!(d instanceof HTMLDetailsElement)) return; if (d.classList.contains("whoami")) TOPOPEN.who = d.open; else if (d.classList.contains("pubbox") || d.classList.contains("ahpubd")) TOPOPEN.pub = d.open; else if (d.classList.contains("edmore")) TOPOPEN.more = d.open; }, true);
+document.addEventListener("click", e => { if (TOPOPEN.more && !e.target.closest(".edmore")) { const d = document.querySelector(".edmore[open]"); if (d) d.open = false; } if (TOPOPEN.who && !e.target.closest(".whoami")) { const d = document.querySelector(".whoami[open]"); if (d) d.open = false; } });
+// 名前を決める欄（表示名がまだのときと「表示名を変更」のとき）
+function nameBox() { return `${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`; }
+// ホーム以外のタブの上：大事な警告だけ（公開の状態・名前・ログアウトはホームに）
 function userBar() {
-  return rulesWarn() + `<div class="admtop"><div class="ghpubwrap">${ghStatusHtml()}</div><details class="whoami"${TOPOPEN.who ? " open" : ""}><summary>${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}<b>${esc(meName())}</b><span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></summary><div class="whomenu"><small>${esc(me())}</small><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></details></div>${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`;
+  if (S.tab === "home") return rulesWarn() + nameBox();
+  const gh = ghStatusHtml();
+  return rulesWarn() + (/ghpub warn/.test(gh) ? `<div class="ghpubwrap">${gh} <button class="aclink2 edlink" data-atgo="home">ホームで確認</button></div>` : "") + nameBox();
 }
 function rulesWarn() { return S.rulesOld ? `<div class="astatus warn conflict"><b>Firestore のルールが古いままのため、保存ができません。</b>Firebase コンソール → Firestore Database → ルール に、<a href="https://github.com/negiramen1922/RxRDB/blob/main/firestore.rules" target="_blank" rel="noopener">最新の firestore.rules</a> を丸ごと貼り付けて「公開」し、このページを再読み込みしてください。</div>` : ""; }
+function statusBarRaw() { const t = S.tab; S.tab = "home"; const h = statusBar(); S.tab = t; return h; }
 function statusBar() {
   if (!allReady()) return `<div class="astatus">データを読み込んでいます…</div>`;
   const notSeeded = TABLES.filter(k => !seeded(k));
   if (notSeeded.length) return `<div class="astatus warn">まだ取り込んでいないデータがあります（${notSeeded.map(k => TLABEL[k]).join("・")}）。<button class="btn small primary" data-a="seed" ${SEEDING ? "disabled" : ""}>${SEEDING ? "登録中…" : "今のデータを取り込む"}</button></div>`;
+  if (S.tab !== "home") return "";
   const ps = TABLES.map(k => pubState(k)), nmid = ps.filter(p => p.cls !== "ok").length;
   return `<details class="astatus ok pubbox"${TOPOPEN.pub ? " open" : ""}><summary>データ ${nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`}<span class="count">表ごとの件数</span></summary><div class="pubrow">${TABLES.map((k, i) => { const p = ps[i]; return `<span>${TLABEL[k]} ${T[k].rows.size}件 <span class="mb ${p.cls}">${p.t}</span></span>`; }).join("")}<span class="count">保存すると管理画面にはすぐ、公開サイトには数分で反映されます</span></div></details>`;
 }
@@ -581,7 +600,8 @@ function renderAdmin(soft) {
   if (!S.user) { renderLogin(); return; }
   if (!S.role) { renderDenied(); return; }
   ensureLazy(S.tab);
-  if (S.tab === "edit") renderEdit(soft);
+  if (S.tab === "home") renderHome();
+  else if (S.tab === "edit") renderEdit(soft);
   else if (S.tab === "io") { if (!(soft && IO.text)) renderIO(); }
   else if (S.tab === "img") { if (!(soft && IM.files.length)) renderImg(); }
   else if (S.tab === "tier") renderTierTab(soft);
@@ -597,6 +617,60 @@ function renderAdmin(soft) {
   else if (S.tab === "stats") renderStats(soft);
   else if (S.tab === "members") renderMembers(soft);
 }
+// 管理画面のホーム：公開の状態（たたむ）・メニュー（カード）・ログイン中の人
+const AHI = { edit: "pen", tier: "tier", todo: "check", news: "mail", tips: "info", guide: "hand", fb: "chat", posts: "team", test: "check", ownst: "heart", stats: "eye", log: "refresh", img: "camera", io: "rows", members: "user" };
+const AHD = { edit: "キャラ・スクリプト・バベルなどの表を直す", tier: "運営Tier表を並べる", todo: "まだ入っていないデータを見る", news: "公開サイトのお知らせを書く", tips: "Tips の記事を書く・公開する", guide: "使い方ガイドと Q&A を直す", fb: "届いた不具合・ご要望に対応する", posts: "みんなの攻略の通報・非表示", test: "テスターの記録とチェック項目", ownst: "みんなの所持率を集計する", stats: "過去のアクセス数", log: "変更の記録・元に戻す", img: "画像を入れる・切り抜き位置", io: "スプレッドシート・data/*.json", members: "編集できる人を招待する" };
+const AHTI = { chars: "user", scripts: "grid", swords: "pen", babel: "tier", seals: "pin", people: "team", styles: "rows", bosses: "warn", events: "cal", options: "filter" };
+const AHTD = { chars: "キャラのステータス・スキル・画像", scripts: "スクリプトの効果・ステータス", swords: "魔剣の効果・入手方法", babel: "階層のボス・解析データ・編成例", seals: "封印戦のステージ効果", people: "騎士のプロフィール・立ち絵", styles: "スタイルの名前・略称", bosses: "ボスの名前・説明・絵", events: "イベントの日付・実装キャラ", options: "プルダウンの選択肢・アイコン" };
+const AHG = { 入力: "Tier表・お知らせ・記事", 運営: "サイトを見守る", 設定: "画像・バックアップ・メンバー" };
+// ホームの「すぐ開く」：名前で探して編集・バベルの最新階層（データ／Tier表）・表ごとの一覧
+const AHQ_K = ["chars", "scripts", "babel", "people", "swords", "events", "bosses", "seals", "styles"];
+const qn = x => String(x || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, "");
+function quickHtml() {
+  const bt = [];
+  T.babel.rows.forEach((r, id) => { const c = r.c || {}; const t = c["バベル種類"] || "バベル", n = parseFloat(c["階層"]); if (!isFinite(n)) return; const o = bt.find(x => x.t === t); if (!o) bt.push({ t, n, id, c }); else if (n > o.n) Object.assign(o, { n, id, c }); });
+  const order = (R.TYPES || []); bt.sort((a, b) => (order.indexOf(a.t) + 99 * (order.indexOf(a.t) < 0)) - (order.indexOf(b.t) + 99 * (order.indexOf(b.t) < 0)));
+  const face = c => { const u = R.BOSS && R.BOSS[bossId(c["ボス"]) || c["ボス"]]; return u ? `<img src="${esc(u)}" alt="">` : `<span class="flnum">${esc(c["階層"] || "")}</span>`; };
+  return `<section class="ahgrp ahquick"><h3>探して開く<small>名前で探して、そのまま編集</small></h3>
+  <div class="ahsearch"><input id="ahq" type="search" placeholder="キャラ・スクリプト・階層・騎士・イベントなどの名前" autocomplete="off" value="${esc(AHQ.q)}"><div id="ahres">${ahqRes()}</div></div>
+</section>`;
+}
+const AHQ = { q: "" };
+function ahqRes() {
+  const q = qn(AHQ.q); if (!q) return "";
+  const out = [];
+  for (const k of AHQ_K) { if (!T[k]) continue; for (const [id, r] of T[k].rows) { const c = r.c || {}; const hay = qn([labelOf(k, c), c["ID"], c["よみ"], c["ひらがな"], c["ふりがな"], k === "babel" ? bossName(c["ボス"]) : ""].join(" ")); if (hay.includes(q)) { out.push([k, id, c]); if (out.length >= 12) break; } } if (out.length >= 12) break; }
+  if (!out.length) return `<p class="count">見つかりません</p>`;
+  return `<div class="ahrl">${out.map(([k, id, c]) => `<button data-ahrow="${k}|${esc(id)}"><span class="ahrth">${k === "babel" ? `<span class="flnum">${esc(c["階層"] || "")}</span>` : ["chars", "scripts"].includes(k) ? thumbOf(k, c) : k === "people" && R.KN && R.KN[c["ID"] || c["名前"]] ? `<img src="${esc(R.KN[c["ID"] || c["名前"]])}" alt="">` : ""}</span><b>${esc(labelOf(k, c))}${k === "babel" ? ` <small>${esc(bossName(c["ボス"]) || "")}</small>` : ""}</b><span class="ahrk">${esc(TLABEL[k])}</span></button>`).join("")}</div>`;
+}
+document.addEventListener("input", e => { if (e.target.id !== "ahq") return; AHQ.q = e.target.value; const r = document.getElementById("ahres"); if (r) r.innerHTML = ahqRes(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ahrow],[data-ahtier],[data-ahnew]"); if (!b || !AM.contains(b)) return;
+  const ds = b.dataset;
+  if (ds.ahrow) { const i = ds.ahrow.indexOf("|"), k = ds.ahrow.slice(0, i), id = ds.ahrow.slice(i + 1); S.tab = "edit"; ED.k = k; ED.listK = k; renderAll(); openEditor(k, id); return; }
+  if (ds.ahtier) { R.setTierCtx("babel"); R.setCurFloor(ds.ahtier); S.tab = "tier"; renderAll(); window.scrollTo(0, 0); return; }
+  if (ds.ahnew) { S.tab = "edit"; ED.k = ds.ahnew; ED.listK = ds.ahnew; renderAll(); resetEd(); edAction("new"); return; }
+});
+function renderHome() {
+  const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
+  const ready = allReady() && !TABLES.some(k => !seeded(k));
+  const ps = ready ? TABLES.map(k => [k, pubState(k)]) : [], nmid = ps.filter(([, p]) => p.cls !== "ok").length;
+  const card = k => `<button class="ahm" data-atgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</b><small>${esc(AHD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
+  const tcard = k => `<button class="ahm" data-ahgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHTI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(TLABEL[k])}${k !== "options" && T[k] ? `<span class="ahcnt">${T[k].rows.size}件</span>` : ""}</b><small>${esc(AHTD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
+  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>ADMIN</small>管理画面ホーム</h2></div>
+  <details class="ahcard ahpubd"${TOPOPEN.pub ? " open" : ""}><summary><b>公開サイト</b>${ready ? (nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`) : ""}<span class="ahgh">${ghStatusHtml() || ""}</span><span class="ahopen">表ごと ▾</span></summary>
+  ${ready ? `<div class="ahpub">${ps.map(([k, p]) => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b><span>${T[k].rows.size}件</span><span class="mb ${p.cls}">${p.t}</span></button>`).join("")}</div><p class="count" style="margin:6px 0 0">保存すると管理画面にはすぐ、公開サイトには数分で反映されます。表を押すとその表の編集へ。</p>` : `<div id="adstatus">${statusBarRaw()}</div>`}</details>
+  ${ready ? quickHtml() : ""}
+  <section class="ahgrp"><h3>データ<small>表ごとに一覧を開く</small></h3><div class="ahms">${EDORDER.map(tcard).join("")}</div></section>
+  ${ATAB_GROUPS.map(([g, ks]) => `<section class="ahgrp"><h3>${g}<small>${AHG[g] || ""}</small></h3><div class="ahms">${ks.filter(k => L[k] && k !== "home" && k !== "edit").map(card).join("")}</div></section>`).join("")}
+  <section class="ahcard ahme"><div class="ahwho">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ahmi">${window.svgI ? svgI("user") : ""}</span>`}<span class="ahmt"><b>${esc(meName())} <span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></b><small>${esc(me())}</small></span></div><div class="row2"><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-atgo],[data-ahgo]"); if (!b || !AM.contains(b) && !b.closest(".ghpubwrap")) return;
+  if (b.dataset.ahgo) { ED.k = b.dataset.ahgo; NAV.querySelector('[data-atab="edit"]').click(); return; }
+  if (b.closest("#dlgAtMenu")) return;
+  const t = NAV.querySelector(`[data-atab="${b.dataset.atgo}"]`); if (t) t.click();
+});
 function renderLogin(err) {
   renderNav();
   AM.innerHTML = `<div class="empty login"><h2>管理者ログイン</h2><p>データの編集は、招待されたメンバーだけができます。<br>招待されたメールアドレスの Google アカウントでログインしてください。</p>
@@ -707,7 +781,7 @@ function presHtml() {
   return `<div class="preslist">いま編集中：${list.map(([, e]) => `<span class="pres">✎ ${esc(e.name || "メンバー")}</span> ${esc(TLABEL[e.k])}「${esc(labelOf(e.k, T[e.k].rows.get(e.id).c || {}))}」`).join("　")}</div>`;
 }
 // 一覧の上の、表ごとの道具（件数が変わるので一覧を描き直すたびに更新する）
-function edToolsHtml(k) { return `${k === "chars" ? `<button class="btn" data-a="bulkrar">レアリティ・実装をまとめて入力</button>${(n => n ? `<button class="btn" data-a="fixnames">キャラ名の表記をそろえる（${n}人）</button>` : "")(nameOdd().length)}` : ""}`; }
+function edToolsHtml(k) { if (k !== "chars") return ""; const n = nameOdd().length; return `<details class="edmore"${TOPOPEN.more ? " open" : ""}><summary class="btn">その他の機能${n ? ` <span class="nbadge">${n}</span>` : ""} ▾</summary><div class="edmenu"><button class="btn small" data-a="bulkrar">レアリティ・実装をまとめて入力</button>${n ? `<button class="btn small" data-a="fixnames">キャラ名の表記をそろえる（${n}人）</button>` : ""}</div></details>`; }
 function renderEdit(soft) {
   if (!allReady()) { AM.innerHTML = userBar() + statusBar(); return; }
   // 一覧の表（ED.listK）と、編集ダイアログで開いている表（ED.k）は別のことがある（バベルから編成例を開いたときなど）
@@ -3113,6 +3187,36 @@ function injectStyle() {
   const s = document.createElement("style"); s.id = "adminCss";
   s.textContent = `
 .ghpubwrap{margin-bottom:6px;font-size:12.5px}.ghpub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 10px;border-radius:3px;background:var(--soft)}.ghpub.ok{color:#1a7f4b}.ghpub.mid{color:#a46800;background:#fff4dc}.ghpub.warn{color:#c0392b;background:#fdecea}.ghpub .btn{padding:2px 8px;font-size:12px}
+#adminTabs .atmore{display:none}
+@media (max-width:720px){#adminTabs .atsub{display:none}#adminTabs .atmore{display:inline-flex}#adminTabs{overflow:visible!important;flex-wrap:nowrap}#adminTabs>button{flex:1 1 0;min-width:0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;justify-content:center}#adminTabs .atmore{flex:1.3 1 0}}
+#dlgAtMenu{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:85vh;border:0;padding:0 16px 22px;background:#f4f8ff;box-shadow:0 -10px 30px rgba(10,30,70,.3);animation:atup .2s ease-out}
+#dlgAtMenu::backdrop{background:rgba(8,20,50,.45)}@keyframes atup{from{transform:translateY(40px);opacity:.4}}
+.atmhead{display:flex;align-items:center;justify-content:space-between;margin:0 -16px 6px;padding:12px 16px;background:#14294f;color:#fff}.atmhead b{font-size:15px}.atmhead .dlgx{position:static;background:none;color:#fff;border:0;font-size:18px}
+.atmg{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
+.atmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.atmgrid button{position:relative;background:#fff;border:1px solid var(--line);padding:12px 4px;font:inherit;font-size:13px;font-weight:700;color:#14294f;cursor:pointer}
+.atmgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.atmgrid .nbadge{position:absolute;top:3px;right:4px}
+.ahcard{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px;margin:0 0 12px}.ahcard>h3{margin:0 0 8px;font-size:15px}
+.ahpub{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.ahpub button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.ahpub button b{flex:1;white-space:nowrap}.ahpub button .mb{flex-basis:100%;text-align:center}.ahpub button span:not(.mb){color:var(--muted);font-size:12px}
+.ahwho{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ahwho img{width:40px;height:40px;border-radius:50%}
+.ahpubd>summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}.ahpubd>summary::-webkit-details-marker{display:none}.ahpubd>summary>b{font-size:15px}.ahgh .ghpub{margin:0}.ahopen{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-ink)}.ahpubd[open] .ahopen{opacity:.6}
+.ahquick{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px}
+.ahsearch input{width:100%;box-sizing:border-box;font-size:15px;padding:10px 12px;border:1px solid var(--line)}
+.ahrl{display:flex;flex-direction:column;margin-top:6px;border:1px solid var(--line);background:#fff}.ahrl button{display:flex;align-items:center;gap:10px;padding:6px 10px;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer}.ahrl button:first-child{border-top:0}.ahrl b{flex:1;min-width:0;font-size:14px}.ahrl b small{color:var(--muted);font-weight:600}
+.ahrth{flex:none;width:32px;height:32px;display:grid;place-items:center;overflow:hidden}.ahrth img{width:32px;height:32px;object-fit:cover}.ahrth .flnum,.ahbf .flnum{font-weight:900;color:#14294f}.ahrk{font-size:11px;font-weight:800;color:#fff;background:#14294f;padding:2px 6px}
+.ahsub{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink)}
+.ahbab{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}.ahbc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:6px 8px}.ahbf{flex:none;width:46px;height:46px;display:grid;place-items:center;background:#e8f0fb;overflow:hidden}.ahbf img{width:46px;height:46px;object-fit:cover}
+.ahbc .ahmt small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahbc .ahmt b{font-size:15px;color:#14294f}.ahbb{display:flex;gap:4px;flex:none}.ahbnew{justify-content:center;background:none;border-style:dashed}
+.ahtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.aht{display:flex;background:#fff;border:1px solid var(--line)}.aht>button:first-child{flex:1;min-width:0}.ahadd{flex:none;width:38px;border:0;border-left:1px solid var(--line);background:#eaf3ff;color:var(--accent-ink);font:inherit;font-size:18px;font-weight:900;cursor:pointer}.ahtbl .aht>button:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:0;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}.ahtbl b{color:#14294f;white-space:nowrap}.ahtbl span{font-size:11px;color:var(--muted)}
+.ahgrp{margin:0 0 14px}.ahgrp>h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px;color:#14294f}.ahgrp>h3 small{font-size:12px;font-weight:600;color:#14294f;opacity:.75}
+.ahms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));background:#14294f;box-shadow:var(--shadow)}
+.ahm{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative}.ahm:hover{background:rgba(255,255,255,.06)}
+.ahmi{flex:none;width:38px;height:38px;display:grid;place-items:center;background:linear-gradient(135deg,#1e7bff,#29b6ff);color:#fff}.ahmi .ico{width:20px;height:20px}
+.ahwho .ahmi{border-radius:50%}
+.ahmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ahmt b{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}.ahm .ahmt small{font-size:11.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahme .ahmt small{color:var(--muted)}
+.ahmgo{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#14294f;display:grid;place-items:center;font-weight:900;font-size:15px}
+.ahm .nbadge{position:static}.ahcnt{font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
+.ahcard .atmgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.edmore{position:relative;display:inline-block}.edmore>summary{list-style:none;cursor:pointer}.edmore>summary::-webkit-details-marker{display:none}.edmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:max-content}.edmenu .btn{justify-content:flex-start;white-space:nowrap}
 .admtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.admtop .ghpubwrap{flex:1;min-width:0;margin:0}
 .whoami{margin:0 0 0 auto;font-size:13px;position:relative}.whoami>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;background:var(--panel);box-shadow:var(--shadow);padding:5px 10px}.whoami>summary::-webkit-details-marker{display:none}.whoami>summary::after{content:"▾";color:var(--muted);font-size:11px}
 .whoami>summary img{width:22px;height:22px;border-radius:50%}.whoami .rolebadge{font-size:11px}
