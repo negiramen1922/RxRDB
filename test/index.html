@@ -270,6 +270,10 @@ main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
   .psi small{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.psi small img{width:15px;height:15px}
   .psi small .rar{font-size:10px;padding:0 4px}
   .pgwrap.tolist .pgmain>.cpage>.cpback,.pgwrap.tolist .pgmain>.cpback{display:none}
+  .pgwrap.tolist .pgmain>.tipart .tiptop>.cpback{visibility:hidden}.pgmain>.tipart{max-width:860px}
+  .psi.tipi{align-items:flex-start}.psi.tipi .psnoth{display:grid;place-items:center;color:#fff;font:italic 800 11px/1 inherit;letter-spacing:.1em}
+  .psi.tipi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+  main>.tipsdoc{max-width:none}.tipsdoc .tiplist{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tipsdoc .tiptools{max-width:640px}
 }
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
@@ -2063,6 +2067,14 @@ const tday=t=>{if(!t)return "";const d=new Date(t);return `${d.getFullYear()}/${
 /* Tips の一覧のカード：左に絵（本文の最初の画像か、埋め込んだキャラ・階層などの絵。無ければ紺に TIPS）、右に題名2行・タグ・更新日 */
 function tipThumb(x){const b=String(x.body||"");const m=b.match(/!\[[^\]]*\]\(([^)\s]+)\)/);if(m)return m[1];EMBRE.lastIndex=0;let e;while((e=EMBRE.exec(b))){const o=embObj(e[1],e[2]);if(o&&o.img){EMBRE.lastIndex=0;return o.img;}}EMBRE.lastIndex=0;return "";}
 function tipCardHtml(x){const im=tipThumb(x);return `<button class="tipcard" data-tip="${esc(x.id)}"><span class="tipth${im?"":" none"}"${im?` style="background-image:url('${encU(im)}')"`:""}>${im?"":"TIPS"}</span><span class="tipcb"><b>${esc(x.title)}</b><span class="tipmeta">${x.tags.slice(0,3).map(g=>`<i>#${esc(g)}</i>`).join("")}</span><small class="tipday">${tday(x.t)} 更新</small></span></button>`;}
+function tipListF(){return TIPS.filter(y=>(!TIPTAG||y.tags.includes(TIPTAG))&&(!TIPQ.trim()||khit(y.title+" "+mdPlain(y.body)+" "+y.tags.join(" "),TIPQ)));}
+function tipSideItems(L,cur){return L.map(y=>{const im=tipThumb(y);return `<button class="psi wide tipi${y.id===cur?" on":""}" data-tip="${esc(y.id)}">${im?`<img src="${encU(im)}" alt="" loading="lazy">`:`<span class="psnoth">TIPS</span>`}<span><b>${esc(y.title)}</b><small>${tday(y.t)} 更新</small></span></button>`;}).join("")||`<p class="count">該当なし</p>`;}
+function tipSideWrap(x){const L=tipListF();
+  main.innerHTML=`<div class="pgwrap tolist"><aside class="pgside" aria-label="Tips 一覧"><div class="pgsh"><button class="cpback" data-tipback="1">‹ Tips 一覧に戻る</button><small class="pgcnt">${L.length}件</small></div>
+    <input class="search pgq" id="pgq" placeholder="Tips をさがす" value="${esc(TIPQ)}">${TIPTAG?`<div class="pgtools"><button class="btn small" data-tiptag="">#${esc(TIPTAG)} ✕</button></div>`:""}
+    <div class="pgsl">${tipSideItems(L,x.id)}</div></aside><section class="pgmain">${main.innerHTML}</section></div>`;
+  const qi=document.getElementById("pgq");liveInput(qi,()=>{TIPQ=qi.value;const M=tipListF();main.querySelector(".pgsl").innerHTML=tipSideItems(M,x.id);main.querySelector(".pgcnt").textContent=`${M.length}件`;});
+  requestAnimationFrame(()=>{const sl=main.querySelector(".pgsl"),on=sl&&sl.querySelector(".psi.on");if(on&&sl.offsetParent)sl.scrollTop=on.offsetTop-sl.offsetTop-sl.clientHeight/2+on.offsetHeight/2;});}
 function renderTips(){
   const x=TIPID&&tipOf(TIPID);
   if(TIPID&&!x){main.innerHTML=`<section class="doc"><div class="empty"><h2>記事が見つかりません</h2><p>公開が終わったか、URL がまちがっているかもしれません。</p><button class="btn" data-tipback="1">Tips の一覧へ</button></div></section>`;return;}
@@ -2072,10 +2084,10 @@ function renderTips(){
     <p class="tipmeta2"><span>${tday(x.t)} 更新</span>${x.at&&tday(x.at)!==tday(x.t)?`<span>${tday(x.at)} 公開</span>`:""}${x.tags.map(g=>`<a class="tiptagl" href="?tab=tips&amp;tag=${encodeURIComponent(g)}" data-tiptag="${esc(g)}">#${esc(g)}</a>`).join("")}</p>
     ${mdHtml(x.body)}</div>
     <p class="tipshare"><button class="btn small" data-tipshare="${esc(x.id)}">${svgI("share")} 共有</button></p>
-    ${rel.length?`<h3 class="fgh">関連する Tips</h3><div class="tiplist">${rel.map(tipCardHtml).join("")}</div>`:""}</article>`;return;}
+    ${rel.length?`<h3 class="fgh">関連する Tips</h3><div class="tiplist">${rel.map(tipCardHtml).join("")}</div>`:""}</article>`;tipSideWrap(x);return;}
   const tags={};TIPS.forEach(y=>y.tags.forEach(g=>tags[g]=(tags[g]||0)+1));
-  const L=TIPS.filter(y=>(!TIPTAG||y.tags.includes(TIPTAG))&&(!TIPQ.trim()||khit(y.title+" "+mdPlain(y.body)+" "+y.tags.join(" "),TIPQ)));
-  main.innerHTML=`<section class="doc"><div class="toolbar"><h2><small>TIPS</small>Tips <span class="devb">開発中</span></h2></div>
+  const L=tipListF();
+  main.innerHTML=`<section class="doc tipsdoc"><div class="toolbar"><h2><small>TIPS</small>Tips <span class="devb">開発中</span></h2></div>
   <p class="hint" style="margin:-4px 0 10px">Tips は開発中です。記事や機能は順次追加していきます。</p>
   <div class="tiptools"><input class="search" id="tipQ" placeholder="Tips をさがす" value="${esc(TIPQ)}"><span class="count">${L.length}件</span></div>
   ${Object.keys(tags).length?`<div class="tiptags"><button data-tiptag="" aria-pressed="${!TIPTAG}">すべて</button>${Object.entries(tags).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ja")).map(([g,n])=>`<button data-tiptag="${esc(g)}" aria-pressed="${TIPTAG===g}">#${esc(g)} <small>${n}</small></button>`).join("")}</div>`:""}
