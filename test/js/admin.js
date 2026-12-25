@@ -139,7 +139,7 @@ export async function start(rxr) {
   open();
 }
 function open() {
-  S.open = true;
+  S.open = true; document.body.dataset.tab = "admin";
   R.setMode("admin", soft => renderAdmin(soft));
   document.getElementById("main").hidden = true;
   AM.hidden = false;
@@ -569,7 +569,7 @@ NAV.addEventListener("click", e => {
   if ((S.tab === "edit" || S.tab === "tier") && t !== S.tab) { R.setMain(null); R.setTierEdit(false); }
   S.tab = t; renderAll(); window.scrollTo(0, 0);
 });
-function renderAll() { renderNav(); renderAdmin(false); }
+function renderAll() { if (S.open) document.body.dataset.tab = "admin"; renderNav(); renderAdmin(false); }
 let softT = null;
 function softRender() { if (!S.open) return; if (document.activeElement && document.activeElement.id === "myname") return; clearTimeout(softT); softT = setTimeout(() => renderAdmin(true), 80); }
 // 上の「名前」「データ」の開いた状態（管理画面は描き直しが多いので覚えておく）
@@ -2282,7 +2282,7 @@ function tierInfo() {
   const n = Object.keys(R.OFFICIAL[fk] || {}).length;
   const ctx = R.TIER_CTX;
   const what = ctx === "seal" ? "封印戦" : ctx === "all" ? "全体Tier" : "階層";
-  return `<div class="toolbar"><div class="seg"><button data-tierctx="babel" aria-pressed="${ctx === "babel"}">バベル</button><button data-tierctx="seal" aria-pressed="${ctx === "seal"}">封印戦</button><button data-tierctx="all" aria-pressed="${ctx === "all"}">キャラ全体</button></div><span style="flex:1"></span>${ctx === "all" ? "" : `${f ? `<button class="btn small" data-a="tieredit">この${what}のデータを編集</button>` : ""}<button class="btn primary small" data-a="tieradd">＋ ${what}を追加</button>`}</div><div class="astatus ok tierbar"><span>ここで並べた配置は、<b>そのまま公開サイトのTier表になります</b>（公開サイトには数分で反映）。キャラを選んで下のバーからTierを選ぶか、ドラッグで動かしてください。</span>
+  return `<div class="toolbar"><div class="seg"><button data-tierctx="babel" aria-pressed="${ctx === "babel"}">バベル</button><button data-tierctx="seal" aria-pressed="${ctx === "seal"}">封印戦</button><button data-tierctx="all" aria-pressed="${ctx === "all"}">キャラ全体</button></div><span style="flex:1"></span>${ctx === "all" ? "" : `${f ? `<button class="btn small" data-a="tieredit">この${what}のデータを編集</button>` : ""}<button class="btn primary small" data-a="tieradd">＋ ${what}を追加</button>`}</div><div class="astatus ok tierbar"><span>並べるとそのまま公開されます（数分で反映）。キャラを押して下のバーで Tier を選ぶか、ドラッグ。</span>
   <span class="tieracts">${n ? (TT.confirm === fk ? `<span class="danger-q">${esc(floorLabel(fk))}の配置${n}件をすべて外しますか？</span><button class="btn small danger" data-a="tierclearyes">外す</button><button class="btn small" data-a="tierclearno">やめる</button>` : `<button class="btn small" data-a="tierclear">この階層の配置をすべて外す</button>`) : ""}
   ${nLocal ? (TT.confirm === "import" ? `<span class="danger-q">このブラウザの配置${nLocal}件で、同じキャラの公開中の配置を上書きします。</span><button class="btn small primary" data-a="tierimportyes">取り込む</button><button class="btn small" data-a="tierclearno">やめる</button>` : `<button class="btn small" data-a="tierimport">このブラウザに保存していた配置（${nLocal}件）を取り込む</button>`) : ""}</span></div>`;
 }
@@ -3188,6 +3188,25 @@ function injectStyle() {
   s.textContent = `
 .ghpubwrap{margin-bottom:6px;font-size:12.5px}.ghpub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 10px;border-radius:3px;background:var(--soft)}.ghpub.ok{color:#1a7f4b}.ghpub.mid{color:#a46800;background:#fff4dc}.ghpub.warn{color:#c0392b;background:#fdecea}.ghpub .btn{padding:2px 8px;font-size:12px}
 #adminTabs .atmore{display:none}
+/* スマホ：公開サイトと同じヘッダー（上に固定。一番上は大きく、下へ進むと細く）＋その下に管理画面のタブの帯 */
+@media (max-width:1199px),(pointer:coarse){
+  body[data-tab="admin"]{--hh:52px;padding-top:96px}
+  body[data-tab="admin"]:not(.scrolled){--hh:110px;padding-top:154px}
+  body[data-tab="admin"] header.top{position:fixed;left:0;right:0;top:0;z-index:60;height:var(--hh);transition:height .2s}
+  body[data-tab="admin"] header.top .hero{min-height:0!important;height:100%}
+  body[data-tab="admin"] .brand{padding:9px 10px 0!important;flex-wrap:nowrap;align-items:flex-start}
+  body[data-tab="admin"] .brand .kicker,body[data-tab="admin"].scrolled .brand .sub{display:none}
+  body[data-tab="admin"] .brand h1{font-size:26px;margin:2px 0 0;white-space:nowrap}
+  body[data-tab="admin"] #adminTabs{position:fixed!important;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0 6px;height:44px;align-items:stretch;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.25);transition:top .2s}
+  body[data-tab="admin"] #adminTabs>button{background:none;border:0;color:#cfe0ff;font-weight:800;font-size:13.5px;box-shadow:none;transform:none;clip-path:none;position:relative}
+  body[data-tab="admin"] #adminTabs>button[aria-selected="true"]{color:#fff;background:none}
+  body[data-tab="admin"] #adminTabs>button[aria-selected="true"]::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:3px;background:#4fc3ff;box-shadow:0 0 8px #4fc3ff}
+  body[data-tab="admin"] #admtier .fjump{display:none}
+  body[data-tab="admin"] #adminTabs>button{align-items:center;justify-content:center}
+  body[data-tab="admin"] .brand .acts{margin-left:auto;display:flex;gap:4px;flex-wrap:nowrap}
+  body[data-tab="admin"] .brand .acts .btn{font-size:11.5px;padding:6px 8px!important;white-space:nowrap;min-height:0;height:32px}
+  body[data-tab="admin"] .brand h1{font-size:24px}
+}
 @media (max-width:720px){#adminTabs .atsub{display:none}#adminTabs .atmore{display:inline-flex}#adminTabs{overflow:visible!important;flex-wrap:nowrap}#adminTabs>button{flex:1 1 0;min-width:0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;justify-content:center}#adminTabs .atmore{flex:1.3 1 0}}
 #dlgAtMenu{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:85vh;border:0;padding:0 16px 22px;background:#f4f8ff;box-shadow:0 -10px 30px rgba(10,30,70,.3);animation:atup .2s ease-out}
 #dlgAtMenu::backdrop{background:rgba(8,20,50,.45)}@keyframes atup{from{transform:translateY(40px);opacity:.4}}
@@ -3195,6 +3214,9 @@ function injectStyle() {
 .atmg{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
 .atmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.atmgrid button{position:relative;background:#fff;border:1px solid var(--line);padding:12px 4px;font:inherit;font-size:13px;font-weight:700;color:#14294f;cursor:pointer}
 .atmgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.atmgrid .nbadge{position:absolute;top:3px;right:4px}
+/* Tier表タブ：公開サイトの階層ページの部品のうち、並べるのに要らないもの（大きな絵・ページ内タブ・情報・編成例）を出さない */
+#admtier .fjump,#admtier .fcbody{display:none}
+#admtier .tcrit{margin:10px 0 8px;background:#fff;box-shadow:var(--shadow);border:0}#admtier .tcrit>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:800;color:#14294f;cursor:pointer}#admtier .tcrit>summary::-webkit-details-marker{display:none}#admtier .tcrit>summary::before{content:"";width:4px;height:16px;background:var(--accent)}#admtier .tcrit>summary::after{content:"開く ▾";margin-left:auto;font-size:12px;color:var(--accent-ink)}#admtier .tcrit[open]>summary::after{content:"閉じる ▴"}
 .ahcard{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px;margin:0 0 12px}.ahcard>h3{margin:0 0 8px;font-size:15px}
 .ahpub{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.ahpub button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.ahpub button b{flex:1;white-space:nowrap}.ahpub button .mb{flex-basis:100%;text-align:center}.ahpub button span:not(.mb){color:var(--muted);font-size:12px}
 .ahwho{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ahwho img{width:40px;height:40px;border-radius:50%}
