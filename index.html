@@ -277,6 +277,9 @@ main>.hint a,main>.doc>.hint a,.ownhint a{color:#0b3a8f;font-weight:700}
   .tocdoc>.doctoc a,.tocdoc>.sjump a{padding:10px 12px;font-size:13.5px;line-height:1.4;border-left:4px solid transparent}
   .tocdoc>.doctoc a:hover,.tocdoc>.sjump a:hover{background:#f3f8ff}.tocdoc>.doctoc a.on,.tocdoc>.sjump a.on{background:#e8f3ff;border-left-color:var(--accent);outline:3px solid #fff}
   .srdoc>.sjump a{border-radius:0;background:var(--panel);box-shadow:var(--shadow);margin:0;display:flex;justify-content:space-between;align-items:center}.srdoc>.sjump a small{font-weight:700;color:var(--sub)}
+  .updtoc a{display:flex;justify-content:space-between;align-items:center;gap:8px}.updtoc a small{font-weight:600;color:var(--sub);font-size:11.5px}
+  main>.creddoc{max-width:none}
+  main>.postsbox .pslist,.hposts .pslist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .faqtoc a::before{content:"Q.";color:var(--accent);font-weight:700;margin-right:6px}
   main>.tipsdoc{max-width:none}.tipsdoc .tiplist{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tipsdoc .tiptools{max-width:640px}
 }
@@ -812,7 +815,7 @@ textarea.memo{width:100%;min-height:44px;border:1px dashed var(--line2);backgrou
 .hlinks b{font-size:14px}.hlinks span{font-size:12px;color:var(--muted)}
 .hstart{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .doc{display:grid;gap:12px;max-width:860px}
-.doctoc{display:flex;flex-wrap:wrap;gap:6px}.faqtoc{display:none}
+.doctoc{display:flex;flex-wrap:wrap;gap:6px}.faqtoc{display:none}.updtoc{display:none}
 .doctoc a{background:var(--panel);box-shadow:var(--shadow);padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--accent-ink);text-decoration:none}
 .docsec{background:var(--panel);box-shadow:var(--shadow);padding:14px 18px;scroll-margin-top:12px}
 .docsec h3{margin:0 0 6px;font-size:16px;font-weight:900;color:var(--accent-ink)}
@@ -2171,15 +2174,16 @@ addEventListener("scroll",()=>{const nav=document.querySelector("main .tocdoc>.d
 let UPD=null;
 function renderUpdates(){
   if(!UPD){main.innerHTML='<div class="empty"><h2>読み込み中…</h2></div>';fetch("data/updates.json?v="+encodeURIComponent(window.SITE.ver||"")).then(r=>r.json()).then(d=>{UPD=d&&Array.isArray(d.list)?d.list:[];if(tab==="updates")renderUpdates();}).catch(()=>{UPD=[];if(tab==="updates")renderUpdates();});return;}
-  main.innerHTML=`<section class="doc"><div class="toolbar"><h2><small>UPDATES</small>アップデート内容</h2><span class="count">いまのバージョン：ver ${esc(window.SITE.ver||"")}</span></div>
-  ${UPD.length?UPD.map(u=>{const big=/\.000$/.test(u.ver||"");return `<article class="docsec upd${big?" big":""}"><h3><span class="updver">ver ${esc(u.ver)}</span><span class="ndate">${fmtDate(u.date)}</span>${big&&u.title?`<b>${esc(u.title)}</b>`:""}</h3><ul>${(u.items||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></article>`;}).join(""):'<div class="empty"><h2>まだありません</h2></div>'}</section>`;
+  main.innerHTML=`<section class="doc tocdoc upddoc"><div class="toolbar"><h2><small>UPDATES</small>アップデート内容</h2><span class="count">いまのバージョン：ver ${esc(window.SITE.ver||"")}</span></div>
+  ${UPD.length?`<nav class="doctoc updtoc">${UPD.map((u,i)=>`<a href="#u${i}" data-toc="u${i}"><b>ver ${esc(u.ver)}</b><small>${fmtDate(u.date)}</small></a>`).join("")}</nav>`:""}
+  ${UPD.length?UPD.map((u,i)=>{const big=/\.000$/.test(u.ver||"");return `<article class="docsec upd${big?" big":""}" id="u${i}"><h3><span class="updver">ver ${esc(u.ver)}</span><span class="ndate">${fmtDate(u.date)}</span>${big&&u.title?`<b>${esc(u.title)}</b>`:""}</h3><ul>${(u.items||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></article>`;}).join(""):'<div class="empty"><h2>まだありません</h2></div>'}</section>`;
 }
 /* 制作メンバー（data/credits.json＝{groups:[{title,members:[{name,kana,x}]}]}。開いたときだけ読む。各班の中は五十音順＝kana） */
 let CRED=null;
 function renderCredits(){
   if(!CRED){main.innerHTML='<div class="empty"><h2>読み込み中…</h2></div>';fetch("data/credits.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{CRED=d&&Array.isArray(d.groups)?d.groups:[];if(tab==="credits")renderCredits();}).catch(()=>{CRED=[];if(tab==="credits")renderCredits();});return;}
   const xid=v=>String(v||"").replace(/^@/,"").replace(/[^\w]/g,"");
-  main.innerHTML=`<section class="doc"><div class="toolbar"><h2><small>CREDITS</small>制作メンバー</h2></div>
+  main.innerHTML=`<section class="doc creddoc"><div class="toolbar"><h2><small>CREDITS</small>制作メンバー</h2></div>
   <p class="hint">RxRwiki は、次のメンバーで作っています。</p>
   ${CRED.map(g=>`<article class="docsec cred"><h3>${esc(g.title)}</h3><ul class="credl">${(g.members||[]).slice().sort((a,b)=>String(a.kana||a.name).localeCompare(String(b.kana||b.name),"ja")).map(m=>{const x=xid(m.x);return `<li><b>${esc(m.name)}</b>${x?`<a class="credx" href="https://x.com/${x}" target="_blank" rel="noopener nofollow">@${esc(x)}</a>`:""}</li>`;}).join("")}</ul></article>`).join("")||'<div class="empty"><h2>準備中です</h2></div>'}
   <p class="hint">ご意見・不具合の報告は <a href="#" data-feedback>こちら</a> から。</p></section>`;
