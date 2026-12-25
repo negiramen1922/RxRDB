@@ -197,6 +197,14 @@ body.noseal [data-top="seal"],body.noseal [data-sub="seal"],body.noseal [data-go
   .flwrap .fhero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
   .flwrap .fhero .fhimg{top:16px;right:24px;height:calc(100% - 32px);width:auto;max-width:42%;aspect-ratio:1;object-fit:cover;object-position:center 22%;-webkit-mask-image:none;mask-image:none;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);background:#0b2258}
 }
+/* 全階層まとめ（1行1人） */
+.smr{grid-template-columns:32px 40px minmax(0,1fr) 108px!important}
+/* 順位のマークと顔のあいだを空ける（ランキング・全階層まとめ） */
+.rkr .rkn{margin-right:6px}
+.smv{display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.smtop{display:flex;align-items:center;justify-content:flex-end;gap:6px}.smtop b{font-size:15px;font-variant-numeric:tabular-nums}.smtop .badge{font-size:11px;padding:1px 6px}
+.smbar{display:flex;height:6px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%}
+.smv small{font-size:10px;color:var(--sub);text-align:right}
 /* バベル一覧（1階層＝1枚） */
 .blcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 16px}
 @media(min-width:721px){.blcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.blcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2661,9 +2669,12 @@ function renderSum(){
     .filter(r=>r.cnt).sort((a,b)=>b.avg-a.avg||b.cnt-a.cnt);
   let h=viewSeg()+`<div class="toolbar"><h2><small>SUMMARY</small>全階層まとめ</h2>${typeSeg()}<span class="count">SSS=7 … D=1 で平均。評価した階層だけで計算します。</span></div>`;
   if(!rows.length){main.innerHTML=h+`<div class="empty"><h2>Tier表は準備中です</h2><p>運営が${esc(S.curType)}のTier表を公開すると、ここに全階層の評価がまとめて並びます。</p></div>`;return;}
-  h+=`<div class="tscroll"><table style="--thw:26px"><thead><tr><th class="first thc"></th><th class="nm">キャラ</th><th>属性</th><th>ロール</th><th>平均</th>${fl.map(f=>`<th title="${esc(f.boss)}">${esc(f.floor)}</th>`).join("")}</tr></thead><tbody>`;
-  rows.forEach(r=>{h+=`<tr data-detail="${esc(r.c.id)}"><td class="first thc">${cth(r.c)}</td><td class="nm"><b>${esc(r.c.name)}</b></td><td>${ic(r.c.attr)} <span class="attr ${esc(r.c.attr)}">${esc(r.c.attr)}</span></td><td>${ic(r.c.role)} ${esc(r.c.role)}</td><td>${r.avg.toFixed(2)}</td>${r.ts.map(t=>`<td>${t?badge(t):'<span class="dash">—</span>'}</td>`).join("")}</tr>`;});
-  main.innerHTML=h+`</tbody></table></div>`;
+  /* 1行1人（横スクロールなし）：順位・顔・名前・属性/ロール、右に平均の Tier と 評価の内訳の帯。押すとキャラのページ */
+  const avgT=v=>TIERS[Math.max(0,Math.min(TIERS.length-1,TIERS.length-Math.round(v)))];
+  h+=`<div class="rklist smlist">${rows.map((r,i)=>{const n={};r.ts.forEach(t=>{if(t)n[t]=(n[t]||0)+1;});const at=avgT(r.avg);
+    return `<button class="rkr smr" data-detail="${esc(r.c.id)}"><span class="rkn">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:i+1}</span><span class="rkth">${cth(r.c)}</span><span class="rknm"><b>${esc(r.c.name)}</b><small>${ic(r.c.attr)}${esc(r.c.attr||"")}<i class="rksp"></i>${ic(r.c.role)}${esc(r.c.role||"")}</small></span><span class="smv"><span class="smtop">${badge(at)}<b>${r.avg.toFixed(2)}</b></span><span class="smbar">${TIERS.filter(t=>n[t]).map(t=>`<i style="flex:${n[t]};background:${TCOLS[TIERS.indexOf(t)][0]}" title="${t} ${n[t]}"></i>`).join("")}</span><small>${r.cnt}階層で評価</small></span></button>`;}).join("")}</div>`;
+  h+=`<p class="hint">押すとキャラのページで階層ごとの評価が見られます。帯は評価の内訳（左ほど高い Tier）。</p>`;
+  main.innerHTML=h;
 }
 function badge(t){const i=TIERS.indexOf(t);return `<span class="badge" style="background:${TCOL[i]||"var(--line)"}">${esc(t)}</span>`;}
 
