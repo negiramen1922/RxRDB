@@ -1824,12 +1824,16 @@ const TOPS={home:[["guide","使い方ガイド"],["faq","Q&A"],["updates","ア�
 const LASTSUB={};
 function topOf(t){if(PGTABS[t])t=PGTABS[t];if(t==="tier")return "babel";if(t==="search"||t==="home")return "home";if(t==="rank")return RK.t==="scripts"?"script":"chara";for(const k in TOPS)if(TOPS[k].some(([x])=>x===t))return k;return "chara";}
 function subKey(){return tab==="rank"?"rank:"+RK.t:tab==="tier"?"babel":PGTABS[tab]||tab;}
+/* キャラ・スクリプトなどのページは、来たページ（バベルの階層・ランキングなど）のメニューのまま、来た所を光らせる。ホーム・検索から来たときと URL で直接開いたときはページ自身のメニュー */
+function navFrom(){return PGTABS[tab]&&CPBACK&&CPBACK.tab&&!["home","search"].includes(CPBACK.tab)?CPBACK:null;}
 function renderNav(){
-  const top=topOf(tab);LASTSUB[top]=subKey();
+  const fr=navFrom();const top=fr?(fr.tab==="rank"?(fr.rk==="scripts"?"script":"chara"):topOf(fr.tab)):topOf(tab);
+  const key=fr?(fr.tab==="rank"?"rank:"+fr.rk:fr.tab==="tier"?"babel":fr.tab):subKey();
+  if(!fr)LASTSUB[top]=key;
   document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.top===top)));
   const sn=document.getElementById("subTabs");if(!sn)return;
   sn.hidden=MODE==="admin";
-  sn.innerHTML=`<div class="subin">${TOPS[top].map(([k,l])=>`<button data-sub="${k}" aria-current="${k===subKey()}">${l}</button>`).join("")}</div>`;
+  sn.innerHTML=`<div class="subin">${TOPS[top].map(([k,l])=>`<button data-sub="${k}" aria-current="${k===key}">${l}</button>`).join("")}</div>`;
 }
 document.querySelectorAll("#userTabs [data-top]").forEach(b=>b.addEventListener("click",()=>{const top=b.dataset.top;goSub(top==="home"?"home":LASTSUB[top]||TOPS[top][0][0]);}));
 document.getElementById("subTabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(b)goSub(b.dataset.sub);});
