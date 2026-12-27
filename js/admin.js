@@ -3505,10 +3505,10 @@ function injectStyle() {
   #dlgEdit .fgroup{padding:0 10px 12px;margin:0 0 10px}
   #dlgEdit .fgh{margin:0 -10px 8px!important}
   #dlgEdit .fgnote{font-size:12px;line-height:1.5;margin:0 0 8px}
-  #dlgEdit .fields2,#dlgEdit .fields2.numgrid{grid-template-columns:1fr 1fr;gap:8px 10px}
+  #dlgEdit .fields2,#dlgEdit .fields2.numgrid{grid-template-columns:1fr 1fr;gap:6px 10px}
   #dlgEdit .fields2>.field{min-width:0}
   #dlgEdit .fields2>.field.long,#dlgEdit .fields2>.field:has(textarea),#dlgEdit .fields2>.field:has(.refname),#dlgEdit .fields2>.field:has(.tagcats),#dlgEdit .fields2>.field:has([data-reid]){grid-column:1/-1}
-  #dlgEdit .field label{font-size:12px}
+  #dlgEdit .field label{font-size:12px;margin:4px 0 3px!important}
   #dlgEdit .field input,#dlgEdit .field select{font-size:14px;padding:6px 8px;min-height:36px}
   #dlgEdit .field.idf small,#dlgEdit .field.masterf small{font-size:10.5px;line-height:1.35}
   #dlgEdit .field.idf input,#dlgEdit .field.masterf .mval{min-height:32px;padding:5px 8px;font-size:13px}
