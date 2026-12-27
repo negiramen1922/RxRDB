@@ -3515,9 +3515,9 @@ function injectStyle() {
   #dlgEdit .edimgs{padding:8px 10px;gap:8px 10px;margin:6px 0 10px}
   #dlgEdit .edth img,#dlgEdit .edth .noimg{width:64px!important;height:64px!important}
   #dlgEdit .edfull img{height:64px!important;max-width:150px}
-  #dlgEdit .edimgbtns{gap:6px;justify-content:flex-start}
+  #dlgEdit .edimgbtns{gap:6px;justify-content:flex-start;flex-direction:row!important;max-width:none;align-items:center}
   #dlgEdit .edimgbtns>.btn,#dlgEdit .edimgbtns>label.btn{width:auto;flex:none;margin:0}
-  #dlgEdit .edimgbtns .btn{padding:6px 10px;font-size:12.5px}
+  #dlgEdit .edimgbtns .btn{padding:6px 10px!important;font-size:12.5px!important;width:auto!important;min-height:0}
 }
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
