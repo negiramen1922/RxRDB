@@ -2488,8 +2488,8 @@ function renderTipsTab() {
   if (TP.d) { renderTipEditor(); return; }
   const cnt = s => TP.list.filter(x => s === "all" || (x.status || "edit") === s).length;
   const L = TP.list.filter(x => TP.f === "all" || (x.status || "edit") === TP.f).sort((a, b) => (b.t || 0) - (a.t || 0));
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>TIPS</small>Tips</h2><button class="btn primary" data-tpnew="1">＋ 新しい記事</button></div>
-  <p class="hint" style="margin:-6px 0 10px">公開中の記事だけが公開サイトの「Tips」に出ます（数分で反映）。書いた人は運営だけが見られます（公開サイトには出しません）。</p>
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>TIPS</small>Tips</h2><span style="flex:1"></span><button class="btn primary edadd" data-tpnew="1">＋ 新しい記事</button></div>
+  <p class="hint fbhint">公開中の記事だけ公開サイトに出ます（数分で反映）。書いた人は運営だけが見られます。</p>
   <div class="seg tpseg"><button data-tpf="all" aria-pressed="${TP.f === "all"}">すべて ${cnt("all")}</button>${TIPST.map(([k, l]) => `<button data-tpf="${k}" aria-pressed="${TP.f === k}">${l} ${cnt(k)}</button>`).join("")}</div>
   <div class="tplist">${L.map(x => `<button class="tprow" data-tpopen="${esc(x.id)}"><span class="tpst st-${esc(x.status || "edit")}">${tipStName(x.status)}</span><span class="tpt"><b>${esc(x.title || "（題名なし）")}</b><small>${(x.tags || []).map(g => "#" + esc(g)).join(" ")}</small></span><span class="tpw"><small>書いた人 ${esc(shortName(x.by))}${x.eb && x.eb !== x.by ? `・最後に直した人 ${esc(shortName(x.eb))}` : ""}</small><small>${fmtTime(x.t)} 更新</small></span></button>`).join("") || `<div class="empty"><h2>記事はまだありません</h2></div>`}</div>`;
 }
@@ -2505,7 +2505,7 @@ function renderTipEditor() {
     <label class="tpl tpwide">タグ <input id="tpTags" maxlength="200" value="${esc(d.tags)}" placeholder="例：#初心者 #育成（# を付けて、空白で区切る。本文に書いた #タグ も付きます）"></label>
     <div class="tptools">${TPTOOLS.map(([k, l]) => `<button class="btn small" data-tptool="${k}" type="button">${l}</button>`).join("")}<input type="file" id="tpFile" accept="image/*" hidden>${TP.up ? `<span class="count">${esc(TP.up)}</span>` : ""}</div>${TP.emb ? tipEmbPanel() : ""}
     <div class="tpcols"><textarea id="tpBody" placeholder="本文。上のボタンで見出し・太字・リンク・画像などを入れられます。&#10;&#10;## 見出し&#10;**太字**&#10;[リンクの文字](https://…)&#10;- 箇条書き">${esc(d.body)}</textarea><div class="tipbody docsec tpprev" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">ここにプレビューが出ます</p>'}</div></div>
-    <div class="row2" style="margin-top:10px">${TP.id ? (TP.confirmDel ? `<span class="danger-q">この記事を削除しますか？</span><button class="btn small danger" data-tpdelyes="1">削除する</button><button class="btn small" data-tpdelno="1">やめる</button>` : `<button class="btn small" data-tpdel="1">削除</button>`) : ""}<span style="flex:1"></span>${TP.id ? `<a class="btn small" href="./?tip=${encodeURIComponent(TP.id)}" target="_blank" rel="noopener">公開サイトで見る</a>` : ""}<button class="btn primary" data-tpsave="1" ${TP.busy ? "disabled" : ""}>${TP.busy ? "保存中…" : "保存"}</button></div>
+    <div class="row2 tpfoot">${TP.id ? (TP.confirmDel ? `<span class="danger-q">この記事を削除しますか？</span><button class="btn small danger" data-tpdelyes="1">削除する</button><button class="btn small" data-tpdelno="1">やめる</button>` : `<button class="edlink2 red" data-tpdel="1">削除</button>`) : ""}<span style="flex:1"></span>${TP.id ? `<a class="edlink2" href="./?tip=${encodeURIComponent(TP.id)}" target="_blank" rel="noopener">公開サイトで見る</a>` : ""}<button class="btn primary" data-tpsave="1" ${TP.busy ? "disabled" : ""}>${TP.busy ? "保存中…" : "保存"}</button></div>
   </section>`;
   const ta = document.getElementById("tpBody"), pv = document.getElementById("tpPrev");
   const touch = () => { TP.dirty = true; };
@@ -2671,12 +2671,11 @@ const FSTAT = { new: "未対応", doing: "対応中", done: "対応済み", hold
 function renderFb() {
   const list = FEEDBACK.filter(f => FB.st === "all" ? true : FB.st === "open" ? (f.status === "new" || f.status === "doing") : f.status === FB.st);
   const c = s => FEEDBACK.filter(f => f.status === s).length;
-  let h = userBar() + `<div class="toolbar"><h2><small>FEEDBACK</small>不具合・ご要望</h2><div class="seg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div>`;
-  h += `<p class="hint" style="margin:-4px 0 12px">サイト下の「不具合・ご要望を送る」から届いた内容です（最新200件）。</p>`;
-  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span>${f.page ? `<span class="count">${esc(f.page)}</span>` : ""}<span style="flex:1"></span>
-    <select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></header>
+  let h = userBar() + `<div class="edlhead"><h2><small>FEEDBACK</small>不具合・ご要望</h2><span style="flex:1"></span><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div><div class="seg fbseg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div>`;
+  h += `<p class="hint fbhint">公開サイトの「不具合・ご要望を送る」から届いたもの（最新200件）</p>`;
+  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span></header>
     ${longText(f.text, "fb:" + f.id)}${f.contact ? `<p class="count">連絡先：${esc(f.contact)}</p>` : ""}${f.note ? `<p class="count">メモ：${esc(f.note)}${f.noteBy ? `（${esc(shortName(f.noteBy))}）` : ""}</p>` : ""}
-    <footer><small class="count ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</small><span style="flex:1"></span><button class="btn small" data-fbnote="${esc(f.id)}">メモ</button>${FB.confirm === f.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-fbdelyes="${esc(f.id)}">削除</button><button class="btn small" data-fbdelno="1">やめる</button>` : `<button class="btn small" data-fbdel="${esc(f.id)}">削除</button>`}</footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
+    <small class="count fbmeta">${f.page ? `ページ ${esc(f.page)}・` : ""}<span class="ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</span></small><footer><select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select><span style="flex:1"></span><button class="edlink2" data-fbnote="${esc(f.id)}">メモ</button>${FB.confirm === f.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-fbdelyes="${esc(f.id)}">削除</button><button class="btn small" data-fbdelno="1">やめる</button>` : `<button class="edlink2 red" data-fbdel="${esc(f.id)}">削除</button>`}</footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
   AM.innerHTML = h;
   AM.querySelectorAll("[data-fbset]").forEach(s => s.addEventListener("change", async () => {
     try { await F.updateDoc(F.doc(F.db, "feedback", s.dataset.fbset), { status: s.value, by: meId(), t: now() }); toast(`「${FSTAT[s.value]}」にしました`); } catch (e) { toast(fbErr(e)); }
@@ -3518,6 +3517,31 @@ function injectStyle() {
   #dlgEdit .edimgbtns{gap:6px;justify-content:flex-start;flex-direction:row!important;max-width:none;align-items:center}
   #dlgEdit .edimgbtns>.btn,#dlgEdit .edimgbtns>label.btn{width:auto;flex:none;margin:0}
   #dlgEdit .edimgbtns .btn{padding:6px 10px!important;font-size:12.5px!important;width:auto!important;min-height:0}
+}
+/* ご意見・Tips（UI 見直し 2026-12）：題名とボタンを1行、絞り込みは等分のボタン、説明は1行、削除・メモは小さい文字、Tips の保存は下に固定 */
+.fbhint{color:#14294f!important;font-size:12.5px;margin:0 0 10px!important}
+.edlink2{white-space:nowrap;background:none;border:0;padding:4px 2px;font-size:13px;font-weight:700;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
+.edlink2.red{color:var(--bad)}
+.fbmeta{font-size:11.5px}
+.fbcard footer select{font-size:13px;padding:5px 8px}
+.tpfoot{flex-wrap:nowrap!important;gap:12px;position:sticky;bottom:0;z-index:5;background:#fff;margin:12px -14px -14px!important;padding:10px 14px;box-shadow:0 -6px 14px rgba(20,41,79,.10);align-items:center}
+.tpfoot .btn.primary{min-width:110px;justify-content:center}
+@media (max-width:720px){
+  .seg.fbseg,.seg.tpseg{display:grid!important;gap:6px;margin-bottom:10px}
+  .seg.fbseg{grid-template-columns:repeat(3,1fr)}
+  .seg.tpseg{grid-template-columns:repeat(5,1fr)}
+  .seg.fbseg>button,.seg.tpseg>button{margin:0;padding:7px 2px;font-size:12px;white-space:nowrap;text-align:center;justify-content:center}
+  .seg.tpseg>button{font-size:11px}
+  .fblist{gap:8px}
+  .fbcard{padding:10px 12px;gap:5px}
+  .tplist{gap:6px!important}
+  .tprow{padding:9px 10px!important;row-gap:4px!important}
+  .tprow .tpw{grid-column:2}
+  .tprow .tpw small{font-size:11px}
+  .tptools{display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px}
+  .tptools>.btn{margin:0;padding:6px 2px!important;font-size:12px!important;justify-content:center;text-align:center}
+  #tpBody{min-height:220px;height:220px}
+  .tped{padding-bottom:14px}
 }
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
