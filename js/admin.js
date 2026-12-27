@@ -1347,7 +1347,7 @@ function fieldHtml(name, type, i, both) {
   const ph = PH[name] ? ` placeholder="${esc(PH[name])}"` : "";
   if (type === "id") {
     cls += " idf";
-    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1">${ED.k === "chars" && !ED.isNew && v ? `<button class="btn small" data-a="reid" data-reid="${esc(ED.id)}" type="button">IDを付け替える</button>` : ""}<small class="count">${IDT[ED.k] ? (v ? "画像・ほかのデータとのつながりに使うため固定です（名前を直しても変わりません）" : "保存すると今の名前から自動で付きます") : ED.isNew ? "キャラとスタイルから自動で付きます" : "Tier配置・画像の紐付けに使うため固定です"}</small>`;
+    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1">${ED.k === "chars" && !ED.isNew && v ? `<button class="btn small" data-a="reid" data-reid="${esc(ED.id)}" type="button">IDを付け替える</button>` : ""}<small class="count">${IDT[ED.k] ? (v ? "固定" : "自動で付きます") : ED.isNew ? "自動で付きます" : "固定"}</small>`;
   } else if (type === "hide") {
     return "";
   } else if (type === "floor") {
@@ -1370,7 +1370,7 @@ function fieldHtml(name, type, i, both) {
     cls += " long"; inner = teamField(v);
   } else if (type === "auto") {
     cls += " idf";
-    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1"><small class="count">${ED.isNew ? (name === "No" ? "連番で自動で付きます" : "キャラとスタイルから自動で付きます") : "自動で付いた値です（編集できません）"}</small>`;
+    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1"><small class="count">${ED.isNew ? "自動で付きます" : "自動"}</small>`;
   } else if (type === "people") {
     inner = selectHtml(id, name, rowsOf("people").filter(c => c["名前"]).map(c => [idOf("people", c), c["名前"]]), knId(v), "（キャラクターを選択）");
   } else if (type === "style") {
