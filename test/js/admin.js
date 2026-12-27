@@ -809,7 +809,7 @@ function renderEdit(soft) {
     return;
   }
   document.getElementById("main").innerHTML = "";   // 同じ id の検索欄が重ならないように
-  AM.innerHTML = userBar() + `<div id="adstatus">${statusBar()}</div><div class="toolbar edtool">${seg}</div><div class="edhead"><h2><small>${EDEN[k] || ""}</small>${TLABEL[k]}</h2><span style="flex:1"></span><span id="edtools">${edToolsHtml(k)}</span>${k === "options" ? "" : `<button class="btn primary edadd" data-ed="new">＋ 追加</button>`}</div><div id="edpres">${presHtml()}</div><div id="ghnew">${ghNewHtml(k)}</div><div id="admlist" class="admlist">${custom ? customList(k) : ""}</div>`;
+  AM.innerHTML = userBar() + `<div id="adstatus">${statusBar()}</div><div class="toolbar edtool">${seg}</div><div class="edlhead"><h2><small>${EDEN[k] || ""}</small>${TLABEL[k]}</h2><span style="flex:1"></span><span id="edtools">${edToolsHtml(k)}</span>${k === "options" ? "" : `<button class="btn primary edadd" data-ed="new">＋ 追加</button>`}</div><div id="edpres">${presHtml()}</div><div id="ghnew">${ghNewHtml(k)}</div><div id="admlist" class="admlist">${custom ? customList(k) : ""}</div>`;
   if (custom) { R.setMain(null); bindCustomList(); }
   else { R.setMain(document.getElementById("admlist"), () => { if (S.tab === "edit") R.renderList(ED.k); }); R.renderList(k); }
   if (DLG && DLG.open) refreshForm();
@@ -1347,7 +1347,7 @@ function fieldHtml(name, type, i, both) {
   const ph = PH[name] ? ` placeholder="${esc(PH[name])}"` : "";
   if (type === "id") {
     cls += " idf";
-    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1">${ED.k === "chars" && !ED.isNew && v ? `<button class="btn small" data-a="reid" data-reid="${esc(ED.id)}" type="button">IDを付け替える</button>` : ""}<small class="count">${IDT[ED.k] ? (v ? "画像・ほかのデータとのつながりに使うため固定です（名前を直しても変わりません）" : "保存すると今の名前から自動で付きます") : ED.isNew ? "キャラとスタイルから自動で付きます" : "Tier配置・画像の紐付けに使うため固定です"}</small>`;
+    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1">${ED.k === "chars" && !ED.isNew && v ? `<button class="btn small" data-a="reid" data-reid="${esc(ED.id)}" type="button">IDを付け替える</button>` : ""}<small class="count">${IDT[ED.k] ? (v ? "固定" : "自動で付きます") : ED.isNew ? "自動で付きます" : "固定"}</small>`;
   } else if (type === "hide") {
     return "";
   } else if (type === "floor") {
@@ -1370,7 +1370,7 @@ function fieldHtml(name, type, i, both) {
     cls += " long"; inner = teamField(v);
   } else if (type === "auto") {
     cls += " idf";
-    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1"><small class="count">${ED.isNew ? (name === "No" ? "連番で自動で付きます" : "キャラとスタイルから自動で付きます") : "自動で付いた値です（編集できません）"}</small>`;
+    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1"><small class="count">${ED.isNew ? "自動で付きます" : "自動"}</small>`;
   } else if (type === "people") {
     inner = selectHtml(id, name, rowsOf("people").filter(c => c["名前"]).map(c => [idOf("people", c), c["名前"]]), knId(v), "（キャラクターを選択）");
   } else if (type === "style") {
@@ -3471,12 +3471,12 @@ function injectStyle() {
 .ptags span{display:inline-flex;align-items:center;gap:3px}
 .ptags .miss{color:var(--bad)}
 /* データ編集の一覧（UI 見直し 2026-12）：表の名前と「＋ 追加」を1行に。一覧の中の題名は出さない。説明は紺 */
-.edhead{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:nowrap}
-.edhead h2{margin:0;font-weight:900;font-size:24px;line-height:1.1;display:inline-flex;flex-direction:column;transform:skewX(-8deg);color:var(--ink);white-space:nowrap}
-.edhead h2 small{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.3em;color:var(--accent)}
-.edhead #edtools{min-width:0}
-.edhead .edadd{padding:8px 16px;font-size:14px;white-space:nowrap}
-.edhead .edmore>summary{padding:8px 12px;font-size:13px}
+.edlhead{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:nowrap}
+.edlhead h2{margin:0;font-weight:900;font-size:24px;line-height:1.1;display:inline-flex;flex-direction:column;transform:skewX(-8deg);color:var(--ink);white-space:nowrap}
+.edlhead h2 small{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.3em;color:var(--accent)}
+.edlhead #edtools{min-width:0}
+.edlhead .edadd{padding:8px 16px;font-size:14px;white-space:nowrap}
+.edlhead .edmore>summary{padding:8px 12px;font-size:13px}
 #admlist>.toolbar>h2,#admlist .toolbar:first-child>h2{display:none}
 #admlist>.toolbar{margin-top:0}
 #admlist>.toolbar>.count{color:#14294f;font-weight:700}
@@ -3495,6 +3495,29 @@ function injectStyle() {
   .pgrid{gap:8px}
   .pcard{padding:8px;gap:10px}
   .pinfo b{font-size:15px}
+}
+/* 編集画面のスマホ（UI 見直し 2026-12）：横いっぱい・余白を詰める・短い欄は2列・自動の値は小さく */
+@media (max-width:720px){
+  #dlgEdit{width:calc(100% - 10px)!important;max-width:none}
+  #dlgEdit .dlg{padding:14px 12px 0}
+  #dlgEdit .formfoot{margin:12px -12px -14px;padding:10px 12px 12px}
+  #dlgEdit .edhead{margin:0 44px 8px 0}
+  #dlgEdit .fgroup{padding:0 10px 12px;margin:0 0 10px}
+  #dlgEdit .fgh{margin:0 -10px 8px!important}
+  #dlgEdit .fgnote{font-size:12px;line-height:1.5;margin:0 0 8px}
+  #dlgEdit .fields2,#dlgEdit .fields2.numgrid{grid-template-columns:1fr 1fr;gap:6px 10px}
+  #dlgEdit .fields2>.field{min-width:0}
+  #dlgEdit .fields2>.field.long,#dlgEdit .fields2>.field:has(textarea),#dlgEdit .fields2>.field:has(.refname),#dlgEdit .fields2>.field:has(.tagcats),#dlgEdit .fields2>.field:has([data-reid]){grid-column:1/-1}
+  #dlgEdit .field label{font-size:12px;margin:4px 0 3px!important}
+  #dlgEdit .field input,#dlgEdit .field select{font-size:14px;padding:6px 8px;min-height:36px}
+  #dlgEdit .field.idf small,#dlgEdit .field.masterf small{font-size:10.5px;line-height:1.35}
+  #dlgEdit .field.idf input,#dlgEdit .field.masterf .mval{min-height:32px;padding:5px 8px;font-size:13px}
+  #dlgEdit .edimgs{padding:8px 10px;gap:8px 10px;margin:6px 0 10px}
+  #dlgEdit .edth img,#dlgEdit .edth .noimg{width:64px!important;height:64px!important}
+  #dlgEdit .edfull img{height:64px!important;max-width:150px}
+  #dlgEdit .edimgbtns{gap:6px;justify-content:flex-start;flex-direction:row!important;max-width:none;align-items:center}
+  #dlgEdit .edimgbtns>.btn,#dlgEdit .edimgbtns>label.btn{width:auto;flex:none;margin:0}
+  #dlgEdit .edimgbtns .btn{padding:6px 10px!important;font-size:12.5px!important;width:auto!important;min-height:0}
 }
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
