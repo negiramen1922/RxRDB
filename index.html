@@ -1600,7 +1600,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 /* サイト設定：アクセス解析のIDを入れると有効になります */
 /* authX: X（Twitter）ログインのボタンを出す（Firebase コンソールで X を有効にしてから true に） */
 /* ver：サイトのバージョン（大きな節目＝1.1.000→1.2.000、main に入れる細かい調整＝1.1.001→1.1.002。中身は data/updates.json） */
-window.SITE={ver:"1.2.000",hideSeal:true,authX:false,cfBeacon:"",ga:"G-ZLFG00YE2J",firebase:{apiKey:"AIzaSyCYj4L5oskCq3mOM3vuRJoSzaC8n1at0dM",projectId:"my-log-vh3o3b"},
+window.SITE={ver:"1.2.001",hideSeal:true,authX:false,cfBeacon:"",ga:"G-ZLFG00YE2J",firebase:{apiKey:"AIzaSyCYj4L5oskCq3mOM3vuRJoSzaC8n1at0dM",projectId:"my-log-vh3o3b"},
   /* 記録の引き継ぎ（旧アドレス negiramen1922.github.io/RxRDB → 新しいドメイン）。hosts で開いた端末に記録が無ければ、一度だけ from（旧アドレスと同じオリジンに置いた引き継ぎページ）へ飛んで記録を持ち帰る。from を空にすると止まる */
   move:{from:"https://negiramen1922.github.io/rxr-move/",hosts:["rxrwiki.com","www.rxrwiki.com"],until:"2027-06-30"}};
 </script>
@@ -3905,7 +3905,9 @@ async function loadSite(){
   }).concat([
     part("crops").then(v=>{crops=v;}).catch(()=>{}),
     part("options").then(setOptions).catch(()=>{}),
-    part("news").catch(()=>get("data/news.json")).then(v=>{NEWS=Array.isArray(v)?v:[];}).catch(()=>{NEWS=[];}),
+    part("news").catch(()=>get("data/news.json")).then(v=>{NEWSRAW=Array.isArray(v)?v:[];NEWS=newsMerge(NEWSRAW);}).catch(()=>{NEWSRAW=[];NEWS=newsMerge([]);}),
+    /* Claude が GitHub に置くお知らせ（data/news-git.json）。管理画面のお知らせと合わせて出す（同じ id は管理画面の方が優先） */
+    get("data/news-git.json").then(v=>{NEWSGIT=Array.isArray(v)?v:[];NEWS=newsMerge(NEWSRAW);}).catch(()=>{}),
     part("guide").catch(()=>get("data/guide.json")).then(v=>{setDocs(v);}).catch(()=>{}),
     part("tips").then(v=>{setTips(v);}).catch(()=>{}),
     TESTER?part("testlist").catch(()=>get("data/testlist.json")).then(v=>{TESTLIST=v;}).catch(()=>{}):null,
@@ -4459,7 +4461,9 @@ addEventListener("popstate",()=>{if(MODE==="admin"||!SITE_LOADED)return;if(IGNOR
 }catch(e){}finally{URLPOP=false;seoMeta(urlState());}});
 
 /* ================= お知らせ ================= */
-let NEWS=[];
+let NEWS=[],NEWSRAW=[],NEWSGIT=[];
+/* 管理画面のお知らせ（public/news）＋ GitHub の data/news-git.json。同じ id は管理画面の方。hide:true は消したもの */
+function newsMerge(a){a=Array.isArray(a)?a:[];const ids=new Set(a.map(n=>n&&n.id));return a.concat(NEWSGIT.filter(n=>n&&n.id&&!ids.has(n.id))).filter(n=>n&&!n.hide);}
 const NCAT={info:"お知らせ",update:"アップデート",important:"重要"};
 function newsSorted(list){return (list||NEWS).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||String(b.date||"").localeCompare(String(a.date||""))||(b.at||0)-(a.at||0));}
 function newsSeen(){try{return +localStorage.getItem("rxr-news-seen")||0;}catch(e){return 0;}}
@@ -4551,7 +4555,7 @@ window.RXR={
   setTierCtx(c){TIER_CTX=c==="seal"||c==="all"?c:"babel";sel=null;},get TIER_CTX(){return TIER_CTX;},get SEALS(){return SEALS;},setCurSeal(k){S.curSeal=k;},setCurFloor(k){const f=FLOORS.find(x=>x.key===k&&!x.seal);if(f){S.curType=f.type;S.curFloor=k;}},
   setTierEdit(on,hook){TIER_EDIT=!!on;TIER_HOOK=hook||null;sel=null;renderActionBar();},renderTier(){renderTier();renderActionBar();},
   get curFloor(){return curFloor();},
-  get DOCS(){return DOCS;},setDocs,docHtml,setTips,mdHtml,txtHtml,mdPlain,tagsIn,TIPIMG,embCands,EMBT,get NEWS(){return NEWS;},setNews(v){NEWS=Array.isArray(v)?v:[];renderNewsBadge();},newsItemHtml,newsSorted,NCAT,
+  get DOCS(){return DOCS;},setDocs,docHtml,setTips,mdHtml,txtHtml,mdPlain,tagsIn,TIPIMG,embCands,EMBT,get NEWS(){return NEWS;},get NEWSGIT(){return NEWSGIT;},setNews(v){NEWSRAW=Array.isArray(v)?v:[];NEWS=newsMerge(NEWSRAW);renderNewsBadge();},newsItemHtml,newsSorted,NCAT,
   setOptions,
   liveInput,
   jstDay,get SITE_LOADED(){return SITE_LOADED;},ownEncode,ownDecode,sownDecode,lbLabel,
