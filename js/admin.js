@@ -2504,7 +2504,7 @@ function renderTipEditor() {
   const prev = () => `<article class="tpnote tpnprev"><h1 class="tpnpt">${esc(d.title) || '<span class="count">（題名なし）</span>'}</h1>${tipTagsOf(d.tags, d.body).length ? `<p class="tpnptags">${tipTagsOf(d.tags, d.body).map(g => "#" + esc(g)).join(" ")}</p>` : ""}<div class="tipbody" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">本文がまだありません</p>'}</div></article>`;
   AM.innerHTML = userBar() + `<div class="tpntop"><button class="tpnback" data-tpback="1">‹ Tips 一覧</button><span style="flex:1"></span>
     <label class="tpnst st-${esc(d.status)}"><select id="tpSt" aria-label="状態">${TIPST.map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-    ${wide ? "" : `<div class="seg tpnmode"><button data-tppv="0" aria-pressed="${!TP.pv}">書く</button><button data-tppv="1" aria-pressed="${!!TP.pv}">プレビュー</button></div>`}</div>
+    ${wide ? "" : `<button class="btn tpnmode" data-tppv="${TP.pv ? 0 : 1}">${TP.pv ? "編集" : "プレビュー"}</button>`}</div>
   <div class="tpnwrap${wide ? " tpnwide" : ""}">
     ${!wide && TP.pv ? prev() : `<article class="tpnote">
       <textarea id="tpTitle" class="tpnt" rows="1" maxlength="80" placeholder="記事タイトル">${esc(d.title)}</textarea>
@@ -2604,7 +2604,7 @@ async function tipsAction(ds) {
   if (ds.tptool) { tipTool(ds.tptool); return; }
   if (ds.tpins) { const ta = document.getElementById("tpBody"); TP.sel = ta ? ta.selectionStart : null; TP.ins = true; renderTipEditor(); if (TP.sel != null) { const t2 = document.getElementById("tpBody"); if (t2) t2.setSelectionRange(TP.sel, TP.sel); } return; }
   if (ds.tpinsx) { TP.ins = false; renderTipEditor(); return; }
-  if (ds.tppv !== undefined) { TP.pv = ds.tppv === "1"; TP.ins = false; renderTipEditor(); scrollTo(0, 0); return; }
+  if (ds.tppv !== undefined) { TP.pv = ds.tppv === "1"; TP.ins = false; TP.jump = true; renderTipEditor(); return; }
   if (ds.tpembt) { const inl = document.getElementById("tpEmbIn"); TP.emb.t = ds.tpembt; TP.emb.q = ""; TP.emb.inline = !!(inl && inl.checked); renderTipEditor(); return; }
   if (ds.tpembx) { TP.emb = null; renderTipEditor(); return; }
   if (ds.tpembv !== undefined) { tipEmbPick(ds.tpembv); return; }
@@ -3550,7 +3550,7 @@ function injectStyle() {
 .tpnst{position:relative;display:inline-flex}.tpnst select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 24px 5px 11px;font-size:13px;font-weight:800;color:#fff;background:#6b7a90 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;cursor:pointer}
 .tpnst.st-edit select{background-color:#2f7de1}.tpnst.st-review select{background-color:#e08a00}.tpnst.st-pub select{background-color:#1f9d55}
 .tpnst select option{color:#14294f;background:#fff}
-.tpnmode{margin:0}.tpnmode>button{padding:5px 9px;font-size:12.5px}
+.tpnmode{margin:0;padding:6px 12px;font-size:13px;min-width:92px;justify-content:center}
 .tpnwrap{padding-bottom:58px}.tpnwrap.tpnwide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .tpnote{background:#fff;padding:12px 14px 10px;box-shadow:0 4px 18px rgba(20,41,79,.10);display:flex;flex-direction:column;gap:6px}
 .tpnwide .tpnote{padding:24px 32px 16px}
