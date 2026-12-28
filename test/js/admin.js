@@ -2488,49 +2488,67 @@ function renderTipsTab() {
   if (TP.d) { renderTipEditor(); return; }
   const cnt = s => TP.list.filter(x => s === "all" || (x.status || "edit") === s).length;
   const L = TP.list.filter(x => TP.f === "all" || (x.status || "edit") === TP.f).sort((a, b) => (b.t || 0) - (a.t || 0));
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>TIPS</small>Tips</h2><button class="btn primary" data-tpnew="1">＋ 新しい記事</button></div>
-  <p class="hint" style="margin:-6px 0 10px">公開中の記事だけが公開サイトの「Tips」に出ます（数分で反映）。書いた人は運営だけが見られます（公開サイトには出しません）。</p>
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>TIPS</small>Tips</h2><span style="flex:1"></span><button class="btn primary edadd" data-tpnew="1">＋ 新しい記事</button></div>
+  <p class="hint fbhint">公開中の記事だけ公開サイトに出ます（数分で反映）。書いた人は運営だけが見られます。</p>
   <div class="seg tpseg"><button data-tpf="all" aria-pressed="${TP.f === "all"}">すべて ${cnt("all")}</button>${TIPST.map(([k, l]) => `<button data-tpf="${k}" aria-pressed="${TP.f === k}">${l} ${cnt(k)}</button>`).join("")}</div>
   <div class="tplist">${L.map(x => `<button class="tprow" data-tpopen="${esc(x.id)}"><span class="tpst st-${esc(x.status || "edit")}">${tipStName(x.status)}</span><span class="tpt"><b>${esc(x.title || "（題名なし）")}</b><small>${(x.tags || []).map(g => "#" + esc(g)).join(" ")}</small></span><span class="tpw"><small>書いた人 ${esc(shortName(x.by))}${x.eb && x.eb !== x.by ? `・最後に直した人 ${esc(shortName(x.eb))}` : ""}</small><small>${fmtTime(x.t)} 更新</small></span></button>`).join("") || `<div class="empty"><h2>記事はまだありません</h2></div>`}</div>`;
 }
 function tipMetaRefresh() { const el = document.getElementById("tpmeta"); if (el) el.innerHTML = tipMetaHtml(); }
 function tipMetaHtml() { const o = TP.id && TP.list.find(x => x.id === TP.id); if (!o) return "新しい記事（まだ保存していません）"; return `書いた人 <b>${esc(shortName(o.by))}</b>${o.eb && o.eb !== o.by ? `・最後に直した人 ${esc(shortName(o.eb))}` : ""}・作成 ${fmtTime(o.at)}・更新 ${fmtTime(o.t)}${o.pubAt ? `・公開 ${fmtTime(o.pubAt)}` : ""}`; }
-const TPTOOLS = [["h2", "見出し"], ["h3", "小見出し"], ["b", "太字"], ["link", "リンク"], ["img", "画像"], ["emb", "wiki内の情報"], ["ul", "箇条書き"], ["ol", "番号"], ["q", "引用"], ["hr", "区切り線"], ["tag", "#タグ"]];
+const TPTOOLS = [["h2", "見出し"], ["h3", "小見出し"], ["b", "太字"], ["emb", "wiki内の情報"], ["link", "リンク"], ["img", "画像"], ["ul", "箇条書き"], ["ol", "番号"], ["q", "引用"], ["hr", "区切り線"], ["tag", "#タグ"]];
+// Tips の編集（UI 見直し 2026-12・note 風）：白い1枚に大きな題名・タグ・本文（枠なしで伸びる）。書式は下に固定の帯（＋入れる・見出し・太字・画像・保存）、ほかは「＋」で下から出る一覧。スマホは「書く／プレビュー」の切り替え、PC は右にプレビュー
+const TPI = { plus: '<path d="M12 5v14M5 12h14"/>', h2: '<path d="M5 5v14M14 5v14M5 12h9"/><path d="M17.5 12.5c.5-1 1.4-1.5 2.3-1.3.9.2 1.4 1 1.2 1.9-.2.9-3.5 3.4-3.5 4.9h3.6"/>', h3: '<path d="M6 7v10M13 7v10M6 12h7"/><path d="M16.5 10.5h4l-2 2.5c1.3 0 2.2.8 2.2 2s-1 2-2.2 2c-.9 0-1.6-.4-2-1"/>', b: '<path d="M7 4.5h6a3.5 3.5 0 0 1 0 7H7zM7 11.5h7a4 4 0 0 1 0 8H7z"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', img: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/>', emb: '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><rect x="6.5" y="7.5" width="5" height="5"/><path d="M14 8.5h4M14 11.5h4M6.5 15.5h11"/>', ul: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/>', ol: '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 5l1.5-1v5M3.5 14c.3-.7 1-1 1.6-.9.7.1 1 .7.8 1.3-.2.7-2.4 2-2.4 3h2.8"/>', q: '<path d="M5 5v14"/><path d="M9 8h10M9 12h10M9 16h7"/>', hr: '<path d="M3 12h18"/><path d="M8 6h8M8 18h8" opacity=".35"/>', tag: '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>' };
+const tpIco = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TPI[k] || ""}</svg>`;
 function renderTipEditor() {
-  const d = TP.d;
-  AM.innerHTML = userBar() + `<div class="toolbar"><button class="btn small" data-tpback="1">← 一覧へ</button><h2 style="margin:0 8px"><small>TIPS</small>${TP.id ? "記事を編集" : "新しい記事"}</h2></div>
-  <section class="apanel tped">
-    <div class="tprow2"><label class="tpl">状態 <select id="tpSt">${TIPST.map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label><span class="count" id="tpmeta">${tipMetaHtml()}</span></div>
-    <label class="tpl tpwide">タイトル <input id="tpTitle" maxlength="80" value="${esc(d.title)}" placeholder="例：初心者がまず育てたいキャラ"></label>
-    <label class="tpl tpwide">タグ <input id="tpTags" maxlength="200" value="${esc(d.tags)}" placeholder="例：#初心者 #育成（# を付けて、空白で区切る。本文に書いた #タグ も付きます）"></label>
-    <div class="tptools">${TPTOOLS.map(([k, l]) => `<button class="btn small" data-tptool="${k}" type="button">${l}</button>`).join("")}<input type="file" id="tpFile" accept="image/*" hidden>${TP.up ? `<span class="count">${esc(TP.up)}</span>` : ""}</div>${TP.emb ? tipEmbPanel() : ""}
-    <div class="tpcols"><textarea id="tpBody" placeholder="本文。上のボタンで見出し・太字・リンク・画像などを入れられます。&#10;&#10;## 見出し&#10;**太字**&#10;[リンクの文字](https://…)&#10;- 箇条書き">${esc(d.body)}</textarea><div class="tipbody docsec tpprev" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">ここにプレビューが出ます</p>'}</div></div>
-    <div class="row2" style="margin-top:10px">${TP.id ? (TP.confirmDel ? `<span class="danger-q">この記事を削除しますか？</span><button class="btn small danger" data-tpdelyes="1">削除する</button><button class="btn small" data-tpdelno="1">やめる</button>` : `<button class="btn small" data-tpdel="1">削除</button>`) : ""}<span style="flex:1"></span>${TP.id ? `<a class="btn small" href="./?tip=${encodeURIComponent(TP.id)}" target="_blank" rel="noopener">公開サイトで見る</a>` : ""}<button class="btn primary" data-tpsave="1" ${TP.busy ? "disabled" : ""}>${TP.busy ? "保存中…" : "保存"}</button></div>
-  </section>`;
-  const ta = document.getElementById("tpBody"), pv = document.getElementById("tpPrev");
+  const d = TP.d, wide = matchMedia("(min-width:1000px)").matches;
+  const prev = () => `<article class="tpnote tpnprev"><h1 class="tpnpt">${esc(d.title) || '<span class="count">（題名なし）</span>'}</h1>${tipTagsOf(d.tags, d.body).length ? `<p class="tpnptags">${tipTagsOf(d.tags, d.body).map(g => "#" + esc(g)).join(" ")}</p>` : ""}<div class="tipbody" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">本文がまだありません</p>'}</div></article>`;
+  AM.innerHTML = userBar() + `<div class="tpntop"><button class="tpnback" data-tpback="1">‹ Tips 一覧</button><span style="flex:1"></span>
+    <label class="tpnst st-${esc(d.status)}"><select id="tpSt" aria-label="状態">${TIPST.map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    ${wide ? "" : `<button class="btn tpnmode" data-tppv="${TP.pv ? 0 : 1}">${TP.pv ? "編集" : "プレビュー"}</button>`}</div>
+  <div class="tpnwrap${wide ? " tpnwide" : ""}">
+    ${!wide && TP.pv ? prev() : `<article class="tpnote">
+      <textarea id="tpTitle" class="tpnt" rows="1" maxlength="80" placeholder="記事タイトル">${esc(d.title)}</textarea>
+      <input id="tpTags" class="tpntags" maxlength="200" value="${esc(d.tags)}" placeholder="#タグを追加（空白で区切る）">
+      <textarea id="tpBody" class="tpnb" placeholder="ここに本文を書きます。&#10;下の「＋」から 見出し・画像・キャラや階層のカード などを入れられます。">${esc(d.body)}</textarea>
+      ${TP.up ? `<p class="count tpnup">${esc(TP.up)}</p>` : ""}
+      <div class="tpnmeta"><span class="count" id="tpmeta">${tipMetaHtml()}</span>
+        <span class="tpnlinks">${TP.id ? `<a class="edlink2" href="./?tip=${encodeURIComponent(TP.id)}" target="_blank" rel="noopener">公開サイトで見る</a><button class="edlink2 red" data-tpdel="1">この記事を削除</button>` : ""}</span></div>
+    </article>`}
+    ${wide ? `<aside class="tpnside"><div class="tpnsideh">プレビュー</div>${prev()}</aside>` : ""}
+  </div>
+  <input type="file" id="tpFile" accept="image/*" hidden>
+  <div class="tpnbar">${!wide && TP.pv ? "" : `<button class="tpnb1 tpnplus" data-tpins="1" type="button">${tpIco("plus")}<small>入れる</small></button>${[["h2", "見出し"], ["b", "太字"], ["img", "画像"], ["emb", "wiki情報"]].map(([k, l]) => `<button class="tpnb1" data-tptool="${k}" type="button">${tpIco(k)}<small>${l}</small></button>`).join("")}`}<span style="flex:1"></span><button class="btn primary" data-tpsave="1" ${TP.busy ? "disabled" : ""}>${TP.busy ? "保存中…" : "保存"}</button></div>
+  ${TP.ins ? `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('.tpnx').click()"><div class="tpnshb"><div class="tpnshh"><b>入れる</b><button class="tpnx" data-tpinsx="1" aria-label="閉じる" type="button">✕</button></div><div class="tpngrid">${TPTOOLS.map(([k, l]) => `<button data-tptool="${k}" type="button">${tpIco(k)}<span>${l}</span></button>`).join("")}</div></div></div>` : ""}
+  ${TP.emb ? `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('.tpnx').click()"><div class="tpnshb tpnshemb">${tipEmbPanel()}</div></div>` : ""}
+  ${TP.confirmDel ? `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-tpdelno]').click()"><div class="tpncfb"><b>この記事を削除しますか？</b><p class="count">元に戻せません。公開中なら公開サイトからも消えます。</p><div class="tpncfr"><button class="btn" data-tpdelno="1">やめる</button><button class="btn danger" data-tpdelyes="1">削除する</button></div></div></div>` : ""}`;
+  const ta = document.getElementById("tpBody"), tt = document.getElementById("tpTitle");
+  const grow = el => { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
   const touch = () => { TP.dirty = true; };
-  ta.addEventListener("input", () => { TP.d.body = ta.value; touch(); clearTimeout(ta._t); ta._t = setTimeout(() => { pv.innerHTML = R.mdHtml(ta.value) || '<p class="count">ここにプレビューが出ます</p>'; }, 200); });
-  document.getElementById("tpTitle").addEventListener("input", e => { TP.d.title = e.target.value; touch(); });
-  document.getElementById("tpTags").addEventListener("input", e => { TP.d.tags = e.target.value; touch(); });
-  document.getElementById("tpSt").addEventListener("change", e => { TP.d.status = e.target.value; touch(); });
+  const pvUp = () => { const pv = document.getElementById("tpPrev"); if (pv) pv.innerHTML = R.mdHtml(TP.d.body) || '<p class="count">本文がまだありません</p>'; const t = document.querySelector(".tpnside .tpnpt"); if (t) t.textContent = TP.d.title || "（題名なし）"; };
+  if (ta) { grow(ta); ta.addEventListener("input", () => { TP.d.body = ta.value; touch(); grow(ta); clearTimeout(ta._t); ta._t = setTimeout(pvUp, 200); }); }
+  if (tt) { grow(tt); tt.addEventListener("input", () => { tt.value = tt.value.replace(/\n/g, ""); TP.d.title = tt.value; touch(); grow(tt); pvUp(); }); }
+  const tg = document.getElementById("tpTags"); if (tg) tg.addEventListener("input", e => { TP.d.tags = e.target.value; touch(); });
+  document.getElementById("tpSt").addEventListener("change", e => { TP.d.status = e.target.value; e.target.parentNode.className = "tpnst st-" + e.target.value; touch(); });
   document.getElementById("tpFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) tipUpload(f); });
-  const eq = document.getElementById("tpEmbQ"); if (eq) { eq.addEventListener("input", () => { TP.emb.q = eq.value; const l = document.getElementById("tpEmbL"); if (l) l.innerHTML = tipEmbList(); }); if (!TP.emb.q) eq.focus(); }
+  const eq = document.getElementById("tpEmbQ"); if (eq) { eq.addEventListener("input", () => { TP.emb.q = eq.value; const l = document.getElementById("tpEmbL"); if (l) l.innerHTML = tipEmbList(); }); }
+  if (TP.jump) { TP.jump = false; const go = () => { const t = document.querySelector(".tpntop"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(h => { const r = h.getBoundingClientRect(); if (getComputedStyle(h).position === "fixed" || getComputedStyle(h).position === "sticky") hb = Math.max(hb, r.bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }   // 開いたら題名の上まで送る（スマホは上のヘッダーが細くなって書く所が広くなる）
+  if (TP.caret != null && ta) { const c = TP.caret; TP.caret = null; ta.focus({ preventScroll: true }); ta.setSelectionRange(c, c); }
 }
 // wiki内の情報（キャラ・スクリプト・階層など）を選んで [[種類:ID]] を入れるパネル
 function tipEmbList() { const L = R.embCands(TP.emb.t, TP.emb.q); return L.slice(0, 80).map(x => `<button class="tpembc" data-tpembv="${esc(x.v)}" type="button">${x.img ? `<img src="${esc(x.img)}" alt="">` : `<span class="noth">${esc([...x.label][0] || "")}</span>`}<span><b>${esc(x.label)}</b><small>${esc(x.sub || "")}</small></span></button>`).join("") + (L.length > 80 ? `<p class="count">ほか ${L.length - 80}件（ことばで絞り込んでください）</p>` : "") || `<p class="count">見つかりません</p>`; }
-function tipEmbPanel() { const e = TP.emb; return `<div class="tpemb"><div class="tpembh"><b>wiki内の情報を入れる</b><span style="flex:1"></span><button class="btn small" data-tpembx="1" type="button">閉じる</button></div>
+function tipEmbPanel() { const e = TP.emb; return `<div class="tpemb"><div class="tpembh"><b>wiki内の情報を入れる</b><span style="flex:1"></span><button class="tpnx" data-tpembx="1" aria-label="閉じる" type="button">✕</button></div>
   <div class="seg tpembt">${Object.entries(R.EMBT).map(([k, l]) => `<button data-tpembt="${k}" aria-pressed="${e.t === k}" type="button">${l}</button>`).join("")}</div>
   <div class="tpembq"><input id="tpEmbQ" value="${esc(e.q)}" placeholder="名前でさがす"><label class="count"><input type="checkbox" id="tpEmbIn" ${e.inline ? "checked" : ""}> 文の中に小さく入れる（チェックなし＝カード）</label></div>
   <div class="tpembl" id="tpEmbL">${tipEmbList()}</div></div>`; }
 function tipEmbPick(v) { const e = TP.emb; const inl = document.getElementById("tpEmbIn"); e.inline = !!(inl && inl.checked);
   const body = TP.d.body, pos = Math.min(e.pos == null ? body.length : e.pos, body.length), code = `[[${e.t}:${v}]]`;
   const ins = e.inline ? code : `${pos && body[pos - 1] !== "\n" ? "\n" : ""}${code}\n`;
-  TP.d.body = body.slice(0, pos) + ins + body.slice(pos); TP.dirty = true; e.pos = pos + ins.length; TP.emb = null; renderTipEditor();
-  const ta = document.getElementById("tpBody"); if (ta) { ta.focus(); ta.setSelectionRange(pos + ins.length, pos + ins.length); } }
+  TP.d.body = body.slice(0, pos) + ins + body.slice(pos); TP.dirty = true; e.pos = pos + ins.length; TP.emb = null; TP.caret = pos + ins.length; renderTipEditor(); }
 // 本文の選んでいる所に書式を入れる
 function tipTool(k) {
+  if (TP.ins) { TP.ins = false; renderTipEditor(); }
   const ta = document.getElementById("tpBody"); if (!ta) return;
-  if (k === "emb") { TP.emb = TP.emb ? null : { t: "char", q: "", inline: false, pos: ta.selectionStart }; renderTipEditor(); return; }
+  if (k === "emb") { TP.emb = TP.emb ? null : { t: "char", q: "", inline: false, pos: TP.sel != null ? TP.sel : ta.selectionStart }; renderTipEditor(); return; }
   if (k === "img") { if (!GH) { toast("画像を入れるには GitHub 連携が必要です（オーナーが「画像」タブで登録）", 6000); return; } document.getElementById("tpFile").click(); return; }
   const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, sel = v.slice(a, b);
   const put = (txt, ca, cb) => { ta.setRangeText(txt, a, b, "end"); if (ca != null) ta.setSelectionRange(a + ca, a + cb); ta.focus(); ta.dispatchEvent(new Event("input")); };
@@ -2552,7 +2570,7 @@ async function tipUpload(file) {
     await gh(`/contents/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", body: JSON.stringify({ message: `Tips の画像を追加：${TP.d.title || "（題名なし）"}\n\n管理画面から ${meName()}`, content: await b64(blob), branch: GH.branch || "main" }) });
     R.TIPIMG[path] = URL.createObjectURL(blob);
     const v = TP.d.body, ins = `${pos && v[pos - 1] !== "\n" ? "\n" : ""}![](${path})\n`;
-    TP.d.body = v.slice(0, pos) + ins + v.slice(pos); TP.dirty = true; TP.up = ""; renderTipEditor(); toast("画像を入れました（公開サイトには数分で出ます）。説明を [] の中に書けます");
+    TP.d.body = v.slice(0, pos) + ins + v.slice(pos); TP.dirty = true; TP.up = ""; TP.caret = pos + ins.length; renderTipEditor(); toast("画像を入れました（公開サイトには数分で出ます）。説明を [] の中に書けます");
   } catch (e) { TP.up = ""; renderTipEditor(); toast("画像をアップロードできませんでした：" + (e && e.status ? ghErr(e) : (e && e.message) || e), 7000); }
 }
 // 公開中の記事を public/tips に出し直す
@@ -2580,10 +2598,13 @@ async function tipSave() {
 }
 async function tipsAction(ds) {
   if (ds.tpf) { TP.f = ds.tpf; renderTipsTab(); return; }
-  if (ds.tpnew) { TP.id = null; TP.d = { title: "", body: "", tags: "", status: "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; renderTipsTab(); return; }
-  if (ds.tpopen) { const o = TP.list.find(x => x.id === ds.tpopen); if (!o) return; TP.id = o.id; TP.d = { title: o.title || "", body: o.body || "", tags: (o.tags || []).map(g => "#" + g).join(" "), status: o.status || "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; renderTipsTab(); return; }
+  if (ds.tpnew) { TP.id = null; TP.d = { title: "", body: "", tags: "", status: "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; TP.jump = true; renderTipsTab(); return; }
+  if (ds.tpopen) { const o = TP.list.find(x => x.id === ds.tpopen); if (!o) return; TP.id = o.id; TP.d = { title: o.title || "", body: o.body || "", tags: (o.tags || []).map(g => "#" + g).join(" "), status: o.status || "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; TP.jump = true; renderTipsTab(); return; }
   if (ds.tpback) { if (TP.dirty && !confirm("保存していない変更があります。一覧に戻りますか？")) return; TP.d = null; TP.id = null; TP.dirty = false; renderTipsTab(); return; }
   if (ds.tptool) { tipTool(ds.tptool); return; }
+  if (ds.tpins) { const ta = document.getElementById("tpBody"); TP.sel = ta ? ta.selectionStart : null; TP.ins = true; renderTipEditor(); if (TP.sel != null) { const t2 = document.getElementById("tpBody"); if (t2) t2.setSelectionRange(TP.sel, TP.sel); } return; }
+  if (ds.tpinsx) { TP.ins = false; renderTipEditor(); return; }
+  if (ds.tppv !== undefined) { TP.pv = ds.tppv === "1"; TP.ins = false; TP.jump = true; renderTipEditor(); return; }
   if (ds.tpembt) { const inl = document.getElementById("tpEmbIn"); TP.emb.t = ds.tpembt; TP.emb.q = ""; TP.emb.inline = !!(inl && inl.checked); renderTipEditor(); return; }
   if (ds.tpembx) { TP.emb = null; renderTipEditor(); return; }
   if (ds.tpembv !== undefined) { tipEmbPick(ds.tpembv); return; }
@@ -2671,12 +2692,11 @@ const FSTAT = { new: "未対応", doing: "対応中", done: "対応済み", hold
 function renderFb() {
   const list = FEEDBACK.filter(f => FB.st === "all" ? true : FB.st === "open" ? (f.status === "new" || f.status === "doing") : f.status === FB.st);
   const c = s => FEEDBACK.filter(f => f.status === s).length;
-  let h = userBar() + `<div class="toolbar"><h2><small>FEEDBACK</small>不具合・ご要望</h2><div class="seg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div>`;
-  h += `<p class="hint" style="margin:-4px 0 12px">サイト下の「不具合・ご要望を送る」から届いた内容です（最新200件）。</p>`;
-  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span>${f.page ? `<span class="count">${esc(f.page)}</span>` : ""}<span style="flex:1"></span>
-    <select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></header>
+  let h = userBar() + `<div class="edlhead"><h2><small>FEEDBACK</small>不具合・ご要望</h2><span style="flex:1"></span><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div><div class="seg fbseg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div>`;
+  h += `<p class="hint fbhint">公開サイトの「不具合・ご要望を送る」から届いたもの（最新200件）</p>`;
+  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span></header>
     ${longText(f.text, "fb:" + f.id)}${f.contact ? `<p class="count">連絡先：${esc(f.contact)}</p>` : ""}${f.note ? `<p class="count">メモ：${esc(f.note)}${f.noteBy ? `（${esc(shortName(f.noteBy))}）` : ""}</p>` : ""}
-    <footer><small class="count ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</small><span style="flex:1"></span><button class="btn small" data-fbnote="${esc(f.id)}">メモ</button>${FB.confirm === f.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-fbdelyes="${esc(f.id)}">削除</button><button class="btn small" data-fbdelno="1">やめる</button>` : `<button class="btn small" data-fbdel="${esc(f.id)}">削除</button>`}</footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
+    <small class="count fbmeta">${f.page ? `ページ ${esc(f.page)}・` : ""}<span class="ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</span></small><footer><select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select><span style="flex:1"></span><button class="edlink2" data-fbnote="${esc(f.id)}">メモ</button>${FB.confirm === f.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-fbdelyes="${esc(f.id)}">削除</button><button class="btn small" data-fbdelno="1">やめる</button>` : `<button class="edlink2 red" data-fbdel="${esc(f.id)}">削除</button>`}</footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
   AM.innerHTML = h;
   AM.querySelectorAll("[data-fbset]").forEach(s => s.addEventListener("change", async () => {
     try { await F.updateDoc(F.doc(F.db, "feedback", s.dataset.fbset), { status: s.value, by: meId(), t: now() }); toast(`「${FSTAT[s.value]}」にしました`); } catch (e) { toast(fbErr(e)); }
@@ -3073,7 +3093,7 @@ async function delMember(e) {
 /* ================= events ================= */
 AM.addEventListener("click", e => onAdminClick(e));
 function onAdminClick(e) {
-  const t = e.target.closest("[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
+  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
   if (!t) return; const ds = t.dataset;
   if (ds.a === "login") { login(); return; }
   if (ds.a === "logout") { clearPresence(); F.signOut(F.auth); return; }
@@ -3095,7 +3115,7 @@ function onAdminClick(e) {
   if (ds.a === "reid") { reIdChar(ds.reid); return; }
   if (ds.a === "fbcsv") { fbCsv(); return; }
   if (ds.tsv || ds.tsk || ds.tsdel || ds.tsdelyes || ds.tsdelno || ds.tse) { tsAction(ds, t); return; }
-  if (ds.tpembt || ds.tpembx || ds.tpembv !== undefined || ds.tpf || ds.tpnew || ds.tpopen || ds.tpback || ds.tptool || ds.tpsave || ds.tpdel || ds.tpdelno || ds.tpdelyes) { tipsAction(ds); return; }
+  if (ds.tpins || ds.tpinsx || ds.tppv !== undefined || ds.tpembt || ds.tpembx || ds.tpembv !== undefined || ds.tpf || ds.tpnew || ds.tpopen || ds.tpback || ds.tptool || ds.tpsave || ds.tpdel || ds.tpdelno || ds.tpdelyes) { tipsAction(ds); return; }
   if (ds.gd || ds.gdk || ds.gdmv || ds.gddel !== undefined || ds.gddelno || ds.gddelyes !== undefined) { gdAction(ds); return; }
   if (ds.adrow) { openEditor(ED.k, ds.adrow); return; }
   if (ds.teamedit || ds.teamfloor || ds.a === "teamadd") {
@@ -3518,6 +3538,60 @@ function injectStyle() {
   #dlgEdit .edimgbtns{gap:6px;justify-content:flex-start;flex-direction:row!important;max-width:none;align-items:center}
   #dlgEdit .edimgbtns>.btn,#dlgEdit .edimgbtns>label.btn{width:auto;flex:none;margin:0}
   #dlgEdit .edimgbtns .btn{padding:6px 10px!important;font-size:12.5px!important;width:auto!important;min-height:0}
+}
+/* ご意見・Tips（UI 見直し 2026-12）：題名とボタンを1行、絞り込みは等分のボタン、説明は1行、削除・メモは小さい文字、Tips の保存は下に固定 */
+.fbhint{color:#14294f!important;font-size:12.5px;margin:0 0 10px!important}
+.edlink2{white-space:nowrap;background:none;border:0;padding:4px 2px;font-size:13px;font-weight:700;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
+.edlink2.red{color:var(--bad)}
+.fbmeta{font-size:11.5px}
+.fbcard footer select{font-size:13px;padding:5px 8px}
+.tpntop{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.tpnback{background:#fff;border:0;padding:6px 12px;font-weight:800;font-size:14px;color:#14294f;cursor:pointer;box-shadow:0 2px 8px rgba(20,41,79,.12)}
+.tpnst{position:relative;display:inline-flex}.tpnst select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 24px 5px 11px;font-size:13px;font-weight:800;color:#fff;background:#6b7a90 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;cursor:pointer}
+.tpnst.st-edit select{background-color:#2f7de1}.tpnst.st-review select{background-color:#e08a00}.tpnst.st-pub select{background-color:#1f9d55}
+.tpnst select option{color:#14294f;background:#fff}
+.tpnmode{margin:0;padding:6px 12px;font-size:13px;min-width:92px;justify-content:center}
+.tpnwrap{padding-bottom:58px}.tpnwrap.tpnwide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tpnote{background:#fff;padding:12px 14px 10px;box-shadow:0 4px 18px rgba(20,41,79,.10);display:flex;flex-direction:column;gap:6px}
+.tpnwide .tpnote{padding:24px 32px 16px}
+.tpnote textarea,.tpnote input{border:0;outline:0;background:transparent;color:#14294f;font-family:inherit;width:100%;resize:none;padding:0;box-shadow:none}
+.tpnote .tpnt{font-size:20px;font-weight:900;line-height:1.4;overflow:hidden}
+.tpnote .tpntags{font-size:13px;color:var(--accent-ink);font-weight:700;padding:0 0 6px;border-bottom:1px solid #e6edf6}
+.tpnote .tpnb{font-size:16px;line-height:1.8;min-height:30vh;overflow:hidden;padding-top:6px}
+.tpnote ::placeholder{color:#a9b4c4;font-weight:inherit}
+.tpnmeta{display:flex;flex-direction:column;gap:6px;border-top:1px solid #e6edf6;padding-top:10px;margin-top:auto;font-size:11.5px}
+.tpnlinks{display:flex;gap:16px}.tpnlinks .edlink2{font-size:12.5px;padding:2px 0}
+.tpnprev .tipbody{box-shadow:none;padding:0;background:none}
+.tpnpt{font-size:24px;font-weight:900;line-height:1.45;margin:0;color:#14294f}.tpnptags{margin:2px 0 12px;font-size:13px;color:var(--accent-ink);font-weight:700}
+.tpnside{position:sticky;top:70px;max-height:calc(100vh - 160px);overflow:auto}.tpnsideh{font-size:12px;font-weight:800;color:#14294f;margin:0 0 6px;letter-spacing:.1em}
+.tpnside .tpnote{min-height:0;box-shadow:none;border:1px dashed #b9c8dc}
+.tpnbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:0;background:#fff;padding:3px 8px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(20,41,79,.14)}
+.tpnbar .btn.primary{min-width:84px;justify-content:center;padding-top:7px;padding-bottom:7px}
+.tpnb1{display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:#14294f;padding:3px 6px;cursor:pointer;min-width:46px}
+.tpnb1 .ico{width:19px;height:19px}.tpnb1 small{font-size:10.5px;font-weight:700}
+.tpnb1.tpnplus{color:#fff;background:#14294f;border-radius:6px;margin-right:4px}
+.tpnsh{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center}
+.tpnshb{background:#fff;width:100%;max-width:640px;max-height:78vh;overflow:auto;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:tpnup .18s ease-out}
+@keyframes tpnup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.tpnshh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:15px;color:#14294f}
+.tpnx{background:none;border:0;font-size:18px;color:#14294f;cursor:pointer;padding:2px 6px}
+.tpngrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tpngrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:#f2f6fb;border:0;padding:12px 4px;color:#14294f;font-size:12px;font-weight:700;cursor:pointer}
+.tpngrid .ico{width:26px;height:26px}
+.tpnshemb .tpemb{border:0;background:none;padding:0}
+.tpncf{align-items:center}.tpncfb{background:#fff;padding:18px;width:min(340px,92vw);display:flex;flex-direction:column;gap:8px;color:#14294f}.tpncfr{display:flex;gap:8px;justify-content:space-between;margin-top:6px}.tpncfr .btn{flex:1;justify-content:center}
+@media (max-width:720px){
+  .seg.fbseg,.seg.tpseg{display:grid!important;gap:6px;margin-bottom:10px}
+  .seg.fbseg{grid-template-columns:repeat(3,1fr)}
+  .seg.tpseg{grid-template-columns:repeat(5,1fr)}
+  .seg.fbseg>button,.seg.tpseg>button{margin:0;padding:7px 2px;font-size:12px;white-space:nowrap;text-align:center;justify-content:center}
+  .seg.tpseg>button{font-size:11px}
+  .fblist{gap:8px}
+  .fbcard{padding:10px 12px;gap:5px}
+  .tplist{gap:6px!important}
+  .tprow{padding:9px 10px!important;row-gap:4px!important}
+  .tprow .tpw{grid-column:2}
+  .tprow .tpw small{font-size:11px}
 }
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
