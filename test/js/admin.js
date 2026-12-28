@@ -2185,20 +2185,32 @@ function openCrop(kind, key, lbl) {
 }
 
 /* ================= change log ================= */
-const LG = { k: "", open: null };
+const LG = { k: "", open: null, ask: null };
 const ACT = { create: "追加", update: "編集", delete: "削除", import: "読み込み", seed: "初期登録", restore: "置き換え", columns: "列", crop: "サムネイル", revert: "元に戻す", members: "メンバー", guide: "ガイド", image: "画像", news: "お知らせ", tier: "Tier表", options: "選択肢" };
+// 変更履歴（UI 見直し 2026-12）：日ごとの見出し、1件1枚のカード（種類の札・表・時刻／名前・だれ・直した項目）。開くと項目ごとに 前→後。元に戻すは確認してから
 function renderLog() {
   const list = LOG.filter(l => !LG.k || l.k === LG.k);
-  let h = userBar() + `<div class="toolbar"><h2><small>HISTORY</small>変更履歴</h2><div class="seg"><button data-lgk="" aria-pressed="${!LG.k}">すべて</button>${TABLES.map(k => `<button data-lgk="${k}" aria-pressed="${LG.k === k}">${TLABEL[k]}</button>`).join("")}</div><span class="count">新しい順に最大150件</span></div>`;
-  h += `<div class="loglist">${list.map(l => {
+  const who = l => (NAMES[l.by] && NAMES[l.by].name) || (l.by ? shortName(l.by) : l.name) || "メンバー";
+  const day = t => { if (!t) return ""; const d = new Date(t), n = new Date(); const k = x => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`; const y = new Date(n); y.setDate(n.getDate() - 1); return k(d) === k(n) ? "今日" : k(d) === k(y) ? "きのう" : `${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`; };
+  const hm = t => { const d = new Date(t || 0); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const cut = v => { v = String(v == null ? "" : v); return v.length > 300 ? v.slice(0, 300) + "…" : v; };
+  let h = userBar() + `<div class="edlhead"><h2><small>HISTORY</small>変更履歴</h2><span style="flex:1"></span><label class="lgsel"><select id="lgK" aria-label="表">${[["", "すべての表"]].concat(TABLES.map(k => [k, TLABEL[k]])).map(([k, l]) => `<option value="${k}" ${LG.k === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label></div>
+  <p class="hint fbhint">新しい順に最大150件。押すと変わった内容と「元に戻す」</p>`;
+  let last = "";
+  h += `<div class="lglist">${list.map(l => {
     const chs = l.ch ? Object.keys(l.ch) : [];
     const canRevert = !!l.rowid && ((l.act === "update" && chs.length) || l.act === "delete" || l.act === "create");
-    const open = LG.open === l.id;
-    return `<div class="logrow${open ? " open" : ""}"><button class="loghead" data-lgopen="${esc(l.id)}"><span class="lt">${esc(fmtTime(l.at))}</span><span class="la a-${esc(l.act)}">${esc(ACT[l.act] || l.act)}</span><span class="lk">${esc(TLABEL[l.k] || "")}</span><span class="ll">${esc(l.label || "")}${chs.length ? `<small class="count"> ${esc(chs.slice(0, 4).join("・"))}${chs.length > 4 ? " ほか" : ""}</small>` : ""}</span><span class="lb">${esc((NAMES[l.by] && NAMES[l.by].name) || (l.by ? shortName(l.by) : l.name) || "メンバー")}</span></button>
-    ${open ? `<div class="logbody">${chs.length ? `<table class="chtbl"><tr><th>項目</th><th>変更前</th><th>変更後</th></tr>${chs.map(c => `<tr><th>${esc(c)}</th><td>${esc(l.ch[c][0])}</td><td>${esc(l.ch[c][1])}</td></tr>`).join("")}</table>` : ""}${l.row && !chs.length ? `<p class="count">${esc(Object.entries(l.row).filter(([, v]) => v).slice(0, 8).map(([k, v]) => `${k}：${String(v).slice(0, 40)}`).join(" ／ "))}</p>` : ""}
-    ${canRevert ? `<div class="row2"><button class="btn small" data-lgrevert="${esc(l.id)}">${l.act === "delete" ? "この行を復元する" : l.act === "create" ? "この追加を取り消す（行を削除）" : "この変更を元に戻す"}</button></div>` : ""}</div>` : ""}</div>`;
+    const open = LG.open === l.id, d = day(l.at), head = d !== last ? `<p class="lgday">${esc(d)}</p>` : ""; last = d;
+    return head + `<div class="lgc${open ? " open" : ""}"><button class="lgh" data-lgopen="${esc(l.id)}"><span class="lgr1"><span class="la a-${esc(l.act)}">${esc(ACT[l.act] || l.act)}</span>${l.k && TLABEL[l.k] ? `<span class="lgk">${esc(TLABEL[l.k])}</span>` : ""}<span style="flex:1"></span><span class="lgt">${hm(l.at)}・${esc(who(l))}</span></span>
+      <b class="lgl">${esc(l.label || "")}</b>${chs.length ? `<span class="lgch">${chs.slice(0, 5).map(c => `<i>${esc(c)}</i>`).join("")}${chs.length > 5 ? `<i>ほか${chs.length - 5}</i>` : ""}</span>` : ""}<span class="lggo">${open ? "▲" : "▼"}</span></button>
+    ${open ? `<div class="lgb">${chs.map(c => `<div class="lgdf"><p class="lgdn">${esc(c)}</p><div class="lgo"><small>前</small><span>${esc(cut(l.ch[c][0])) || '<em>（空）</em>'}</span></div><div class="lgn"><small>後</small><span>${esc(cut(l.ch[c][1])) || '<em>（空）</em>'}</span></div></div>`).join("")}${l.row && !chs.length ? `<p class="count lgrow">${esc(Object.entries(l.row).filter(([, v]) => v).slice(0, 8).map(([k, v]) => `${k}：${String(v).slice(0, 40)}`).join(" ／ "))}</p>` : ""}
+      ${canRevert ? `<div class="lgact"><button class="btn small" data-lgask="${esc(l.id)}">${l.act === "delete" ? "この行を復元する" : l.act === "create" ? "この追加を取り消す" : "この変更を元に戻す"}</button></div>` : ""}</div>` : ""}</div>`;
   }).join("") || '<p class="count">まだ履歴がありません</p>'}</div>`;
+  const cf = LG.ask && LOG.find(x => x.id === LG.ask);
+  if (cf) h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-lgno]').click()"><div class="tpncfb"><b>${cf.act === "delete" ? "この行を復元しますか？" : cf.act === "create" ? "この追加を取り消しますか？" : "この変更を元に戻しますか？"}</b><p class="count">${esc(cf.label || "")}（${esc(fmtTime(cf.at))}）${cf.act === "create" ? "の行を削除します。" : "。公開サイトにも反映されます。"}</p><div class="tpncfr"><button class="btn" data-lgno="1">やめる</button><button class="btn ${cf.act === "create" ? "danger" : "primary"}" data-lgrevert="${esc(cf.id)}">${cf.act === "delete" ? "復元する" : cf.act === "create" ? "取り消す" : "元に戻す"}</button></div></div></div>`;
   AM.innerHTML = h;
+  const sel = document.getElementById("lgK"); if (sel) sel.addEventListener("change", () => { LG.k = sel.value; LG.open = null; renderLog(); });
+  AM.querySelectorAll("[data-lgask],[data-lgno]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); LG.ask = b.dataset.lgask || null; renderLog(); }));
 }
 async function revertLog(id) {
   const l = LOG.find(x => x.id === id); if (!l) return;
@@ -3840,6 +3852,28 @@ body.pged #admin,body.pged main#adminMain{background:#fff}
 .tpnwrap .tpnote{box-shadow:none;padding:12px 4px 10px}
 .tpnwide .tpnote{padding:16px 8px}
 .tpnwide .tpnside{border-left:1px solid #e3eaf3;padding-left:16px}
+/* 変更履歴（UI 見直し 2026-12） */
+.lgsel select{border:1px solid #c9d6e6;background:#fff;color:#14294f;font-weight:700;font-size:13px;padding:6px 26px 6px 10px;border-radius:999px}
+.lglist{display:flex;flex-direction:column;gap:6px;padding-bottom:20px}
+.lgday{margin:10px 2px 0;font-size:12.5px;font-weight:800;color:#14294f}
+.lgc{background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10)}
+.lgh{display:grid;gap:3px;width:100%;text-align:left;background:none;border:0;padding:10px 34px 10px 12px;position:relative;cursor:pointer;color:var(--ink);font:inherit}
+.lgr1{display:flex;align-items:center;gap:6px}
+.lgh .la{font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:#eef2f7;color:#5b6b82}
+.lgh .la.a-create{background:#e3f6ea;color:#1c8a4a}.lgh .la.a-delete{background:#fde8ea;color:#c8323f}.lgh .la.a-update{background:#e6f0ff;color:#1f6fd1}.lgh .la.a-revert{background:#fff2dc;color:#a86500}
+.lgk{font-size:11.5px;font-weight:700;color:#5b6b82}
+.lgt{font-size:11.5px;color:#8b9ab0;white-space:nowrap}
+.lgl{font-size:14.5px;color:#14294f;line-height:1.4}
+.lgch{display:flex;flex-wrap:wrap;gap:4px}.lgch i{font-style:normal;font-size:11px;color:#5b6b82;border:1px solid #dbe3ee;padding:0 6px;border-radius:4px}
+.lggo{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;color:#8b9ab0}
+.lgb{border-top:1px solid #e9eef5;padding:10px 12px 12px;display:grid;gap:10px}
+.lgdf{display:grid;gap:3px}.lgdn{margin:0;font-size:12px;font-weight:800;color:#14294f}
+.lgo,.lgn{display:flex;gap:8px;font-size:13px;line-height:1.55;padding:5px 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lgo{background:#fdf1f2;color:#7d3a41}.lgo span{text-decoration:line-through;text-decoration-color:rgba(200,50,63,.35)}
+.lgn{background:#eef8f1;color:#1d5a35}
+.lgo small,.lgn small{flex:none;font-weight:800;font-size:11px;padding-top:1px}
+.lgo em,.lgn em{font-style:normal;color:#8b9ab0}
+.lgact{display:flex;justify-content:flex-end}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
