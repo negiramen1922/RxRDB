@@ -2877,7 +2877,7 @@ function histHtml(p) {
     const ch = Object.keys(lab).filter(k => String(h[k] || "") !== String(next[k] || ""));
     return `<details class="pmh"><summary>${esc(fmtTime(h.at))} に編集（変わった欄：${esc(ch.map(k => lab[k]).join("・") || "なし")}）</summary>${ch.map(k => `<p class="count">【${lab[k]}】編集前：</p><p class="fbtext">${esc(tx(k, h[k]) || "（空）")}</p>`).join("")}</details>`; }).join("")}</div>`;
 }
-const PM = { v: "rep", q: "" };
+const PM = { v: "rep", q: "", ask: null };
 /* ---- みんなの所持率（運営だけが見る） ----
    公開サイトが所持の記録を匿名で ownstat/{端末ID}（o＝所持キャラのコード・s＝所持スクリプトのコード・n＝所持キャラ数・t）に送る（変わったときだけ・7日に1回まで）。
    このタブを開いたときに、期間内（t が新しい）の分を読んで集計する（読み取り＝端末の数） */
@@ -2994,33 +2994,45 @@ async function fixSpeed() {
     toast(`${odd.length}人の攻撃速度を直しました。公開サイトには数分で反映されます`);
   } catch (e) { toast(fbErr(e), 6000); }
 }
+// 投稿（UI 見直し 2026-12）：1投稿1枚のカード（状態の札・階層・日時、題名、顔、投稿者・いいね・閲覧）。通報は赤い枠。よく使う「問題なし」「非表示」はボタン、投稿停止・削除は小さい文字→真ん中の確認
 function renderPostsTab() {
   const rcOf = id => REPS.filter(r => r.pid === id);
   const flagged = PSTS.filter(p => (p.rc || 0) > 0 || p.hidden);
   const list = (PM.v === "rep" ? flagged : PSTS).filter(p => !PM.q || (p.title + p.name + p.body + p.f).toLowerCase().includes(PM.q.toLowerCase()));
-  let h = userBar() + `<div class="toolbar"><h2><small>POSTS</small>投稿（みんなの攻略）</h2><div class="seg"><button data-pmv="rep" aria-pressed="${PM.v === "rep"}">通報・非表示 ${flagged.length}</button><button data-pmv="all" aria-pressed="${PM.v === "all"}">新しい投稿 ${PSTS.length}</button></div><input class="search" id="pmq" placeholder="タイトル・投稿者・本文で検索" value="${esc(PM.q)}"></div>
-  <p class="hint" style="margin:-4px 0 12px">通報が ${3} 件になった投稿は、公開サイトの一覧から自動で外れます（ここで「問題なし」にすると戻ります）。「投稿停止」にした人は、新しい投稿・編集ができなくなります。</p>`;
-  h += `<div class="fblist">${list.map(p => { const rs = rcOf(p.id), ban = BANNED.has(p.uid);
-    return `<article class="fbcard ${p.hidden ? "st-hold" : (p.rc || 0) >= 3 ? "" : (p.rc || 0) ? "st-doing" : "st-done"}"><header><b>${esc(p.title || "")}</b><span class="count">${esc(p.name || "")}${ban ? "（投稿停止中）" : ""}</span><span class="count">${esc(fmtTime(p.at))}</span><span style="flex:1"></span><span class="count">♥${p.likes || 0} 👁${p.views || 0}${p.rc ? ` ⚠通報${p.rc}` : ""}${p.hidden ? " 非表示" : ""}</span></header>
-      <p class="count" style="margin:0">${esc(floorLabel(p.f))}${p.v ? ` ・ 動画：<a href="${esc(p.v)}" target="_blank" rel="noopener nofollow">${esc(p.v.slice(0, 60))}</a>` : ""}</p>
-      ${p.body ? longText(p.body, "pb:" + p.id) : ""}${(() => { let w = []; try { w = JSON.parse(p.w || "[]"); } catch (e) { } return w.filter(Boolean).length ? longText(w.map((x, i) => x ? `WAVE${i + 1}：${x}` : "").filter(Boolean).join("\n"), "pw:" + p.id) : ""; })()}
-      ${histHtml(p)}${rs.length ? `<div class="pmreps">${rs.map(r => `<p class="count">⚠ ${esc(r.reason || "")}${r.text ? `：${esc(r.text)}` : ""}（${esc(fmtTime(r.at))}）</p>`).join("")}</div>` : ""}
-      <footer><a class="btn small" href="${esc(R.SITE_URL + "?post=" + encodeURIComponent(p.id))}" target="_blank" rel="noopener">公開サイトで見る</a><button class="btn small" data-pmhist="${esc(p.id)}">${PMH[p.id] ? "編集の記録を閉じる" : "編集の記録"}</button><span style="flex:1"></span>
-        ${p.hidden || (p.rc || 0) ? `<button class="btn small" data-pmok="${esc(p.id)}">問題なし（表示に戻す）</button>` : ""}${p.hidden ? "" : `<button class="btn small" data-pmhide="${esc(p.id)}">非表示</button>`}
-        <button class="btn small" data-pmban="${esc(p.uid)}">${ban ? "投稿停止を解除" : "投稿停止"}</button><button class="btn small danger" data-pmdel="${esc(p.id)}">削除</button></footer></article>`; }).join("") || '<p class="count">該当する投稿はありません</p>'}</div>`;
+  const ic = n => window.svgI ? svgI(n) : "";
+  let h = userBar() + `<div class="edlhead"><h2><small>POSTS</small>投稿</h2></div><div class="seg pmseg"><button data-pmv="rep" aria-pressed="${PM.v === "rep"}">通報・非表示<b>${flagged.length}</b></button><button data-pmv="all" aria-pressed="${PM.v === "all"}">新しい投稿<b>${PSTS.length}</b></button></div>
+  <input class="search pmq" id="pmq" placeholder="タイトル・投稿者・本文で検索" value="${esc(PM.q)}">
+  <p class="hint fbhint">通報が3件で公開サイトから自動で外れます（「問題なし」で戻ります）。投稿停止にした人は投稿・編集ができなくなります。</p>`;
+  h += `<div class="pmlist">${list.map(p => { const rs = rcOf(p.id), ban = BANNED.has(p.uid), rc = p.rc || 0;
+    let m = []; try { m = JSON.parse(p.m || "[]").filter(Boolean); } catch (e) { }
+    const st = p.hidden ? ["hide", "非表示"] : rc >= 3 ? ["out", `通報${rc}・外れ中`] : rc ? ["rep", `通報${rc}`] : ["ok", "公開中"];
+    let w = []; try { w = JSON.parse(p.w || "[]"); } catch (e) { }
+    return `<article class="pmc pm-${st[0]}"><header><span class="pmst">${st[1]}</span><span class="pmf">${esc(floorLabel(p.f))}</span><span style="flex:1"></span><span class="pmt">${esc(fmtTime(p.at))}</span></header>
+      <b class="pmti">${esc(p.title || "（題名なし）")}</b>
+      ${m.length ? `<div class="pmfaces">${m.slice(0, 6).map(r => R.IMG[r[0]] ? `<img src="${esc(R.IMG[r[0]])}" alt="" title="${esc(R.CHMAP[r[0]] ? R.CHMAP[r[0]].name : r[0])}">` : `<span class="pmnf"></span>`).join("")}</div>` : ""}
+      <p class="pmby"><span class="pmav">${esc(String(p.name || "?").slice(0, 1))}</span><b>${esc(p.name || "")}</b>${ban ? `<span class="pmban">投稿停止中</span>` : ""}<span style="flex:1"></span><span class="pmn">${ic("heart")}${p.likes || 0}</span><span class="pmn">${ic("eye")}${p.views || 0}</span></p>
+      ${rs.length ? `<div class="pmreps"><p class="pmrh">通報 ${rs.length}件</p>${rs.map(r => `<p><b>${esc(r.reason || "")}</b>${r.text ? `：${esc(r.text)}` : ""}<small>${esc(fmtTime(r.at))}</small></p>`).join("")}</div>` : ""}
+      ${p.body || w.filter(Boolean).length || p.v ? `<details class="pmmore"><summary>本文・WAVEメモ${p.v ? "・動画" : ""}を見る</summary>${p.body ? longText(p.body, "pb:" + p.id) : ""}${w.filter(Boolean).length ? longText(w.map((x, i) => x ? `WAVE${i + 1}：${x}` : "").filter(Boolean).join("\n"), "pw:" + p.id) : ""}${p.v ? `<p class="count">動画：<a href="${esc(p.v)}" target="_blank" rel="noopener nofollow">${esc(p.v.slice(0, 60))}</a></p>` : ""}</details>` : ""}
+      ${histHtml(p)}
+      ${p.hidden || rc ? `<div class="pmmain"><button class="btn small primary" data-pmok="${esc(p.id)}">問題なし（戻す）</button>${p.hidden ? "" : `<button class="btn small" data-pmhide="${esc(p.id)}">非表示</button>`}</div>` : ""}
+      <footer><a class="edlink2" href="${esc(R.SITE_URL + "?post=" + encodeURIComponent(p.id))}" target="_blank" rel="noopener">公開サイトで見る</a><button class="edlink2" data-pmhist="${esc(p.id)}">${PMH[p.id] ? "編集の記録を閉じる" : "編集の記録"}</button>${p.hidden || rc ? "" : `<button class="edlink2" data-pmhide="${esc(p.id)}">非表示</button>`}<span style="flex:1"></span><button class="edlink2 red" data-pmask="ban:${esc(p.uid)}:${esc(p.id)}">${ban ? "停止を解除" : "投稿停止"}</button><button class="edlink2 red" data-pmask="del:${esc(p.id)}">削除</button></footer></article>`; }).join("") || '<p class="count">該当する投稿はありません</p>'}</div>`;
+  if (PM.ask) { const [k, a, b] = PM.ask.split(":"), p = PSTS.find(x => x.id === (k === "del" ? a : b)), unban = k === "ban" && BANNED.has(a);
+    h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-pmno]').click()"><div class="tpncfb"><b>${k === "del" ? "この投稿を削除しますか？" : unban ? "投稿停止を解除しますか？" : "この人の投稿を停止しますか？"}</b><p class="count">${k === "del" ? `「${esc(p ? p.title : "")}」　元に戻せません。` : unban ? `${esc(p ? p.name : "")} がまた投稿できるようになります。` : `${esc(p ? p.name : "")} は新しい投稿・編集ができなくなります。今の投稿は残ります。`}</p><div class="tpncfr"><button class="btn" data-pmno="1">やめる</button><button class="btn ${unban ? "primary" : "danger"}" ${k === "del" ? `data-pmdel="${esc(a)}"` : `data-pmban="${esc(a)}"`}>${k === "del" ? "削除する" : unban ? "解除する" : "停止する"}</button></div></div></div>`; }
   AM.innerHTML = h;
   const qi = document.getElementById("pmq"); if (qi) R.liveInput(qi, () => { PM.q = qi.value; const ps = qi.selectionStart; renderPostsTab(); const n = document.getElementById("pmq"); n.focus(); n.setSelectionRange(ps, ps); });
 }
 async function pmAction(ds) {
   try {
     if (ds.pmv) { PM.v = ds.pmv; renderPostsTab(); return; }
+    if (ds.pmask) { PM.ask = ds.pmask; renderPostsTab(); return; }
+    if (ds.pmno) { PM.ask = null; renderPostsTab(); return; }
     if (ds.pmhist) { const id = ds.pmhist; if (PMH[id]) { delete PMH[id]; renderPostsTab(); return; } PMH[id] = "loading"; renderPostsTab();
       const q = await F.getDocs(F.query(F.collection(F.db, "posts", id, "hist"), F.orderBy("at", "desc"), F.limit(50)));
       PMH[id] = q.docs.map(d => { const x = d.data(); return Object.assign({}, x, { at: x.at && x.at.toMillis ? x.at.toMillis() : 0 }); }); renderPostsTab(); return; }
     if (ds.pmok) { await F.updateDoc(F.doc(F.db, "posts", ds.pmok), { hidden: false, rc: 0 }); const rs = REPS.filter(r => r.pid === ds.pmok); for (const r of rs) await F.deleteDoc(F.doc(F.db, "reports", r.id)); toast("表示に戻しました"); return; }
     if (ds.pmhide) { await F.updateDoc(F.doc(F.db, "posts", ds.pmhide), { hidden: true }); toast("非表示にしました"); return; }
-    if (ds.pmdel) { if (!confirm("この投稿を削除しますか？（元に戻せません）")) return; await F.deleteDoc(F.doc(F.db, "posts", ds.pmdel)); for (const r of REPS.filter(r => r.pid === ds.pmdel)) await F.deleteDoc(F.doc(F.db, "reports", r.id)); toast("削除しました"); return; }
-    if (ds.pmban) { if (BANNED.has(ds.pmban)) { await F.deleteDoc(F.doc(F.db, "banned", ds.pmban)); toast("投稿停止を解除しました"); } else { if (!confirm("この人の投稿を停止しますか？（今の投稿は残ります。必要なら非表示・削除してください）")) return; await F.setDoc(F.doc(F.db, "banned", ds.pmban), { at: now(), by: meId() }); toast("投稿停止にしました"); } return; }
+    if (ds.pmdel) { PM.ask = null; renderPostsTab(); await F.deleteDoc(F.doc(F.db, "posts", ds.pmdel)); for (const r of REPS.filter(r => r.pid === ds.pmdel)) await F.deleteDoc(F.doc(F.db, "reports", r.id)); toast("削除しました"); return; }
+    if (ds.pmban) { PM.ask = null; renderPostsTab(); if (BANNED.has(ds.pmban)) { await F.deleteDoc(F.doc(F.db, "banned", ds.pmban)); toast("投稿停止を解除しました"); } else { await F.setDoc(F.doc(F.db, "banned", ds.pmban), { at: now(), by: meId() }); toast("投稿停止にしました"); } return; }
   } catch (e) { toast(fbErr(e), 6000); }
 }
 /* ================= テスト（テスターモードのチェックリストと結果） ================= */
@@ -3246,7 +3258,7 @@ async function delMember(e) {
 /* ================= events ================= */
 AM.addEventListener("click", e => onAdminClick(e));
 function onAdminClick(e) {
-  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-fbnotex],[data-fbnotesave],[data-mbdel],[data-mbname],[data-mbx],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
+  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmask],[data-pmno],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-fbnotex],[data-fbnotesave],[data-mbdel],[data-mbname],[data-mbx],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
   if (!t) return; const ds = t.dataset;
   if (ds.a === "login") { login(); return; }
   if (ds.a === "logout") { clearPresence(); F.signOut(F.auth); return; }
@@ -3259,7 +3271,7 @@ function onAdminClick(e) {
     const gn = document.getElementById("ghnew"); if (gn) gn.innerHTML = ghNewHtml(k); return; }
   if (ds.a === "ghimportnew") { ghImport(true); return; }
   if (ds.tdopen || ds.tdgo) { todoAction(ds); return; }
-  if (ds.pmv || ds.pmhist || ds.pmok || ds.pmhide || ds.pmdel || ds.pmban) { pmAction(ds); return; }
+  if (ds.pmv || ds.pmask || ds.pmno || ds.pmhist || ds.pmok || ds.pmhide || ds.pmdel || ds.pmban) { pmAction(ds); return; }
   if (ds.osv) { OS.v = ds.osv; renderOwnStat(); return; }
   if (ds.osdays) { OS.days = +ds.osdays; loadOwnStat(); return; }
   if (ds.a === "osreload") { loadOwnStat(); return; }
@@ -3925,6 +3937,27 @@ body.pged #admin,body.pged main#adminMain{background:#fff}
 .mbsh input{width:100%;border:1px solid #c9d6e6;padding:10px;font:inherit;font-size:16px;color:#14294f}
 .mbsh .mbhow{margin:0;font-size:12px;color:#7d8da4}.mbsh .mbs{margin:0 0 8px}
 .mbsh .foot{display:flex;align-items:center;margin-top:12px}
+/* 投稿（UI 見直し 2026-12） */
+.pmseg{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.pmseg button{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:7px 4px}.pmseg button b{font-size:12px;opacity:.75}
+.pmq{width:100%;margin:8px 0 0}
+.pmlist{display:grid;gap:8px;padding-bottom:20px}@media(min-width:1000px){.pmlist{grid-template-columns:1fr 1fr;align-items:start}}
+.pmc{background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10);padding:10px 12px;display:grid;gap:6px;border-top:3px solid #1f9d55}
+.pmc.pm-rep{border-top-color:#e08a00}.pmc.pm-out{border-top-color:#d9434f}.pmc.pm-hide{border-top-color:#7b889b}
+.pmc header{display:flex;align-items:center;gap:6px;min-width:0}
+.pmst{flex:none;font-size:11px;font-weight:800;color:#fff;background:#1f9d55;padding:1px 8px;border-radius:999px}
+.pm-rep .pmst{background:#e08a00}.pm-out .pmst{background:#d9434f}.pm-hide .pmst{background:#7b889b}
+.pmf{font-size:12px;font-weight:700;color:#5b6b82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmt{flex:none;font-size:11.5px;color:#8b9ab0}
+.pmti{font-size:15px;color:#14294f;line-height:1.4}
+.pmfaces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.pmfaces img,.pmnf{width:100%;aspect-ratio:1;object-fit:cover;background:#eef2f7;display:block}
+.pmby{margin:0;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#14294f}
+.pmav{width:22px;height:22px;border-radius:50%;background:#e6eef9;display:grid;place-items:center;font-size:11px;font-weight:900}
+.pmban{font-size:10.5px;font-weight:800;color:#c8323f;background:#fde8ea;padding:0 6px;border-radius:999px}
+.pmn{display:inline-flex;align-items:center;gap:2px;color:#8b9ab0;font-size:12px}.pmn .ico{width:14px;height:14px}
+.pmreps{background:#fdf1f2;border-left:3px solid #d9434f;padding:6px 10px;display:grid;gap:3px}.pmreps p{margin:0;font-size:12.5px;color:#7d3a41}.pmreps small{margin-left:6px;color:#b98a90;font-size:11px}
+.pmrh{font-weight:800;color:#c8323f!important}
+.pmmore summary{font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer}.pmmore[open] summary{margin-bottom:4px}
+.pmmain{display:flex;gap:8px}.pmmain .btn{flex:1;justify-content:center}
+.pmc footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #eef2f7;padding-top:6px}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
