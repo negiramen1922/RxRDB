@@ -2632,35 +2632,49 @@ async function tipsAction(ds) {
 
 /* ================= guide / Q&A（使い方ガイドとよくある質問） ================= */
 let GUIDEDOC = null, GUIDEAT = 0;   // public/guide の中身（なければ null → data/guide.json を下書きに使う）
-const GD = { k: "guide", draft: null, baseAt: 0, dirty: false, busy: false, confirm: null };
+const GD = { k: "guide", draft: null, baseAt: 0, dirty: false, busy: false, confirm: null, ed: null, pv: false, jump: false };
 async function gdLoad() {
   if (GD.draft) return;
   let v = GUIDEDOC; if (!v) { try { v = await staticJson("data/guide.json"); } catch (e) { v = null; } }
   GD.draft = JSON.parse(JSON.stringify({ guide: (v && v.guide) || [], faq: (v && v.faq) || [] })); GD.baseAt = GUIDEAT; GD.dirty = false; GD.confirm = null;
 }
-function gdItem(it, i, n) {
-  const g = GD.k === "guide";
-  const t = g ? it.title : it.q, b = g ? it.body : it.a;
-  return `<section class="apanel gditem" data-gdi="${i}"><div class="gdhead"><b class="count">${i + 1}</b><input class="gdt" data-gdf="${i}|${g ? "title" : "q"}" value="${esc(t || "")}" placeholder="${g ? "見出し" : "質問"}" maxlength="120">
-    <button class="btn small" data-gdmv="${i}|-1" ${i ? "" : "disabled"} aria-label="上へ">↑</button><button class="btn small" data-gdmv="${i}|1" ${i < n - 1 ? "" : "disabled"} aria-label="下へ">↓</button>
-    ${GD.confirm === i ? `<span class="danger-q">消しますか？</span><button class="btn small danger" data-gddelyes="${i}">消す</button><button class="btn small" data-gddelno="1">やめる</button>` : `<button class="btn small" data-gddel="${i}">削除</button>`}</div>
-    <div class="gdbody"><textarea data-gdf="${i}|${g ? "body" : "a"}" rows="${Math.min(14, Math.max(3, String(b || "").split("\n").length + 1))}" maxlength="5000" placeholder="${g ? "本文" : "答え"}">${esc(b || "")}</textarea><div class="gdprev docsec" id="gdp${i}">${R.docHtml(b)}</div></div></section>`;
+// ガイド・Q&A（UI 見直し 2026-12）：一覧は1項目1枚のカード（押すと編集・右に ↑↓）、編集は Tips と同じ白い1枚。保存して公開は下に固定の帯（全部まとめて公開）
+function gdJump() { if (!GD.jump) return; GD.jump = false; const go = () => { const t = document.querySelector(".tpntop,.edlhead"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(x => { const cs = getComputedStyle(x).position; if (cs === "fixed" || cs === "sticky") hb = Math.max(hb, x.getBoundingClientRect().bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }
+function gdBar() {
+  return `<div class="tpnbar gdbar">${GD.dirty ? `<span class="count gdbarh"><b>未公開の変更あり</b></span><button class="edlink2" data-gd="reset">取り消す</button>` : `<span class="count gdbarh">変更はすべて公開済み</span>`}<span style="flex:1"></span><button class="btn primary" data-gd="save" ${GD.dirty && !GD.busy ? "" : "disabled"}>${GD.busy ? "保存中…" : "保存して公開"}</button></div>`;
 }
 function renderGuideTab() {
   if (!GD.draft) { AM.innerHTML = userBar() + `<div class="empty"><h2>読み込み中…</h2></div>`; gdLoad().then(() => { if (S.tab === "guide") renderGuideTab(); }); return; }
-  const list = GD.draft[GD.k];
+  const g = GD.k === "guide", list = GD.draft[GD.k];
   const remoteNew = GUIDEAT && GUIDEAT !== GD.baseAt;
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>GUIDE / Q&amp;A</small>ガイド・Q&amp;A</h2><div class="seg"><button data-gdk="guide" aria-pressed="${GD.k === "guide"}">使い方ガイド ${GD.draft.guide.length}</button><button data-gdk="faq" aria-pressed="${GD.k === "faq"}">Q&amp;A ${GD.draft.faq.length}</button></div><span style="flex:1"></span>
-    ${GD.dirty ? `<button class="btn" data-gd="reset">変更を取り消す</button>` : ""}<button class="btn primary" data-gd="save" ${GD.dirty && !GD.busy ? "" : "disabled"}>${GD.busy ? "保存中…" : "保存して公開"}</button></div>
-  <p class="hint" style="margin:-4px 0 12px">公開サイトの「ホーム」→「使い方ガイド」「Q&amp;A」に出ます。${GUIDEDOC ? "" : "<b>まだ公開していません</b>（いまは GitHub の data/guide.json の内容が出ています）。"}<br>書き方：空行で段落、「・」で始まる行は箇条書き、「1. 」で始まる行は番号付き、**太字**、URL は自動でリンクになります。右側がプレビューです。</p>
-  ${remoteNew && GD.dirty ? `<div class="astatus warn">ほかのメンバーがガイド・Q&amp;Aを更新しました。保存すると相手の変更を上書きします。<button class="btn small" data-gd="reset">相手の内容を読み込む（自分の変更は消えます）</button></div>` : ""}
-  <div class="gdlist">${list.map((it, i) => gdItem(it, i, list.length)).join("") || '<p class="count">まだありません。</p>'}</div>
-  <div class="row2" style="margin-top:10px"><button class="btn" data-gd="add">＋ ${GD.k === "guide" ? "ガイドの項目" : "質問"}を追加</button></div>`;
-  AM.querySelectorAll("[data-gdf]").forEach(el => el.addEventListener("input", () => {
-    const [i, f] = el.dataset.gdf.split("|"); GD.draft[GD.k][+i][f] = el.value;
-    if (!GD.dirty) { GD.dirty = true; const sb = AM.querySelector('[data-gd="save"]'); if (sb) sb.disabled = false; }
-    if (f === "body" || f === "a") { const pv = document.getElementById("gdp" + i); if (pv) pv.innerHTML = R.docHtml(el.value); }
-  }));
+  const warn = (remoteNew && GD.dirty ? `<div class="astatus warn">ほかのメンバーがガイド・Q&amp;Aを更新しました。保存すると相手の変更を上書きします。<button class="btn small" data-gd="reset">相手の内容を読み込む（自分の変更は消えます）</button></div>` : "") + (GUIDEDOC ? "" : `<div class="astatus warn">まだ公開していません（いまは GitHub の data/guide.json の内容が出ています）。</div>`);
+  if (GD.ed != null && list[GD.ed]) {
+    const i = GD.ed, it = list[i], t = g ? it.title : it.q, b = g ? it.body : it.a, wide = matchMedia("(min-width:1000px)").matches;
+    const prev = () => `<div class="tpnote tpnprev gdpv" id="gdPrev"><h3 class="gdpvh">${esc(t || (g ? "（見出し）" : "（質問）"))}</h3><div class="docsec">${R.docHtml(b)}</div></div>`;
+    AM.innerHTML = userBar() + warn + `<div class="tpntop"><button class="tpnback" data-gd="back">‹ ${g ? "ガイド" : "Q&amp;A"} 一覧</button><span class="count gdpos">${i + 1} / ${list.length}</span><span style="flex:1"></span>${wide ? "" : `<button class="btn tpnmode" data-gd="pv">${GD.pv ? "編集" : "プレビュー"}</button>`}</div>
+    <div class="tpnwrap${wide ? " tpnwide" : ""}">${!wide && GD.pv ? prev() : `<article class="tpnote">
+      <textarea id="gdTitle" class="tpnt" data-gdf="${i}|${g ? "title" : "q"}" rows="1" maxlength="120" placeholder="${g ? "見出し" : "質問"}">${esc(t || "")}</textarea>
+      <textarea id="gdBody" class="tpnb" data-gdf="${i}|${g ? "body" : "a"}" maxlength="5000" placeholder="${g ? "本文" : "答え"}">${esc(b || "")}</textarea>
+      <div class="tpnmeta"><span class="count gdhow">空行で段落・「・」で箇条書き・「1. 」で番号・**太字**・URL は自動でリンク</span><span class="tpnlinks"><button class="edlink2 red" data-gddel="${i}">この${g ? "項目" : "質問"}を削除</button></span></div>
+    </article>`}${wide ? `<aside class="tpnside"><div class="tpnsideh">プレビュー</div>${prev()}</aside>` : ""}</div>` + gdBar()
+    + (GD.confirm === i ? `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-gddelno]').click()"><div class="tpncfb"><b>この${g ? "項目" : "質問"}を削除しますか？</b><p class="count">「保存して公開」を押すまで公開サイトは変わりません。</p><div class="tpncfr"><button class="btn" data-gddelno="1">やめる</button><button class="btn danger" data-gddelyes="${i}">削除する</button></div></div></div>` : "");
+    const grow = el => { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
+    ["gdTitle", "gdBody"].forEach(id => grow(document.getElementById(id)));
+    AM.querySelectorAll("[data-gdf]").forEach(el => el.addEventListener("input", () => {
+      if (el.id === "gdTitle") el.value = el.value.replace(/\n/g, "");
+      const [k, f] = el.dataset.gdf.split("|"); GD.draft[GD.k][+k][f] = el.value; grow(el);
+      if (!GD.dirty) { GD.dirty = true; const bar = AM.querySelector(".gdbar"); if (bar) bar.outerHTML = gdBar(); }
+      const pv = document.getElementById("gdPrev"); if (pv) { const x = GD.draft[GD.k][+k]; pv.innerHTML = `<h3 class="gdpvh">${esc((g ? x.title : x.q) || "")}</h3><div class="docsec">${R.docHtml(g ? x.body : x.a)}</div>`; }
+    }));
+    gdJump(); return;
+  }
+  const snip = x => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+  AM.innerHTML = userBar() + warn + `<div class="edlhead"><h2><small>GUIDE / Q&amp;A</small>ガイド・Q&amp;A</h2><span style="flex:1"></span><button class="btn primary edadd" data-gd="add">＋ ${g ? "項目" : "質問"}を追加</button></div>
+  <div class="seg fbseg gdseg"><button data-gdk="guide" aria-pressed="${g}">使い方ガイド ${GD.draft.guide.length}</button><button data-gdk="faq" aria-pressed="${!g}">Q&amp;A ${GD.draft.faq.length}</button></div>
+  <p class="hint fbhint">公開サイトのホーム →「${g ? "使い方ガイド" : "Q&amp;A"}」に、この順で出ます。押すと編集</p>
+  <div class="gdcards">${list.map((it, i) => `<div class="gdcard"><button class="gdmain" data-gdopen="${i}"><b class="gdno">${g ? i + 1 : "Q"}</b><span class="gdtx"><b>${esc((g ? it.title : it.q) || "（題名なし）")}</b><small>${esc(snip(g ? it.body : it.a)) || "（本文なし）"}</small></span></button><span class="gdmv"><button data-gdmv="${i}|-1" ${i ? "" : "disabled"} aria-label="上へ">▲</button><button data-gdmv="${i}|1" ${i < list.length - 1 ? "" : "disabled"} aria-label="下へ">▼</button></span></div>`).join("") || '<p class="count">まだありません。</p>'}</div>
+  <div style="height:60px"></div>` + gdBar();
+  gdJump();
 }
 async function saveGuide() {
   const d = { guide: GD.draft.guide.filter(x => (x.title || "").trim() || (x.body || "").trim()).map(x => ({ id: x.id || "g" + rid(), title: (x.title || "").trim(), body: x.body || "" })),
@@ -2681,14 +2695,17 @@ async function saveGuide() {
 function gdAction(ds) {
   const list = GD.draft && GD.draft[GD.k]; if (!list) return;
   const touch = () => { GD.dirty = true; renderGuideTab(); };
-  if (ds.gdk) { GD.k = ds.gdk; GD.confirm = null; renderGuideTab(); return; }
-  if (ds.gd === "add") { list.push(GD.k === "guide" ? { id: "g" + rid(), title: "", body: "" } : { id: "q" + rid(), q: "", a: "" }); touch(); const els = AM.querySelectorAll(".gdt"); if (els.length) els[els.length - 1].focus(); return; }
+  if (ds.gdk) { GD.k = ds.gdk; GD.confirm = null; GD.ed = null; renderGuideTab(); return; }
+  if (ds.gd === "add") { list.push(GD.k === "guide" ? { id: "g" + rid(), title: "", body: "" } : { id: "q" + rid(), q: "", a: "" }); GD.ed = list.length - 1; GD.pv = false; GD.jump = true; touch(); const el = document.getElementById("gdTitle"); if (el) el.focus(); return; }
+  if (ds.gdopen !== undefined) { GD.ed = +ds.gdopen; GD.pv = false; GD.confirm = null; GD.jump = true; renderGuideTab(); return; }
+  if (ds.gd === "back") { GD.ed = null; GD.confirm = null; renderGuideTab(); window.scrollTo(0, 0); return; }
+  if (ds.gd === "pv") { GD.pv = !GD.pv; GD.jump = true; renderGuideTab(); return; }
   if (ds.gd === "save") { saveGuide(); return; }
-  if (ds.gd === "reset") { GD.draft = null; GD.dirty = false; renderGuideTab(); return; }
+  if (ds.gd === "reset") { GD.draft = null; GD.dirty = false; GD.ed = null; renderGuideTab(); return; }
   if (ds.gdmv) { const [i, d] = ds.gdmv.split("|").map(Number); const j = i + d; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; touch(); return; }
   if (ds.gddel !== undefined) { GD.confirm = +ds.gddel; renderGuideTab(); return; }
   if (ds.gddelno) { GD.confirm = null; renderGuideTab(); return; }
-  if (ds.gddelyes !== undefined) { list.splice(+ds.gddelyes, 1); GD.confirm = null; touch(); return; }
+  if (ds.gddelyes !== undefined) { list.splice(+ds.gddelyes, 1); GD.confirm = null; GD.ed = null; touch(); return; }
 }
 
 /* 長い文（ご意見・テストの報告）は最初の数行だけ出して、押すと全部（開いた状態は描き直しても残す） */
@@ -3108,7 +3125,7 @@ async function delMember(e) {
 /* ================= events ================= */
 AM.addEventListener("click", e => onAdminClick(e));
 function onAdminClick(e) {
-  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
+  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
   if (!t) return; const ds = t.dataset;
   if (ds.a === "login") { login(); return; }
   if (ds.a === "logout") { clearPresence(); F.signOut(F.auth); return; }
@@ -3131,7 +3148,7 @@ function onAdminClick(e) {
   if (ds.a === "fbcsv") { fbCsv(); return; }
   if (ds.tsv || ds.tsk || ds.tsdel || ds.tsdelyes || ds.tsdelno || ds.tse) { tsAction(ds, t); return; }
   if (ds.tpins || ds.tpinsx || ds.tppv !== undefined || ds.tpembt || ds.tpembx || ds.tpembv !== undefined || ds.tpf || ds.tpnew || ds.tpopen || ds.tpback || ds.tptool || ds.tpsave || ds.tpdel || ds.tpdelno || ds.tpdelyes) { tipsAction(ds); return; }
-  if (ds.gd || ds.gdk || ds.gdmv || ds.gddel !== undefined || ds.gddelno || ds.gddelyes !== undefined) { gdAction(ds); return; }
+  if (ds.gd || ds.gdk || ds.gdmv || ds.gdopen !== undefined || ds.gddel !== undefined || ds.gddelno || ds.gddelyes !== undefined) { gdAction(ds); return; }
   if (ds.adrow) { openEditor(ED.k, ds.adrow); return; }
   if (ds.teamedit || ds.teamfloor || ds.a === "teamadd") {
     if (ED.dirty && !ED.isNew) { toast("先にこの画面の変更を保存するか、取り消してください", 4000); return; }
@@ -3670,6 +3687,20 @@ function injectStyle() {
 .imb small{font-size:11.5px}
 .imnote{margin:8px 0 60px;font-size:12px}
 .imbar{gap:8px}.imbar .btn{padding-top:8px;padding-bottom:8px}
+/* ガイド・Q&A（UI 見直し 2026-12）：1項目1枚のカード（右に ▲▼）、編集は Tips と同じ白い1枚 */
+.seg.gdseg{grid-template-columns:1fr 1fr!important}
+.gdcards{display:grid;gap:6px}
+.gdcard{display:flex;align-items:stretch;background:#fff;box-shadow:0 2px 8px rgba(20,41,79,.10)}
+.gdmain{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:0;padding:10px 8px 10px 12px;cursor:pointer;color:#14294f}
+.gdno{flex:none;width:26px;height:26px;display:grid;place-items:center;background:#14294f;color:#fff;font-size:12.5px;border-radius:50%}
+.gdtx{display:grid;gap:3px;min-width:0}.gdtx b{font-size:14.5px;line-height:1.4}.gdtx small{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gdmv{display:flex;flex-direction:column;border-left:1px solid #e6edf6}
+.gdmv button{flex:1;width:38px;background:none;border:0;color:#5b7aa6;font-size:11px;cursor:pointer}.gdmv button:disabled{color:#d3dce8;cursor:default}
+.gdmv button+button{border-top:1px solid #e6edf6}
+.gdpos{font-size:12px;color:#14294f;font-weight:700}
+.gdhow{font-size:11.5px}
+.gdbarh{font-size:11.5px;white-space:nowrap}.gdbar .btn{white-space:nowrap}.gdbarh b{color:#d93a4f}.gdbar{gap:10px}
+.gdpvh{margin:0 0 8px;font-size:18px;color:#14294f}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
