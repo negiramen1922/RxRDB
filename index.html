@@ -1624,7 +1624,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 /* サイト設定：アクセス解析のIDを入れると有効になります */
 /* authX: X（Twitter）ログインのボタンを出す（Firebase コンソールで X を有効にしてから true に） */
 /* ver：サイトのバージョン（大きな節目＝1.1.000→1.2.000、main に入れる細かい調整＝1.1.001→1.1.002。中身は data/updates.json） */
-window.SITE={ver:"1.2.004",hideSeal:true,authX:false,cfBeacon:"",ga:"G-ZLFG00YE2J",firebase:{apiKey:"AIzaSyCYj4L5oskCq3mOM3vuRJoSzaC8n1at0dM",projectId:"my-log-vh3o3b"},
+window.SITE={ver:"1.2.005",hideSeal:true,authX:false,cfBeacon:"",ga:"G-ZLFG00YE2J",firebase:{apiKey:"AIzaSyCYj4L5oskCq3mOM3vuRJoSzaC8n1at0dM",projectId:"my-log-vh3o3b"},
   /* 記録の引き継ぎ（旧アドレス negiramen1922.github.io/RxRDB → 新しいドメイン）。hosts で開いた端末に記録が無ければ、一度だけ from（旧アドレスと同じオリジンに置いた引き継ぎページ）へ飛んで記録を持ち帰る。from を空にすると止まる */
   move:{from:"https://negiramen1922.github.io/rxr-move/",hosts:["rxrwiki.com","www.rxrwiki.com"],until:"2027-06-30"}};
 </script>
@@ -2019,8 +2019,8 @@ function renderHome(){
   ${last?`<button class="btn primary hlast" data-gosub="${esc(S.lastTab)}">▶ 前回の続き：${esc(last)}</button>`:""}</div>
   <div class="hgrid">
   ${card("01","chars",cimg,"CHARACTERS","キャラクター","ステータス・スキル・特性",hrow("chars","list","キャラ一覧")+hrow("ctier","tier","全体Tier","総合評価")+hrow("own","own","所持率チェッカー","",1)+hrow("rank:chars","rank","ランキング"))}
-  ${card("02","babel",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} DEEP ${esc(f.floor)}</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
-  ${card("03","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
+  ${card("02","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
+  ${card("03","babel",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} DEEP ${esc(f.floor)}</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
   ${NOSEAL()?"":card("04","seal",sealImg,"SEAL","封印戦","Tier表・ステージ効果・過去の開催日")}
   ${EVENTS.length?card(NOSEAL()?"04":"05","events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","復刻・実装キャラ・登場ボス"):""}
   </div>
