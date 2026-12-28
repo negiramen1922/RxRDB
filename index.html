@@ -1492,6 +1492,27 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .wvp{display:flex;gap:6px;align-items:flex-start;margin:0 0 6px;font-size:14px;line-height:1.65}.wvp:last-child{margin-bottom:0}.wvp .txt{flex:1;min-width:0}.wvp .wvt{flex:none;margin-top:2px}
 .sw .txt{margin:2px 0 0;font-size:13.5px;line-height:1.6}
 .clamp.txt{display:block;max-height:6.7em;overflow:hidden}.clampbox.open .clamp.txt{max-height:none}
+
+/* ダークモード：明るい地の前提で紺の文字や薄い青の地を固定していた所を、ダークの色に（文字が地に溶けて読めなかった） */
+:root[data-theme="dark"] main>.hint,:root[data-theme="dark"] main>p.hint,:root[data-theme="dark"] main>.toolbar .count,:root[data-theme="dark"] main>.toolbar+.hint,:root[data-theme="dark"] main>.doc>.hint,:root[data-theme="dark"] main>.doc>.toolbar .count,:root[data-theme="dark"] .tiptools .count,:root[data-theme="dark"] .sgrp>.fgh .count,:root[data-theme="dark"] .kngroup>h3 .count,:root[data-theme="dark"] .ctbar .limsw .count,:root[data-theme="dark"] .ownhint,:root[data-theme="dark"] .ownbulk>summary,:root[data-theme="dark"] .pgsh small,:root[data-theme="dark"] .pgnone,:root[data-theme="dark"] .ctool .count,:root[data-theme="dark"] .olvl,:root[data-theme="dark"] .olvl b,:root[data-theme="dark"] .bldp i{color:var(--ink)!important}
+:root[data-theme="dark"] main>.hint a,:root[data-theme="dark"] main>.doc>.hint a,:root[data-theme="dark"] .ownhint a,:root[data-theme="dark"] .bldp,:root[data-theme="dark"] .stc .stn{color:var(--accent-ink)}
+:root[data-theme="dark"] .fjump button{color:var(--muted)}
+:root[data-theme="dark"] .fjump button.on{color:var(--accent-ink)}
+:root[data-theme="dark"] .viewsw button[aria-pressed="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .consult{background:var(--panel2);border-color:var(--line2)}
+:root[data-theme="dark"] .flsl .blc.on,:root[data-theme="dark"] .psi.on,:root[data-theme="dark"] .tocdoc>.doctoc a.on,:root[data-theme="dark"] .tocdoc>.sjump a.on,:root[data-theme="dark"] .impbar.me,:root[data-theme="dark"] .pdfoot{background:var(--soft)}
+:root[data-theme="dark"] .psi:hover,:root[data-theme="dark"] .tocdoc>.doctoc a:hover,:root[data-theme="dark"] .tocdoc>.sjump a:hover,:root[data-theme="dark"] .cpback:active{background:var(--panel2)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) main>.hint,:root:not([data-theme="light"]) main>p.hint,:root:not([data-theme="light"]) main>.toolbar .count,:root:not([data-theme="light"]) main>.toolbar+.hint,:root:not([data-theme="light"]) main>.doc>.hint,:root:not([data-theme="light"]) main>.doc>.toolbar .count,:root:not([data-theme="light"]) .tiptools .count,:root:not([data-theme="light"]) .sgrp>.fgh .count,:root:not([data-theme="light"]) .kngroup>h3 .count,:root:not([data-theme="light"]) .ctbar .limsw .count,:root:not([data-theme="light"]) .ownhint,:root:not([data-theme="light"]) .ownbulk>summary,:root:not([data-theme="light"]) .pgsh small,:root:not([data-theme="light"]) .pgnone,:root:not([data-theme="light"]) .ctool .count,:root:not([data-theme="light"]) .olvl,:root:not([data-theme="light"]) .olvl b,:root:not([data-theme="light"]) .bldp i{color:var(--ink)!important}
+:root:not([data-theme="light"]) main>.hint a,:root:not([data-theme="light"]) main>.doc>.hint a,:root:not([data-theme="light"]) .ownhint a,:root:not([data-theme="light"]) .bldp,:root:not([data-theme="light"]) .stc .stn{color:var(--accent-ink)}
+:root:not([data-theme="light"]) .fjump button{color:var(--muted)}
+:root:not([data-theme="light"]) .fjump button.on{color:var(--accent-ink)}
+:root:not([data-theme="light"]) .viewsw button[aria-pressed="true"]{background:var(--accent);color:#fff}
+:root:not([data-theme="light"]) .consult{background:var(--panel2);border-color:var(--line2)}
+:root:not([data-theme="light"]) .flsl .blc.on,:root:not([data-theme="light"]) .psi.on,:root:not([data-theme="light"]) .tocdoc>.doctoc a.on,:root:not([data-theme="light"]) .tocdoc>.sjump a.on,:root:not([data-theme="light"]) .impbar.me,:root:not([data-theme="light"]) .pdfoot{background:var(--soft)}
+:root:not([data-theme="light"]) .psi:hover,:root:not([data-theme="light"]) .tocdoc>.doctoc a:hover,:root:not([data-theme="light"]) .tocdoc>.sjump a:hover,:root:not([data-theme="light"]) .cpback:active{background:var(--panel2)}
+}
+.oshwarn{color:#3a1410}
 </style>
 </head>
 <body>
@@ -1798,12 +1819,18 @@ function analyzeEffects(text){
     return Object.assign({text:line},judge(line,sec));
   });
 }
+const ORDLINE={"MAZE LABORATORY":["MAZE Lab","Mazlab"],"リンドヴルム":["リンドブルム"]};   // 解析データでの騎士団の別の書き方
 function judge(line,sec){
   if(sec==="敵"){
     const m=line.match(/(破壊|衝撃|爆発)属性から受けるダメージが減少/);
     return m?{pol:-1,targets:[["attr",m[1]]]}:{};
   }
   if(sec&&sec!=="味方")return{};
+  // 表示の色（▲緑／▼赤）：味方への効果は、対象（騎士団・ロールなど）が書かれていなくても良し悪しで色を付ける
+  const dp=/鈍化無効/.test(line)?1:/鈍化が付与|被ダメージが(上昇|増加)|ダメージが発生|延長/.test(line)?-1:/コストが低下|上昇|増加|短縮/.test(line)?1:/低下|減少/.test(line)?-1:0;
+  const r=judgeFit(line);return Object.assign(r,dp?{dp}:{});
+}
+function judgeFit(line){
   if(/敵に対する/.test(line))return{};
   let pol=0;
   if(/鈍化無効/.test(line))pol=1;
@@ -1817,7 +1844,7 @@ function judge(line,sec){
   ATTRS.forEach(a=>{if(line.includes(a+"属性"))t.push(["attr",a]);});
   ROLES.forEach(a=>{if(line.includes(a))t.push(["role",a]);});
   RANKS.forEach(a=>{if(new RegExp("(^|[^A-Z])"+a+"([^A-Z]|$)").test(line))t.push(["rank",a]);});
-  ORDERS.forEach(a=>{if(line.includes(a))t.push(["order",a]);});
+  ORDERS.forEach(a=>{if(line.includes(a)||(ORDLINE[a]||[]).some(x=>line.includes(x)))t.push(["order",a]);});
   STYLES.forEach(a=>{if(a&&line.includes(a))t.push(["style",a]);});
   return t.length?{pol,targets:t}:{};
 }
@@ -1871,7 +1898,7 @@ function reorder(key,tier,before){const f=curFloor();if(!f)return;const P=place(
   const i=before?row.indexOf(before):-1;row.splice(i<0?row.length:i,0,key);
   const all=[];TIERS.forEach(t=>{if(t===tier)all.push(...row);else all.push(...rowSort(f.key,entries(P).filter(e=>e.t===t),fits).map(e=>e.k));});setOrder(f.key,all);}
 function nudge(key,d){const f=curFloor();const P=place(f.key);const t=P[key];if(!t)return;const fits={};CH.forEach(c=>fits[c.id]=fit(c,f).score);const row=rowSort(f.key,entries(P).filter(e=>e.t===t),fits).map(e=>e.k);const i=row.indexOf(key),j=i+d;if(i<0||j<0||j>=row.length)return;reorder(key,t,d<0?row[j]:row[j+1]);}
-function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||tab==="seal";return `<div class="viewbar"><div class="viewseg"><button data-view="official" aria-pressed="${!m}">運営Tier表</button><button data-view="mine" aria-pressed="${m}">自分<span class="pc">のTier表</span><span class="sp">用</span></button></div><span class="vbtools">${tf||ALLCTX()?`<button class="ibtn" data-act="share" title="共有（画像とリンク）" aria-label="共有">${svgI("share")}<span class="lbl">共有</span></button>`:""}${tf&&!ALLCTX()&&curFloor()?`<button class="ibtn helpbtn" data-ownhelp="1" title="所持キャラで編成を組んでもらう">${svgI("team")}<span class="lbl2"><span class="pc">編成を</span>相談</span></button>`:""}</span>${m&&(tab==="tier"||tab==="seal")?`<div class="mytools"><button class="btn small" data-act="mycopy">運営の配置をコピー</button><button class="btn small" data-act="mytext">テキストでコピー</button><button class="btn small" data-act="myclear">この階層をリセット</button></div>`:""}</div>`;}
+function viewSeg(){if(MODE==="admin")return "";const m=MINE(),tf=tab==="tier"||tab==="seal";return `<div class="viewbar"><div class="viewseg"><button data-view="official" aria-pressed="${!m}">運営Tier表</button><button data-view="mine" aria-pressed="${m}">自分<span class="pc">のTier表</span><span class="sp">用</span></button></div><span class="vbtools">${tf||ALLCTX()?`<button class="ibtn" data-act="share" title="共有（画像とリンク）" aria-label="共有">${svgI("share")}<span class="lbl">共有</span></button>`:""}</span>${m&&(tab==="tier"||tab==="seal")?`<div class="mytools"><button class="btn small" data-act="mycopy">運営の配置をコピー</button><button class="btn small" data-act="mytext">テキストでコピー</button><button class="btn small" data-act="myclear">この階層をリセット</button></div>`:""}</div>`;}
 
 /* ---- メニュー：キャラクター／スクリプト／バベル ＋ サブメニュー ---- */
 const TOPS={home:[["guide","使い方ガイド"],["faq","Q&A"],["updates","アップデート"],["credits","制作メンバー"]],chara:[["chars","キャラ一覧"],["ctier","全体Tier"],["own","所持率"],["rank:chars","ランキング"],["knights","騎士"]],script:[["scripts","スクリプト一覧"],["sown","所持率"],["rank:scripts","ランキング"],["swords","魔剣"]],babel:[["babel","階層一覧"],["sum","全階層まとめ"],["feed","みんなの投稿"]],seal:[["seal","攻略・Tier表"]],event:[["events","イベント"]],tips:[["tips","Tips"]]};
@@ -2699,7 +2726,7 @@ function renderTier(){
     const sbs=SEALS.map(x=>`<button class="slbtn" data-seal="${esc(x.key)}" aria-current="${x.key===f.key}" title="${esc(x.floor)}">${SEAL[x.sid]?`<img src="${SEAL[x.sid]}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<small>${esc(x.floor)}</small></button>`).join("");
     h+=`<div class="tierwrap sealwrap"><section><div class="fhero slhero${sim?"":" noimg"}">${sim?`<span class="fhbg" style="background-image:url('${encU(sim)}')"></span><img class="fhimg" src="${encU(sim)}" alt="">`:""}<div class="fhtxt"><div class="fhl"><b>封印戦</b></div><h2>${esc(f.floor)}</h2><span class="fhrec">${f.boss?`<span class="slboss">${esc(f.boss)}</span>`:""}${f.dtype?`<span class="dtype ${f.dtype==="物理"?"phy":"spe"}">${esc(f.dtype)}</span>`:""}</span></div><div class="slstrip" aria-label="封印戦">${sbs}</div></div>`;
     h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="fcbody" class="on">情報</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}<button data-fjump="tcrit">Tier表</button>${(f.waves||[]).some(w=>w.f||w.t)?`<button data-fjump="wavecard">WAVE</button>`:""}<button data-fjump="postsbox">みんなの攻略</button></nav>`;
-    h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">ステージ効果</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul>${f.dates.length?`<p class="note-h">開催日</p><div class="sealdates">${f.dates.slice().reverse().map(d=>`<span>${esc(d)}</span>`).join("")}</div>`:""}</div><div>`;
+    h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">ステージ効果</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":(l.dp||l.pol)>0?"pos":(l.dp||l.pol)<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul>${f.dates.length?`<p class="note-h">開催日</p><div class="sealdates">${f.dates.slice().reverse().map(d=>`<span>${esc(d)}</span>`).join("")}</div>`:""}</div><div>`;
   }else{
   const fl=FLOORS.filter(x=>x.type===S.curType&&!x.seal).slice().reverse();
   const fbs=fl.map(x=>{const c=Object.keys(place(x.key)).length;return `<button class="floorbtn" data-floor="${esc(x.key)}" aria-current="${x.key===f.key}" aria-label="${esc(x.floor)}階"><b>${esc(x.floor)}</b>${c?`<small>${c}</small>`:""}</button>`;}).join("");
@@ -2711,7 +2738,7 @@ function renderTier(){
   h+=`<div class="fhero${bimg?"":" noimg"}">${bimg?`<span class="fhbg" style="background-image:url('${encU(bimg)}')"></span><img class="fhimg" src="${encU(bimg)}" alt="">`:""}${PUB?`<div class="fhtop fhtop2"><button class="cpback" data-gosub="babel">‹ 階層一覧</button></div>`:`<div class="fhtop">${typeSeg("fhseg")}</div>`}<div class="fhtxt">${PUB?`<div class="fhty">${esc(f.type)}</div>`:""}<div class="fhl"><b>DEEP<i>${esc(f.floor)}</i></b></div><h2>${esc(f.boss||"（ボス未登録）")}</h2>${f.attr?`<span class="fhrec"><span class="attr ${esc(f.attr)}">推奨 ${esc(f.attr)}</span>${ic(f.attr,"big")}</span>`:""}</div><div class="floors fhfloors" aria-label="階層">${fbs}</div></div>`;
   /* ページ内ジャンプ：下線のタブ。下へ進んでもヘッダーの下に残り、今いる所に下線（サブメニューはこのページだけ上に流れる） */
   h+=`<nav class="fjump" aria-label="このページの中へ移動"><button data-fjump="fcbody" class="on">情報</button>${(TEAMS[f.key]||[]).length?`<button data-fjump="teams">編成例</button>`:""}<button data-fjump="tcrit">Tier表</button>${(f.waves||[]).length?`<button data-fjump="wavecard">WAVE</button>`:""}${f.all?"":`<button data-fjump="postsbox">みんなの攻略</button>`}</nav>`;
-  h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">解析データ</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>`;
+  h+=`<div class="floorcard fcbody"><div class="fgrid"><div><p class="note-h">解析データ</p><ul class="effects">${f.lines.map(l=>`<li class="${l.sec?"sec":(l.dp||l.pol)>0?"pos":(l.dp||l.pol)<0?"neg":""}">${esc(l.text)}</li>`).join("")||'<li class="sec">なし</li>'}</ul></div><div>`;
   }
   if(f.point)h+=clampBox("攻略のコツ",f.point,f.key+"|point");
   if(f.comment)h+=clampBox("コメント",f.comment,f.key+"|comment");
@@ -3067,7 +3094,7 @@ const FLOPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.dataset.fl)return;if(d.open)FLOPEN.add(d.dataset.fl);else FLOPEN.delete(d.dataset.fl);},true);
 function floorInfoHtml(key,pool,label){const f=floorObj(key);if(!f)return "";const fk=key+"|"+(label||"");
   const P=OFFICIAL[key]||{};const rows=TIERS.map(t=>[t,Object.keys(P).filter(k=>P[k]===t)]).filter(([,ks])=>ks.length);
-  const ef=(f.lines||[]).map(l=>`<li class="${l.sec?"sec":l.pol>0?"pos":l.pol<0?"neg":""}">${esc(l.text)}</li>`).join("");
+  const ef=(f.lines||[]).map(l=>`<li class="${l.sec?"sec":(l.dp||l.pol)>0?"pos":(l.dp||l.pol)<0?"neg":""}">${esc(l.text)}</li>`).join("");
   const ts=TEAMS[key]||[];const W=f.seal?"封印戦":"階層";
   // 邪魔にならないよう、情報・編成例・Tier表はそれぞれ閉じたトグル（開いた状態は FLOPEN）
   const box=(id,sum,inner)=>`<details class="flinfo" data-fl="${esc(fk+"|"+id)}"${FLOPEN.has(fk+"|"+id)?" open":""}><summary>${sum}</summary><div class="flbody">${inner}</div></details>`;
