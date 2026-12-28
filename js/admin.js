@@ -2329,7 +2329,8 @@ function tierBulk(ops) { ops.forEach(([fk, id, t]) => { const P = R.OFFICIAL[fk]
 const NW = { edit: null, confirm: null };
 function newsBlank() { return { title: "", body: "", cat: "info", date: R.jstDay(), pin: false, renew: false }; }
 function renderNews() {
-  const list = R.newsSorted(NEWSLIST);
+  const list = R.newsSorted(R.NEWS);
+  const gitOnly = n => !NEWSLIST.some(x => x.id === n.id); // GitHub の data/news-git.json から来たもの（直すと管理画面の方で上書き）
   // お知らせ（UI 見直し 2026-12）：一覧は押すと編集のカード、編集は Tips と同じ白い1枚（題名・種類・日付・固定・本文）。保存は下に固定の帯、スマホは「プレビュー」⇔「編集」
   if (NW.edit) {
     const e = NW.edit, wide = matchMedia("(min-width:1000px)").matches;
@@ -2364,7 +2365,7 @@ function renderNews() {
   const snip = b => String(b || "").replace(/\s+/g, " ").trim().slice(0, 90);
   AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>NEWS</small>お知らせ</h2><span class="count">${list.length}件</span><span style="flex:1"></span><button class="btn primary edadd" data-nw="new">＋ お知らせを書く</button></div>
   <p class="hint fbhint">公開サイトの「お知らせ」と新着の帯に出ます。押すと編集。</p>
-  <div class="nwlist">${list.map(n => `<button class="nwcard" data-nwedit="${esc(n.id)}"><span class="nwc1"><span class="ncat nwcat-${esc(n.cat || "info")}">${esc(R.NCAT[n.cat] || R.NCAT.info)}</span><span class="count">${esc(n.date || "")}</span>${n.pin ? `<span class="nwpin">${window.svgI ? svgI("pin") : ""}固定</span>` : ""}</span><b>${esc(n.title || "（題名なし）")}</b>${n.body ? `<small>${esc(snip(n.body))}</small>` : ""}<i class="nwgo">›</i></button>`).join("") || '<p class="count">まだお知らせはありません。</p>'}</div>`;
+  <div class="nwlist">${list.map(n => `<button class="nwcard" data-nwedit="${esc(n.id)}"><span class="nwc1"><span class="ncat nwcat-${esc(n.cat || "info")}">${esc(R.NCAT[n.cat] || R.NCAT.info)}</span><span class="count">${esc(n.date || "")}</span>${n.pin ? `<span class="nwpin">${window.svgI ? svgI("pin") : ""}固定</span>` : ""}${gitOnly(n) ? `<span class="nwpin">GitHub</span>` : ""}</span><b>${esc(n.title || "（題名なし）")}</b>${n.body ? `<small>${esc(snip(n.body))}</small>` : ""}<i class="nwgo">›</i></button>`).join("") || '<p class="count">まだお知らせはありません。</p>'}</div>`;
 }
 async function saveNews() {
   const e = NW.edit; const title = (e.title || "").trim();
@@ -2388,8 +2389,9 @@ async function delNews(id) {
     await F.runTransaction(F.db, async tx => {
       const ref = F.doc(F.db, "public", "news"); const s = await tx.get(ref);
       let list = []; try { list = s.exists() && s.data().json ? JSON.parse(s.data().json) : NEWSLIST.slice(); } catch (er) { }
-      const old = list.find(x => x.id === id); if (!old) return;
+      const old = list.find(x => x.id === id) || (R.NEWSGIT || []).find(x => x.id === id); if (!old) return;
       list = list.filter(x => x.id !== id);
+      if ((R.NEWSGIT || []).some(x => x.id === id)) list.push({ id, hide: true }); // GitHub の分は消せないので「消した」印を残す
       tx.set(ref, { json: JSON.stringify(list), at: now(), count: list.length });
       tx.set(F.doc(F.db, "log", rid()), logDoc({ act: "news", label: `削除：${old.title}` }));
     });
@@ -3367,7 +3369,7 @@ function onAdminClick(e) {
   if (ds.nw === "cancel") { NW.edit = null; NW.confirm = null; renderNews(); window.scrollTo(0, 0); return; }
   if (ds.nw === "save") { saveNews(); return; }
   if (ds.nw === "delno") { NW.confirm = null; renderNews(); return; }
-  if (ds.nwedit) { const n = NEWSLIST.find(x => x.id === ds.nwedit); if (n) { NW.edit = Object.assign(newsBlank(), n, { renew: false }); NW.pv = false; NW.confirm = null; NW.jump = true; renderNews(); } return; }
+  if (ds.nwedit) { const n = R.NEWS.find(x => x.id === ds.nwedit); if (n) { NW.edit = Object.assign(newsBlank(), n, { renew: false }); NW.pv = false; NW.confirm = null; NW.jump = true; renderNews(); } return; }
   if (ds.nwdel) { NW.confirm = ds.nwdel; renderNews(); return; }
   if (ds.nwdelyes) { delNews(ds.nwdelyes); return; }
 }
