@@ -1481,6 +1481,14 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   .fhero .floorbtn[aria-current="true"]{background:#fff;color:#0b4fb3;border-color:#fff}
   .fhero .floorbtn[aria-current="true"] b,.fhero .floorbtn[aria-current="true"] small{color:#0b4fb3}
 }
+
+/* 運営が書く文章（txtHtml）：太字・箇条書き・番号・リンク・wiki内の情報 */
+.txt{white-space:normal}.txt p{margin:0 0 .55em}.txt p:last-child,.txt ul:last-child,.txt ol:last-child{margin-bottom:0}
+.txt ul,.txt ol{margin:.15em 0 .55em;padding-left:1.35em}.txt li{margin:.1em 0}.txt b{font-weight:800;color:inherit}
+.txt a{color:var(--accent);text-decoration:underline}.txt .embrow{margin:.4em 0}
+.wvp{display:flex;gap:6px;align-items:flex-start;margin:0 0 6px;font-size:14px;line-height:1.65}.wvp:last-child{margin-bottom:0}.wvp .txt{flex:1;min-width:0}.wvp .wvt{flex:none;margin-top:2px}
+.sw .txt{margin:2px 0 0;font-size:13.5px;line-height:1.6}
+.clamp.txt{display:block;max-height:6.7em;overflow:hidden}.clampbox.open .clamp.txt{max-height:none}
 </style>
 </head>
 <body>
@@ -1713,7 +1721,7 @@ function fjSpy(){const n=document.querySelector("#main .fjump");if(!n)return;if(
 let FJRAF=0;addEventListener("scroll",()=>{if(FJRAF)return;FJRAF=requestAnimationFrame(()=>{FJRAF=0;fjSpy();});},{passive:true});
 function wavesHtml(f){const w=(f&&f.waves)||[];if(!w.length)return "";if(MODE!=="admin"&&!w.some(x=>x.f||x.t))return "";
   // 1 wave＝1行：左に番号、右に「特徴」「コツ」の小さいラベル付きの文
-  if(MODE!=="admin")return `<div class="floorcard wavecard"><p class="note-h">${svgI("wave")} WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvl2">${w.map((x,i)=>`<div class="wv2"><b class="wvn2"><small>WAVE</small>${i+1}</b><div class="wvb2">${x.f?`<p><span class="wvt">特徴</span>${esc(x.f).replace(/\n/g,"<br>")}</p>`:""}${x.t?`<p><span class="wvt t">コツ</span>${esc(x.t).replace(/\n/g,"<br>")}</p>`:""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;
+  if(MODE!=="admin")return `<div class="floorcard wavecard"><p class="note-h">${svgI("wave")} WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvl2">${w.map((x,i)=>`<div class="wv2"><b class="wvn2"><small>WAVE</small>${i+1}</b><div class="wvb2">${x.f?`<div class="wvp"><span class="wvt">特徴</span><div class="txt">${txtHtml(x.f)}</div></div>`:""}${x.t?`<div class="wvp"><span class="wvt t">コツ</span><div class="txt">${txtHtml(x.t)}</div></div>`:""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;
   return `<div class="floorcard wavecard"><p class="note-h">${svgI("wave")} WAVE情報 <small class="count">全${w.length} wave</small></p><div class="wvlist">${w.map((x,i)=>`<div class="wv"><b class="wvn">WAVE ${i+1}</b><div class="wvb">${x.f?clampBox("特徴",x.f,f.key+"|w"+i+"f"):""}${x.t?clampBox("立ち回りのコツ",x.t,f.key+"|w"+i+"t"):""}${!x.f&&!x.t?'<p class="count">まだ情報がありません</p>':""}</div></div>`).join("")}</div></div>`;}
 function buildModels(){
   const d=data("chars");
@@ -2055,27 +2063,29 @@ function embCands(t,q){const L=[];const hit=s=>khit(s,q||"");
   else if(t==="tip")TIPS.filter(x=>hit(x.title)).forEach(x=>L.push({v:x.id,label:x.title,sub:x.tags.map(g=>"#"+g).join(" "),img:""}));
   return L;}
 function mdUrl(u){u=String(u||"").trim().replace(/&amp;/g,"&");if(/^(javascript|data|vbscript):/i.test(u))return "";if(/^\/\//.test(u))return "";return u;}
-function mdInline(t){let s=esc(t);
+function mdInline(t,lite){let s=esc(t);
   s=s.replace(EMBRE,(m,ty,v)=>embHtml(ty,v.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'"),false));
   s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>{const h=mdUrl(u);if(!h)return a;const ext=/^https?:/i.test(h)&&!h.startsWith(location.origin);return `<a href="${esc(h)}"${ext?' target="_blank" rel="noopener"':""}>${a}</a>`;});
   s=s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
   s=s.replace(/(^|[\s(（])(https?:\/\/[^\s<>"']+)/g,(m,p,u)=>`${p}<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
-  s=s.replace(/(^|[\s(（])[#＃]([^\s#＃<、,，。]+)/g,(m,p,g)=>`${p}<a class="tiptagl" href="?tab=tips&amp;tag=${encodeURIComponent(g)}" data-tiptag="${esc(g)}">#${g}</a>`);
+  if(!lite)s=s.replace(/(^|[\s(（])[#＃]([^\s#＃<、,，。]+)/g,(m,p,g)=>`${p}<a class="tiptagl" href="?tab=tips&amp;tag=${encodeURIComponent(g)}" data-tiptag="${esc(g)}">#${g}</a>`);
   return s;}
-function mdHtml(text){const out=[];let list=null,para=[];
-  const flushP=()=>{if(para.length){out.push(`<p>${para.map(mdInline).join("<br>")}</p>`);para=[];}};
+function mdHtml(text,lite){const out=[];let list=null,para=[];const inl=t=>mdInline(t,lite);
+  const flushP=()=>{if(para.length){out.push(`<p>${para.map(inl).join("<br>")}</p>`);para=[];}};
   const close=()=>{if(list){out.push(`<${list.t}>${list.items.map(x=>`<li>${x}</li>`).join("")}</${list.t}>`);list=null;}};
   String(text||"").replace(/\r/g,"").split("\n").forEach(l=>{let m;
     if(!l.trim()){flushP();close();return;}
-    if((m=/^(#{1,3})\s+(.*)$/.exec(l))){flushP();close();const lv=m[1].length<=2?3:4;out.push(`<h${lv}>${mdInline(m[2])}</h${lv}>`);return;}
-    if(/^\s*(-{3,}|―{2,}|ー{3,})\s*$/.test(l)){flushP();close();out.push("<hr>");return;}
+    if(!lite&&(m=/^(#{1,3})\s+(.*)$/.exec(l))){flushP();close();const lv=m[1].length<=2?3:4;out.push(`<h${lv}>${mdInline(m[2])}</h${lv}>`);return;}
+    if(!lite&&/^\s*(-{3,}|―{2,}|ー{3,})\s*$/.test(l)){flushP();close();out.push("<hr>");return;}
     if((m=/^\s*\[\[(char|script|floor|sword|event|knight|boss|tip)\s*[:：]\s*([^\]]+?)\]\]\s*$/.exec(l))){flushP();close();out.push(`<div class="embrow">${embHtml(m[1],m[2],true)}</div>`);return;}
-    if((m=/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(l))){flushP();close();const u=mdUrl(m[2]);if(u)out.push(`<figure><img src="${esc(TIPIMG[u]||u)}" alt="${esc(m[1])}" loading="lazy">${m[1]?`<figcaption>${esc(m[1])}</figcaption>`:""}</figure>`);return;}
-    if((m=/^\s*[>＞]\s?(.*)$/.exec(l))){flushP();close();out.push(`<blockquote>${mdInline(m[1])}</blockquote>`);return;}
+    if(!lite&&(m=/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(l))){flushP();close();const u=mdUrl(m[2]);if(u)out.push(`<figure><img src="${esc(TIPIMG[u]||u)}" alt="${esc(m[1])}" loading="lazy">${m[1]?`<figcaption>${esc(m[1])}</figcaption>`:""}</figure>`);return;}
+    if(!lite&&(m=/^\s*[>＞]\s?(.*)$/.exec(l))){flushP();close();out.push(`<blockquote>${mdInline(m[1])}</blockquote>`);return;}
     const ul=/^\s*(?:・|-\s|•|\*\s)\s*(.*)$/.exec(l),ol=/^\s*\d+[.．)）]\s+(.*)$/.exec(l);
-    if(ul||ol){flushP();const t=ul?"ul":"ol";if(!list||list.t!==t){close();list={t,items:[]};}list.items.push(mdInline((ul||ol)[1]));return;}
+    if(ul||ol){flushP();const t=ul?"ul":"ol";if(!list||list.t!==t){close();list={t,items:[]};}list.items.push(inl((ul||ol)[1]));return;}
     close();para.push(l);});
   flushP();close();return out.join("");}
+// 運営が書く文章（攻略のコツ・コメント・WAVE・運用メモ・強いところ／弱いところ・お知らせ など）：**太字**・「・」「- 」箇条書き・「1. 」番号・[文字](URL)・URL・wiki内の情報 [[種類:ID]]。見出し・画像・#タグは使わない
+const txtHtml=t=>mdHtml(t,1);
 // 一覧・検索に出す本文の地の文（記号を外す）
 const mdPlain=t=>String(t||"").replace(EMBRE,(m,ty,v)=>embName(ty,v)).replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm,"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*\*/g,"").replace(/^\s*(#{1,3}\s+|[>＞]\s?|[-・•*]\s|\d+[.．)）]\s+)/gm,"").replace(/^\s*-{3,}\s*$/gm,"").replace(/\s+/g," ").trim();
 const tday=t=>{if(!t)return "";const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;};
@@ -2439,6 +2449,8 @@ function scriptCard(s){const img=SFULL[s.id]||SIMG[s.id];
 
 /* 運用メモの入力（Tier表の編集ができるとき＝自分用Tier表・管理画面の運営Tier表） */
 function openTNote(k){const f=curFloor();if(!f)return;const e=eparse(k);const c=CHMAP[e.id];if(!c)return;
+  // 運営Tier表の運用メモは管理画面の文章エディタで（太字・箇条書きなど。自分用は今までどおり）
+  if(MODE==="admin"&&!MINE()&&window.RXTX){window.RXTX.open({label:"使い方のコツ",sub:`${c.name}${e.star?" ★"+e.star:""}・${f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor}`,value:tnote(f.key,k),max:2000,ph:"このキャラのこの階層での使い方・運用方法（置き場所、スキルを使うタイミング、相性の良い編成など）",done:v=>{if(v.trim()===String(tnote(f.key,k)||"").trim())return;setTNote(f.key,k,v);render();toast("使い方のコツを保存しました");}});return;}
   document.getElementById("detailBody").innerHTML=`<div class="tnedit"><h2>${svgI("chat")} 使い方のコツ</h2><p><b>${esc(c.name)}</b>${e.star?" ★"+esc(e.star):""}（${esc(f.all?"キャラクター全体Tier":f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor)}）</p>
   <textarea id="tnText" placeholder="このキャラのこの階層での使い方・運用方法（置き場所、スキルを使うタイミング、相性の良い編成など）">${esc(tnote(f.key,k))}</textarea>
   <p class="hint">${MINE()?"自分用のメモです。このブラウザにだけ保存されます。":"運営Tier表のメモです。保存すると公開サイトにそのまま出ます。"}空にして保存すると消えます。</p>
@@ -2529,7 +2541,7 @@ function openCompare(k){
     h=H0+h+cmpSec("基本情報")+BASIC+cmpSkTog(l.length);
     h+=txt("スキル（覚醒13）",blk("スキル名","スキルクールタイム","覚醒13 スキル効果"))+txt("BLADE（Lv13）",blk("BLADE名","BLADEゲージ","Lv13 BLADE効果"))+txt("特性（Lv5）",blk("特性名称","","Lv5 特性効果"))
       +txt("特性開放 ★4",c=>v(c,"特性開放 ★4")?`<div class="cmpeff">${kwHtml(v(c,"特性開放 ★4"))}</div>`:"")+txt("特性開放 ★5",c=>v(c,"特性開放 ★5")?`<div class="cmpeff">${kwHtml(v(c,"特性開放 ★5"))}</div>`:"")
-      +txt("強いところ",c=>esc(v(c,"強いところ")).replace(/\n/g,"<br>"))+txt("弱いところ",c=>esc(v(c,"弱いところ")).replace(/\n/g,"<br>"));
+      +txt("強いところ",c=>`<div class="txt">${txtHtml(v(c,"強いところ"))}</div>`)+txt("弱いところ",c=>`<div class="txt">${txtHtml(v(c,"弱いところ"))}</div>`);
   }else{
     const c=CMPF.char?CHMAP[CMPF.char]:null;
     h=`<h2>スクリプトをくらべる</h2><div class="cmphead"><span class="cmpwith">キャラとの相性も見る：<button class="btn small" data-cmpcharpick="1">${c?`${IMG[c.id]?`<img src="${IMG[c.id]}" alt="">`:""}${esc(c.name)}`:"キャラを選ぶ"}</button>${c?`<button class="btn small" data-cmpcharclr="1" aria-label="キャラを外す">✕</button>`:""}</span><span class="count">いちばん高い数値は色付き。</span>${cmpDiffSw()}</div>`;
@@ -2653,7 +2665,7 @@ function morphKids(a,b){
 // 使い回した要素にイベントを重ねて付けないよう、付けた要素には _b の印を付ける
 /* 長い文章（攻略のコツ・コメント）は4行まで見せて「続きを読む」。開いた状態は描き直しても保つ */
 const CLAMPOPEN=new Set(),MEMOOPEN=new Set();
-const clampBox=(title,text,key)=>`<div class="clampbox${CLAMPOPEN.has(key)?" open":""}" data-ck="${esc(key)}"><p class="note-h">${esc(title)}</p><p class="note-b clamp">${esc(text)}</p><button class="clampbtn" data-clamp="${esc(key)}" hidden>${CLAMPOPEN.has(key)?"閉じる ▲":"続きを読む ▼"}</button></div>`;
+const clampBox=(title,text,key)=>`<div class="clampbox${CLAMPOPEN.has(key)?" open":""}" data-ck="${esc(key)}"><p class="note-h">${esc(title)}</p><div class="note-b clamp txt">${txtHtml(text)}</div><button class="clampbtn" data-clamp="${esc(key)}" hidden>${CLAMPOPEN.has(key)?"閉じる ▲":"続きを読む ▼"}</button></div>`;
 function fixClamps(){requestAnimationFrame(()=>document.querySelectorAll(".clampbox").forEach(b=>{const p=b.querySelector(".clamp"),btn=b.querySelector(".clampbtn");if(!p||!btn)return;btn.hidden=!(b.classList.contains("open")||p.scrollHeight>p.clientHeight+2);}));}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-clamp]");if(!b)return;const k=b.dataset.clamp,box=b.closest(".clampbox");const on=!box.classList.contains("open");box.classList.toggle("open",on);if(on)CLAMPOPEN.add(k);else CLAMPOPEN.delete(k);b.textContent=on?"閉じる ▲":"続きを読む ▼";});
 document.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.dataset.memo)return;if(d.open)MEMOOPEN.add(d.dataset.memo);else MEMOOPEN.delete(d.dataset.memo);},true);
@@ -2941,7 +2953,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDe
 function teamOneHtml(t,open,tk){if(tk&&TEAMOPEN.has(tk))open=true;const ms=t.members;const hasOrd=ms.some(m=>m.ord);const {ho,hs,nc,ns}=ownNot();
   const tog=`<span class="tmvseg">${[["c","キャラ"],["s","スクリプト"]].map(([k,l])=>`<button data-tmv="${k}" aria-pressed="${TMV===k}">${l}</button>`).join("")}</span>`;
   return `<details class="team tv-${TMV}"${open?" open":""}${tk?` data-tk="${esc(tk)}"`:""}><summary><span class="tmhd"><b>${esc(t.name||"(名前なし)")}</b><span class="tmfx">${ms.filter(m=>m.id).map(m=>{const c=CHMAP[m.id];return `<span class="tmf${nc(m.id)}" title="${esc(c?c.name:m.id)}${nc(m.id)?"（未所持）":""}">${c?cth(c):`<span class="noth">${esc([...m.id][0]||"")}</span>`}${m.ord?`<i class="tmo">${esc(m.ord)}</i>`:""}</span>`;}).join("")}</span></span><span class="tmtg" aria-hidden="true"></span></summary>
-    <div class="tmbar">${tog}${hasOrd?`<span class="tmordn">右上の青い数字＝出撃順（出撃AUTOカスタマイズ）</span>`:""}${ho?`<span class="tmordn">グレー＝所持していない${hs?"キャラ・スクリプト":"キャラ"}</span>`:""}</div>${teamCardsHtml(ms,{nc,ns})}${swordLine(t.sword)}${t.comment?`<p class="note-b">${esc(t.comment)}</p>`:""}</details>`;}
+    <div class="tmbar">${tog}${hasOrd?`<span class="tmordn">右上の青い数字＝出撃順（出撃AUTOカスタマイズ）</span>`:""}${ho?`<span class="tmordn">グレー＝所持していない${hs?"キャラ・スクリプト":"キャラ"}</span>`:""}</div>${teamCardsHtml(ms,{nc,ns})}${swordLine(t.sword)}${t.comment?`<div class="note-b txt">${txtHtml(t.comment)}</div>`:""}</details>`;}
 function teamsHtml(f){
   const ts=TEAMS[f.key]||[];
   return `<div class="teams"><p class="note-h">編成例</p>${ts.map(t=>teamOneHtml(t,false,f.key+"|"+t.name)).join("")||'<p class="count">まだ編成例がありません</p>'}
@@ -3059,7 +3071,7 @@ function floorInfoHtml(key,pool,label){const f=floorObj(key);if(!f)return "";con
   return `<div class="flinfos">`+box("info",`${svgI("info")} ${f.seal?"ステージ効果":"解析データ"}・攻略のコツ`,
     `<p class="flboss">${BOSS[f.bossId]||BOSS[f.boss]?`<img src="${BOSS[f.bossId]||BOSS[f.boss]}" alt="">`:""}<span><b>${esc(f.seal?"封印戦 "+f.floor:f.type+" DEEP "+f.floor)}</b>${f.boss?` ${esc(f.boss)}`:""}${f.attr?` <span class="count">（推奨 ${esc(f.attr)}）</span>`:""}</span></p>
     ${ef?`<p class="note-h">${f.seal?"ステージ効果":"解析データ"}</p><ul class="effects">${ef}</ul>`:""}
-    ${f.point?`<p class="note-h">攻略のコツ</p><p class="note-b">${esc(f.point)}</p>`:""}${(f.waves||[]).length?`<p class="note-h">WAVE情報（全${f.waves.length} wave）</p>${f.waves.map((x,i)=>`<p class="note-b"><b>WAVE ${i+1}</b>${x.f?`\n${esc(x.f)}`:""}${x.t?`\n【立ち回り】${esc(x.t)}`:""}</p>`).join("")}`:""}${f.comment?`<p class="note-h">コメント</p><p class="note-b">${esc(f.comment)}</p>`:""}${!ef&&!f.point&&!f.comment?'<p class="count">まだ情報がありません</p>':""}`)
+    ${f.point?`<p class="note-h">攻略のコツ</p><div class="note-b txt">${txtHtml(f.point)}</div>`:""}${(f.waves||[]).length?`<p class="note-h">WAVE情報（全${f.waves.length} wave）</p>${f.waves.map((x,i)=>`<p class="note-b"><b>WAVE ${i+1}</b>${x.f?`\n${esc(x.f)}`:""}${x.t?`\n【立ち回り】${esc(x.t)}`:""}</p>`).join("")}`:""}${f.comment?`<p class="note-h">コメント</p><div class="note-b txt">${txtHtml(f.comment)}</div>`:""}${!ef&&!f.point&&!f.comment?'<p class="count">まだ情報がありません</p>':""}`)
   +box("teams",`${svgI("team")} クリア編成例 <small class="count">${ts.length}件</small>`,ts.length?ts.map(t=>teamOneHtml(t,false,"fi|"+key+"|"+t.name)).join(""):`<p class="count">この${W}の編成例はまだありません</p>`)
   +box("tier",`${svgI("tier")} 運営Tier表${pool&&rows.length?` <small class="count">グレー＝未所持</small>`:""}`,rows.length?`<div class="fltier">${rows.map(([t,ks])=>`<div><b class="t-${esc(t)}">${esc(t)}</b><span>${ks.map(k=>{const e=eparse(k),c=CHMAP[e.id];if(!c)return "";return `<span class="fltc${pool&&!pool[c.id]?" tmnot":""}" title="${esc(c.name)}${e.star?" ★"+e.star:""}">${cth(c)}${e.star?`<i>★${esc(e.star)}</i>`:""}</span>`;}).join("")}</span></div>`).join("")}</div>`:`<p class="count">この${W}の運営Tier表はまだありません</p>`)
   +`</div>`;}
@@ -3427,7 +3439,7 @@ function charParts(c,ctx){const d=data("chars");const P={};
    P.noid=`No ${esc(v("No"))} ／ ID ${esc(c.id)}`;
    const evs=EVENTS.filter(ev=>ev.chars.includes(c.id));P.evs=evs.length?`<div class="evrel" style="margin:0 0 10px"><small class="count">実装イベント</small>${evs.map(ev=>`<button class="chip" data-event="${ev.i}">${esc(ev.name)}（${evd(ev.start)}）</button>`).join("")}</div>`:"";}
   {const sg=take("強いところ"),wk=take("弱いところ");
-   P.sw=(sg||wk)?`<div class="sw">${sg?`<div class="sw-s"><b>強いところ</b><p>${esc(sg).replace(/\n/g,"<br>")}</p></div>`:""}${wk?`<div class="sw-w"><b>弱いところ</b><p>${esc(wk).replace(/\n/g,"<br>")}</p></div>`:""}</div>`:"";}
+   P.sw=(sg||wk)?`<div class="sw">${sg?`<div class="sw-s"><b>強いところ</b><div class="txt">${txtHtml(sg)}</div></div>`:""}${wk?`<div class="sw-w"><b>弱いところ</b><div class="txt">${txtHtml(wk)}</div></div>`:""}</div>`:"";}
   take("効果タグ");P.tags=c.tags.length?`<div class="ctags">${c.tags.map(t=>`<button class="chip" data-tagfilter="${esc(t)}" title="この効果を持つキャラを一覧で見る">${esc(t)}</button>`).join("")}</div>`:"";
   take("おすすめセット");P.syn=synergyHtml(c);
   {const nm=n=>String(v(n)||"").split(/\n/).map(x=>x.trim()).filter(Boolean);const sid=x=>{const o=scOf(x);return o?o.id:x;};const mo=nm("持ちスク").map(sid),rc=nm("おすすめスクリプト").map(sid).filter(x=>!mo.includes(x));take("持ちスク");take("おすすめスクリプト");
@@ -3448,7 +3460,7 @@ function charParts(c,ctx){const d=data("chars");const P={};
     +block("特性","特性名称","",[["Lv1 特性効果","Lv1"],["Lv3 特性効果","Lv3"],["Lv5 特性効果","Lv5"],["特性開放 ★4","★4"],["特性開放 ★5","★5"]]);
   const rest=d.headers.map((n,i)=>[n,i]).filter(([n,i])=>!used.has(n)&&(c.row[i]||"").trim());
   P.rest=rest.length?`<h3>その他</h3><dl class="lv">${rest.map(([n,i])=>`<dt>${esc(n)}</dt><dd>${esc(c.row[i])}</dd>`).join("")}</dl>`:"";
-  P.note="";if(ctx){const es=entries(place(ctx.key)).filter(e=>e.id===c.id&&tnote(ctx.key,e.k));if(es.length)P.note=`<div class="tnotes cdnote"><h3>${esc(ctx.all?"全体Tier":ctx.seal?"封印戦 "+ctx.floor:ctx.type+" DEEP "+ctx.floor)}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)} ${esc(tnote(ctx.key,e.k)).replace(/\n/g,"<br>")}</p>`).join("")}</div>`;}
+  P.note="";if(ctx){const es=entries(place(ctx.key)).filter(e=>e.id===c.id&&tnote(ctx.key,e.k));if(es.length)P.note=`<div class="tnotes cdnote"><h3>${esc(ctx.all?"全体Tier":ctx.seal?"封印戦 "+ctx.floor:ctx.type+" DEEP "+ctx.floor)}での使い方のコツ</h3>${es.map(e=>`<p>${e.star?`<b>★${esc(e.star)}</b> `:""}${badge(e.t)}</p><div class="txt">${txtHtml(tnote(ctx.key,e.k))}</div>`).join("")}</div>`;}
   {const es=entries(place(ALLF.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0));P.allt=es.length?`<h3>キャラクター全体Tier</h3><div class="floortiers">${es.map(e=>`<div>総合${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`).join("")}</div>`:"";}
   P.evals=TYPES.concat(SEALS.length?["封印戦"]:[]).map(t=>{const fs=FLOORS.filter(f=>f.type===t&&entries(place(f.key)).some(e=>e.id===c.id));return fs.length?`<h3>${esc(t)} の評価</h3><div class="floortiers">${fs.flatMap(f=>entries(place(f.key)).filter(e=>e.id===c.id).sort((a,b)=>(+a.star||0)-(+b.star||0)).map(e=>`<div>${f.seal?"":"DEEP "}${esc(f.floor)}${e.star?" ★"+esc(e.star):""} ${badge(e.t)}</div>`)).join("")}</div>`:"";}).join("");
   P.ms=SC.map(s=>Object.assign({s},scMatch(s,c))).filter(x=>x.n>0&&x.roleOk).sort((a,b)=>b.n-a.n||(RAR[b.s.rar]||0)-(RAR[a.s.rar]||0)||b.s.date-a.s.date);
@@ -4129,7 +4141,7 @@ let TNL={f:"",list:[]},TNIX=0;
 function tnSheetHtml(){const e=TNL.list[TNIX];if(!e)return "";const n=TNL.list.length,c=e.c,bn=BANNER[e.id],tn=tnote(TNL.f,e.k);
   // 上に覚醒イラストの帯（Tier・名前・★・属性・ロールを重ねる）、下にコツ、いちばん下に ‹ ［キャラの詳細］ ›
   return `<div class="tnshh${bn?" art":""}"${bn?` style="background-image:url('${bn}')"`:""}>${bn?"":`<span class="tnic">${IMG[e.id]?`<img src="${IMG[e.id]}" alt="">`:""}</span>`}<div class="tnshm"><span class="tnsht">${badge(e.t)}<small>${TNIX+1} / ${n}</small></span><b>${esc(c.name)}${e.star?` <small>★${esc(e.star)}</small>`:""}</b><span class="tnsha">${c.attr?`<span>${ic(c.attr)}${esc(c.attr)}</span>`:""}${c.role?`<span>${ic(c.role)}${esc(c.role)}</span>`:""}</span></div></div>
-  ${tn?`<p class="tnshl">${svgI("chat")} 使い方のコツ</p><div class="tnshb">${esc(tn).replace(/\n/g,"<br>")}</div>`:`<p class="tnshn">使い方のコツはまだありません</p>`}
+  ${tn?`<p class="tnshl">${svgI("chat")} 使い方のコツ</p><div class="tnshb txt">${txtHtml(tn)}</div>`:`<p class="tnshn">使い方のコツはまだありません</p>`}
   <div class="tnshf"><button class="btn tnar" data-tnmv="-1" aria-label="前のキャラ"${TNIX?"":" disabled"}>‹</button><button class="btn primary tndt" data-detail="${esc(e.id)}">キャラの詳細を見る ›</button>${CANEDIT()?`<button class="btn" data-tnedit="${esc(e.k)}">編集</button>`:""}<button class="btn tnar" data-tnmv="1" aria-label="次のキャラ"${TNIX<n-1?"":" disabled"}>›</button></div>`;}
 function openTnSheet(ix){TNIX=ix;let dl=document.getElementById("dlgTN");
   if(!dl){dl=document.createElement("dialog");dl.id="dlgTN";dl.innerHTML=`<div id="tnBody"></div>`;document.body.appendChild(dl);sheetize(dl,1);
@@ -4453,7 +4465,7 @@ function newsSorted(list){return (list||NEWS).slice().sort((a,b)=>(b.pin?1:0)-(a
 function newsSeen(){try{return +localStorage.getItem("rxr-news-seen")||0;}catch(e){return 0;}}
 function linkify(t){return esc(t).replace(/https?:\/\/[^\s<>"']+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,"<br>");}
 function fmtDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?`${m[1]}.${m[2]}.${m[3]}`:esc(d||"");}
-function newsItemHtml(n,seen,open){const isNew=(n.at||0)>seen;return `<details class="news cat-${esc(n.cat||"info")}"${open?" open":""}><summary><span class="ncat">${esc(NCAT[n.cat]||NCAT.info)}</span><span class="ndate">${fmtDate(n.date)}</span><b class="ntitle">${n.pin?svgI("pin")+" ":""}${esc(n.title||"")}</b>${isNew?'<span class="nnew">NEW</span>':""}</summary><div class="nbody">${linkify(n.body||"")}</div></details>`;}
+function newsItemHtml(n,seen,open){const isNew=(n.at||0)>seen;return `<details class="news cat-${esc(n.cat||"info")}"${open?" open":""}><summary><span class="ncat">${esc(NCAT[n.cat]||NCAT.info)}</span><span class="ndate">${fmtDate(n.date)}</span><b class="ntitle">${n.pin?svgI("pin")+" ":""}${esc(n.title||"")}</b>${isNew?'<span class="nnew">NEW</span>':""}</summary><div class="nbody txt">${txtHtml(n.body||"")}</div></details>`;}
 function renderNewsBadge(){
   const seen=newsSeen();const unread=NEWS.filter(n=>(n.at||0)>seen).length;
   const c=document.getElementById("newsCount");if(c){c.hidden=!unread;c.textContent=unread;}
@@ -4539,7 +4551,7 @@ window.RXR={
   setTierCtx(c){TIER_CTX=c==="seal"||c==="all"?c:"babel";sel=null;},get TIER_CTX(){return TIER_CTX;},get SEALS(){return SEALS;},setCurSeal(k){S.curSeal=k;},setCurFloor(k){const f=FLOORS.find(x=>x.key===k&&!x.seal);if(f){S.curType=f.type;S.curFloor=k;}},
   setTierEdit(on,hook){TIER_EDIT=!!on;TIER_HOOK=hook||null;sel=null;renderActionBar();},renderTier(){renderTier();renderActionBar();},
   get curFloor(){return curFloor();},
-  get DOCS(){return DOCS;},setDocs,docHtml,setTips,mdHtml,mdPlain,tagsIn,TIPIMG,embCands,EMBT,get NEWS(){return NEWS;},setNews(v){NEWS=Array.isArray(v)?v:[];renderNewsBadge();},newsItemHtml,newsSorted,NCAT,
+  get DOCS(){return DOCS;},setDocs,docHtml,setTips,mdHtml,txtHtml,mdPlain,tagsIn,TIPIMG,embCands,EMBT,get NEWS(){return NEWS;},setNews(v){NEWS=Array.isArray(v)?v:[];renderNewsBadge();},newsItemHtml,newsSorted,NCAT,
   setOptions,
   liveInput,
   jstDay,get SITE_LOADED(){return SITE_LOADED;},ownEncode,ownDecode,sownDecode,lbLabel,
