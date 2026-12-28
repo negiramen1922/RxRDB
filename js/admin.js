@@ -2324,7 +2324,7 @@ function renderNews() {
     const prev = () => `<div class="tpnote tpnprev nwpv" id="nwPrev">${R.newsItemHtml(Object.assign({ at: now() }, e), 0, true)}</div>`;
     let h = userBar() + `<div class="tpntop"><button class="tpnback" data-nw="cancel">‹ お知らせ一覧</button><span style="flex:1"></span>
       <label class="tpnst nwcat-${esc(e.cat)}"><select id="nwCat" data-nwf="cat" aria-label="種類">${Object.entries(R.NCAT).map(([k, l]) => `<option value="${k}" ${e.cat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-      ${wide ? "" : `<button class="btn tpnmode" data-nw="pv">${NW.pv ? "編集" : "プレビュー"}</button>`}</div>
+</div>${wide ? "" : edTabs(NW.pv, 'data-nw="pv"')}
     <div class="tpnwrap${wide ? " tpnwide" : ""}">${!wide && NW.pv ? prev() : `<article class="tpnote">
       <textarea id="nwTitle" class="tpnt" data-nwf="title" rows="1" maxlength="100" placeholder="お知らせのタイトル">${esc(e.title)}</textarea>
       <div class="nwopts"><label class="nwchip nwdate">${window.svgI ? svgI("cal") : ""}<input id="nwDate" type="date" data-nwf="date" value="${esc(e.date)}"></label>
@@ -2528,7 +2528,7 @@ function renderTipEditor() {
   const prev = () => `<article class="tpnote tpnprev"><h1 class="tpnpt">${esc(d.title) || '<span class="count">（題名なし）</span>'}</h1>${tipTagsOf(d.tags, d.body).length ? `<p class="tpnptags">${tipTagsOf(d.tags, d.body).map(g => "#" + esc(g)).join(" ")}</p>` : ""}<div class="tipbody" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">本文がまだありません</p>'}</div></article>`;
   AM.innerHTML = userBar() + `<div class="tpntop"><button class="tpnback" data-tpback="1">‹ Tips 一覧</button><span style="flex:1"></span>
     <label class="tpnst st-${esc(d.status)}"><select id="tpSt" aria-label="状態">${TIPST.map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-    ${wide ? "" : `<button class="btn tpnmode" data-tppv="${TP.pv ? 0 : 1}">${TP.pv ? "編集" : "プレビュー"}</button>`}</div>
+</div>${wide ? "" : edTabs(TP.pv, `data-tppv="${TP.pv ? 0 : 1}"`)}
   <div class="tpnwrap${wide ? " tpnwide" : ""}">
     ${!wide && TP.pv ? prev() : `<article class="tpnote">
       <textarea id="tpTitle" class="tpnt" rows="1" maxlength="80" placeholder="記事タイトル">${esc(d.title)}</textarea>
@@ -2617,6 +2617,8 @@ function hlWire(ta, cnt) {
     ta.dispatchEvent(new Event("input"));
   });
 }
+// 編集とプレビューのタブ（文章エディタと同じ形）。押していない方にだけ切り替えの印を付ける
+const edTabs = (pv, attr) => `<div class="txmode pgtabs"><button type="button" aria-pressed="${!pv}" ${pv ? attr : ""}>編集</button><button type="button" aria-pressed="${pv}" ${pv ? "" : attr}>プレビュー</button></div>`;
 const TXTOOLS = [["b", "太字"], ["ul", "箇条書き"], ["ol", "番号"], ["link", "リンク"], ["emb", "wiki情報"]];
 const RICHCOLS = { babel: ["攻略のコツ", "コメント"], seals: ["攻略のコツ", "コメント"], teams: ["コメント"], chars: ["強いところ", "弱いところ"] };
 const isRich = (k, n) => (RICHCOLS[k] || []).includes(n);
@@ -2741,7 +2743,7 @@ function renderGuideTab() {
   if (GD.ed != null && list[GD.ed]) {
     const i = GD.ed, it = list[i], t = g ? it.title : it.q, b = g ? it.body : it.a, wide = matchMedia("(min-width:1000px)").matches;
     const prev = () => `<div class="tpnote tpnprev gdpv" id="gdPrev"><h3 class="gdpvh">${esc(t || (g ? "（見出し）" : "（質問）"))}</h3><div class="docsec">${R.docHtml(b)}</div></div>`;
-    AM.innerHTML = userBar() + warn + `<div class="tpntop"><button class="tpnback" data-gd="back">‹ ${g ? "ガイド" : "Q&amp;A"} 一覧</button><span class="count gdpos">${i + 1} / ${list.length}</span><span style="flex:1"></span>${wide ? "" : `<button class="btn tpnmode" data-gd="pv">${GD.pv ? "編集" : "プレビュー"}</button>`}</div>
+    AM.innerHTML = userBar() + warn + `<div class="tpntop"><button class="tpnback" data-gd="back">‹ ${g ? "ガイド" : "Q&amp;A"} 一覧</button><span class="count gdpos">${i + 1} / ${list.length}</span><span style="flex:1"></span></div>${wide ? "" : edTabs(GD.pv, 'data-gd="pv"')}
     <div class="tpnwrap${wide ? " tpnwide" : ""}">${!wide && GD.pv ? prev() : `<article class="tpnote">
       <textarea id="gdTitle" class="tpnt" data-gdf="${i}|${g ? "title" : "q"}" rows="1" maxlength="120" placeholder="${g ? "見出し" : "質問"}">${esc(t || "")}</textarea>
       <textarea id="gdBody" class="tpnb" data-gdf="${i}|${g ? "body" : "a"}" maxlength="5000" placeholder="${g ? "本文" : "答え"}">${esc(b || "")}</textarea>
@@ -3828,6 +3830,16 @@ dialog#dlgTx .txbar{position:absolute;left:0;right:0;bottom:0;border-top:1px sol
 .hlm .hl{color:#1f6fd1;text-decoration:underline}
 .hlm .hh{color:#14294f;text-shadow:.5px 0 0 currentColor;background:linear-gradient(transparent 70%,#dbe8ff 70%)}
 .txhow{display:flex;justify-content:space-between;gap:10px}#txCnt{flex:none;font-variant-numeric:tabular-nums}
+/* 編集画面をそろえる（UI 見直し 2026-12）：Tips・お知らせ・ガイドの編集も文章エディタと同じ白い1枚（地も白・紙の影なし・編集／プレビューはタブ） */
+body.pged #admin,body.pged main#adminMain{background:#fff}
+.tpntop{background:#fff;margin:0;padding:10px 4px 4px;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+.tpntop .tpnback{background:none;box-shadow:none;border:0;padding:6px 2px;color:#14294f;font-weight:800;transform:none}
+.tpntop .tpnback::before,.tpntop .tpnback::after{display:none}
+.pgtabs{margin:0 0 0;padding:0 4px;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+.tpnwrap{background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);min-height:70vh}
+.tpnwrap .tpnote{box-shadow:none;padding:12px 4px 10px}
+.tpnwide .tpnote{padding:16px 8px}
+.tpnwide .tpnside{border-left:1px solid #e3eaf3;padding-left:16px}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
