@@ -1992,8 +1992,8 @@ function renderHome(){
   ${last?`<button class="btn primary hlast" data-gosub="${esc(S.lastTab)}">▶ 前回の続き：${esc(last)}</button>`:""}</div>
   <div class="hgrid">
   ${card("01","chars",cimg,"CHARACTERS","キャラクター","ステータス・スキル・特性",hrow("chars","list","キャラ一覧")+hrow("ctier","tier","全体Tier","総合評価")+hrow("own","own","所持率チェッカー","",1)+hrow("rank:chars","rank","ランキング"))}
-  ${card("02","babel",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} DEEP ${esc(f.floor)}</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
-  ${card("03","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
+  ${card("02","scripts",simg,"SCRIPTS","スクリプト","効果と、条件に合うキャラ",hrow("scripts","list","スクリプト一覧")+hrow("sown","own","所持率チェッカー","",1)+hrow("rank:scripts","rank","ランキング"))}
+  ${card("03","babel",HERO,"BABEL","バベル","階層ごとのTier表・解析データ・編成例",tops.map(f=>{const bi=BOSS[f.bossId]||BOSS[f.boss]||"";return `<button class="hrow" data-homefloor="${esc(f.key)}"><span class="hrb"${bi?` style="background-image:url('${encU(bi)}')"`:""}></span><b>${esc(f.type.replace(/バベル$/,"").replace(/^バベル/,""))} DEEP ${esc(f.floor)}</b>${f.boss?`<small>${esc(f.boss)}</small>`:""}</button>`;}).join(""))}
   ${NOSEAL()?"":card("04","seal",sealImg,"SEAL","封印戦","Tier表・ステージ効果・過去の開催日")}
   ${EVENTS.length?card(NOSEAL()?"04":"05","events",rnd(EVENTS.map(ev=>EVTF[ev.id]).filter(Boolean)),"EVENTS","イベント","復刻・実装キャラ・登場ボス"):""}
   </div>
