@@ -11,7 +11,7 @@
 
 - 作業用のブランチ：**`claude/bold-pasteur-wbmkva`**（UI 見直しは 2026-12-28 に ver 1.2.000 として main に入れた）
   - 新しいチャットでは別のブランチ名を割り当てられることがある。そのときは **このブランチを元に続ける**（`git fetch origin claude/bold-pasteur-wbmkva` して、そこから作業ブランチを作る／または同じブランチに push してよいかオーナーに確認）。
-- 本番（rxrwiki.com）：ver **1.2.001**（1.2.000 が UI 見直しを入れた節目）。次は 1.2.002。
+- 本番（rxrwiki.com）：ver **1.2.002**（1.2.000 が UI 見直しを入れた節目）。次は 1.2.003。
 - 試験用の画面：**rxrwiki.com/test/**（ブランチの index.html などを main の `test/` に写したもの。オーナーが実機で確かめる場所）。ここには最新の案（オーナーが OK したもの）まで入っている。
 - 画面の仕様書：**rxrwiki.com/test/spec/**（`tools/spec/make.py`。スマホの画面の見本と OK の条件）。**PC の左右の形はまだ載っていない**。
 
@@ -27,7 +27,7 @@
   1. 案を作る → **ブランチにだけ** commit・push（題に「案：」）
   2. A/B の画像を送って聞く
   3. オーナーが「B で test に入れる」など OK したら → CLAUDE.md に書く → commit・push → **test を作り直して main に push**（下の手順）
-- 「メインいれてください」と言われたときだけ本番に入れる（CLAUDE.md の「バージョン」の手順。次は 1.2.002。data/updates.json に1件）。
+- 「メインいれてください」と言われたときだけ本番に入れる（CLAUDE.md の「バージョン」の手順。次は 1.2.003。data/updates.json に1件）。
 - PR は頼まれたときだけ作る。commit にモデル名を書かない。
 
 ### test を作り直す手順
