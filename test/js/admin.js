@@ -1860,22 +1860,24 @@ function renderImg() {
   // 画像あり／なしの数には、未実装のキャラ・スクリプトを入れない（画像の割り当て先には出す）
   const unrel = new Set(IM.k === "char" ? rowsOf("chars").filter(c => c["実装"] === "未実装").map(c => c["ID"]) : IM.k === "script" ? rowsOf("scripts").filter(c => c["実装"] === "未実装").map(c => idOf("scripts", c)) : IM.k === "knight" ? rowsOf("people").filter(c => c["立ち絵"] === "なし").map(c => idOf("people", c)) : []);
   const tg = targets(IM.k); const tgc = tg.filter(t => !unrel.has(t.key)); const has = tgc.filter(t => hasImage(IM.k, t.key)); const miss = tgc.filter(t => !hasImage(IM.k, t.key));
-  let h = userBar() + `<div class="toolbar"><h2><small>IMAGES</small>画像</h2><div class="seg">${Object.keys(IKIND).map(k => `<button data-imk="${k}" aria-pressed="${IM.k === k}">${IKIND[k]}</button>`).join("")}</div>${tg.length > 1 ? `<span class="count">画像あり ${has.length} / ${tgc.length}${unrel.size ? `（${IM.k === "knight" ? "立ち絵なし" : "未実装"}の${unrel.size}件は除く）` : ""}</span>` : ""}</div>`;
+  const IKS = { char: "キャラ", script: "スクリプト", knight: "騎士", seal: "封印戦", boss: "ボス", event: "イベント", sword: "魔剣", fate: "運命", icon: "アイコン", hero: "ヘッダー" };
+  // 画像（UI 見直し 2026-12）：まとめて入れる（ファイル名から自動で割り当て）と設定だけ。画像のないものは入力状況で見る
+  let h = userBar() + `<div class="edlhead"><h2><small>IMAGES</small>画像をまとめて入れる</h2></div><div class="seg imseg">${Object.keys(IKIND).map(k => `<button data-imk="${k}" aria-pressed="${IM.k === k}" title="${esc(IKIND[k])}">${IKS[k]}</button>`).join("")}</div>
+  ${tg.length > 1 ? `<div class="imstat"><b>${esc(IKIND[IM.k])}</b><span>画像あり <b>${has.length}</b> / ${tgc.length}</span>${miss.length ? `<button class="edlink2" data-atgo="todo">ないもの ${miss.length}件は入力状況で ›</button>` : `<span class="imok">すべてあり</span>`}</div>` : ""}`;
   let tail = "";
-  if (tg.length > 1) tail += `<section class="apanel"><h3 class="ph">画像がないもの（${miss.length}）</h3>${miss.length ? `<div class="misslist">${miss.map(t => `<span>${esc(t.label)}</span>`).join("")}</div>` : `<p class="hint" style="margin:0">すべて画像があります。</p>`}</section>`;
-  h += ghPanel() + `<section class="apanel"><h3 class="ph">画像をアップロード</h3>
-  <p class="hint" style="margin-top:0">ここに画像を入れると、${IM.k === "char" ? "ファイル名をキャラID（例：カノン_DEFAULT）やキャラ名と照らし合わせて" : IM.k === "script" ? "ファイル名とスクリプト名の表記ゆれ（全角半角・記号・カタカナひらがな・末尾の番号など）を吸収して" : IM.k === "icon" ? "属性・ロール・階級・騎士団名（英語のファイル名にも対応）と照らし合わせて" : ""}割り当てます。割り当てを確認して${GH ? "「アップロード」を押すと、サイズを整えて GitHub に保存されます（サムネイルは自動で切り抜きます。ずれていたら「データ編集」で行を開いて調整してください）。" : "「ZIP にまとめる」で書き出し、GitHub に上書きアップロードしてください。"}</p>
-  <label class="drop" id="drop"><input type="file" id="imfiles" accept="image/*" ${IM.k === "hero" ? "" : "multiple"}><span>画像ファイルを選ぶか、ここにドラッグ</span></label>`;
+  h += ghPanel() + `<section class="apanel imup">
+  <label class="drop imdrop${IM.files.length ? " small" : ""}" id="drop"><input type="file" id="imfiles" accept="image/*" ${IM.k === "hero" ? "" : "multiple"}><span class="imdi">${window.svgI ? svgI("camera") : ""}</span><b>画像を選ぶ${IM.k === "hero" ? "" : "（何枚でも）"}</b><small>${IM.k === "char" ? "ファイル名（キャラID・キャラ名）" : IM.k === "icon" ? "ファイル名（属性・ロール・階級・騎士団。英語も可）" : "ファイル名"}から割り当て先を自動で選びます${GH ? "" : "。GitHub 連携が無いときは ZIP で書き出します"}</small></label>`;
   if (IM.files.length) {
     const cnt = {}; IM.files.forEach(f => { if (f.key) cnt[f.key] = (cnt[f.key] || 0) + 1; });
     const on = IM.files.filter(f => f.on && f.key && f.status !== "done").length;
-    h += `<div class="mtbl"><div class="mrow mh"><span></span><span>ファイル</span><span>割り当て先</span><span>判定</span></div>${IM.files.map((f, i) => {
+    h += `<div class="imlist">${IM.files.map((f, i) => {
       const st = f.status === "done" ? `<span class="mb ok">アップロード済み</span>` : !f.key ? `<span class="mb bad">未割り当て</span>` : f.manual ? `<span class="mb ok">手動</span>` : f.score >= 0.97 ? `<span class="mb ok">一致</span>` : f.score >= 0.6 ? `<span class="mb mid">近い ${Math.round(f.score * 100)}%</span>` : `<span class="mb bad">要確認 ${Math.round(f.score * 100)}%</span>`;
       const warn = f.key && cnt[f.key] > 1 ? `<small class="err">同じ割り当て先が複数あります</small>` : f.key && hasImage(IM.k, f.key) ? `<small class="count">今の画像を置き換えます</small>` : "";
-      return `<div class="mrow"><label class="ck"><input type="checkbox" data-imon="${i}" ${f.on ? "checked" : ""} ${!f.key ? "disabled" : ""}><img src="${f.url}" alt=""></label><span class="fname">${esc(f.name)}</span>
-      <span><select data-imkey="${i}"><option value="">（割り当てない）</option><optgroup label="候補">${f.cands.map(c => `<option value="${esc(c.key)}" ${c.key === f.key ? "selected" : ""}>${esc(c.label)}（${Math.round(c.s * 100)}%）</option>`).join("")}</optgroup><optgroup label="すべて">${tg.map(t => `<option value="${esc(t.key)}" ${!f.cands.some(c => c.key === f.key) && t.key === f.key ? "selected" : ""}>${esc(t.label)}${hasImage(IM.k, t.key) ? "" : "　※画像なし"}</option>`).join("")}</optgroup></select>${warn}</span><span>${st}</span></div>`;
+      return `<div class="imcard${f.on ? " on" : ""}"><label class="imck"><input type="checkbox" data-imon="${i}" ${f.on ? "checked" : ""} ${!f.key ? "disabled" : ""}><img src="${f.url}" alt=""></label><div class="imb"><div class="imr1"><span class="fname">${esc(f.name)}</span>${st}</div>
+      <select data-imkey="${i}"><option value="">（割り当てない）</option><optgroup label="候補">${f.cands.map(c => `<option value="${esc(c.key)}" ${c.key === f.key ? "selected" : ""}>${esc(c.label)}（${Math.round(c.s * 100)}%）</option>`).join("")}</optgroup><optgroup label="すべて">${tg.map(t => `<option value="${esc(t.key)}" ${!f.cands.some(c => c.key === f.key) && t.key === f.key ? "selected" : ""}>${esc(t.label)}${hasImage(IM.k, t.key) ? "" : "　※画像なし"}</option>`).join("")}</optgroup></select>${warn}</div></div>`;
     }).join("")}</div>
-    <div class="row2">${GH ? `<button class="btn primary" data-im="upload" ${on && !IM.busy ? "" : "disabled"}>チェックした ${on} 件をアップロード</button>` : ""}<button class="btn ${GH ? "" : "primary"}" data-im="zip" ${on && !IM.busy ? "" : "disabled"}>チェックした ${on} 件を ZIP にまとめる</button><button class="btn" data-im="clear">一覧をクリア</button><span class="count">「近い」「要確認」は割り当て先を確認してからチェックを入れてください。</span></div>`;
+    <p class="count imnote">「近い」「要確認」は割り当て先を確かめてからチェックを入れてください。</p>
+    <div class="tpnbar imbar"><button class="edlink2 red" data-im="clear">一覧をクリア</button><span style="flex:1"></span>${GH ? `<button class="btn" data-im="zip" ${on && !IM.busy ? "" : "disabled"}>ZIP</button><button class="btn primary" data-im="upload" ${on && !IM.busy ? "" : "disabled"}>${on} 件をアップロード</button>` : `<button class="btn primary" data-im="zip" ${on && !IM.busy ? "" : "disabled"}>${on} 件を ZIP にまとめる</button>`}</div>`;
   }
   h += `</section>`;
   h += tail;
@@ -2088,7 +2090,7 @@ async function saveGhToken() {
 }
 async function delGhToken() { try { await F.deleteDoc(F.doc(F.db, "secrets", "github")); toast("GitHub 連携を解除しました"); } catch (e) { toast(fbErr(e)); } }
 function ghPanel() {
-  if (GH) return (cropUnbaked().length ? `<div class="astatus warn">切り抜き位置を調整したサムネイルのうち <b>${cropUnbaked().length}件</b> が、まだサムネイル画像に反映されていません（公開サイトを開いたときに、少しの間ずれて見えます）。<button class="btn small primary" data-a="cropbake">まとめて反映する</button></div>` : "") + `<div class="astatus ok">GitHub 連携：<b>${esc(GH.repo)}</b> に直接アップロードできます。アップロードした画像は公開サイトに1〜2分で反映されます。${S.role === "owner" ? ` <button class="btn small" data-a="ghedit">トークンを変更</button>${IM.ghconfirm ? `<span class="danger-q">解除しますか？</span><button class="btn small danger" data-a="ghdelyes">解除</button><button class="btn small" data-a="ghdelno">やめる</button>` : `<button class="btn small" data-a="ghdel">連携を解除</button>`}` : ""}</div>${S.role === "owner" && IM.ghedit ? ghForm() : ""}`;
+  if (GH) return (cropUnbaked().length ? `<div class="astatus warn">切り抜き位置を調整したサムネイルのうち <b>${cropUnbaked().length}件</b> が、まだサムネイル画像に反映されていません（公開サイトを開いたときに、少しの間ずれて見えます）。<button class="btn small primary" data-a="cropbake">まとめて反映する</button></div>` : "") + `<div class="astatus ok imghok"><span>GitHub 連携済み（<b>${esc(GH.repo.split("/").pop())}</b>）・公開サイトに1〜2分で出ます</span>${S.role === "owner" ? `<span class="imghl"><button class="edlink2" data-a="ghedit">トークンを変更</button>${IM.ghconfirm ? `<span class="danger-q">解除しますか？</span><button class="btn small danger" data-a="ghdelyes">解除</button><button class="btn small" data-a="ghdelno">やめる</button>` : `<button class="edlink2 red" data-a="ghdel">連携を解除</button>`}</span>` : ""}</div>${S.role === "owner" && IM.ghedit ? ghForm() : ""}`;
   if (S.role !== "owner") return `<div class="astatus warn">オーナーが GitHub 連携を設定すると、ここから画像を直接アップロードできます。今は「ZIP にまとめる」で書き出して GitHub に上げてください。</div>`;
   return `<section class="apanel seed"><h3 class="ph">GitHub 連携（画像の直接アップロード）</h3>${ghForm()}</section>`;
 }
@@ -3648,6 +3650,26 @@ function injectStyle() {
 .tpnote .nwchip input[type=date]{width:auto;font-size:12.5px;font-weight:700;color:#14294f}
 .nwbarh{font-size:11.5px}
 .nwpv .news{border:0;box-shadow:none;margin:0}
+/* 画像（UI 見直し 2026-12）：まとめて入れる・設定だけ。種類は等分のボタン、ファイルは1枚ずつのカード、アップロードは下に固定 */
+.seg.imseg{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 8px}
+.seg.imseg>button{margin:0;padding:7px 2px;font-size:12px;white-space:nowrap;justify-content:center;text-align:center}
+.imstat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;padding:8px 12px;margin:0 0 8px;font-size:13px;color:#14294f;box-shadow:0 2px 8px rgba(20,41,79,.10)}
+.imstat .edlink2{margin-left:auto;font-size:12.5px}.imok{margin-left:auto;color:var(--good);font-weight:700;font-size:12.5px}
+.imghok{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12.5px;padding:7px 12px!important}.imghl{display:flex;gap:12px;margin-left:auto}.imghl .edlink2{font-size:12px;padding:0}
+.imup{padding:10px!important}
+.imdrop{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:18px 12px!important;text-align:center;cursor:pointer;color:#14294f}
+.imdrop input{position:absolute;width:1px;height:1px;opacity:0}
+.imdi{width:44px;height:44px;border-radius:50%;background:#14294f;color:#fff;display:grid;place-items:center}.imdi .ico{width:24px;height:24px}
+.imdrop b{font-size:15px}.imdrop.small{flex-direction:row;padding:8px 12px!important;gap:10px}.imdrop.small .imdi{width:32px;height:32px}.imdrop.small small{display:none}.imdrop small{font-size:12px;color:var(--muted)}
+.imlist{display:grid;gap:6px;margin-top:10px}
+.imcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;background:#f4f7fb;padding:8px;border-left:3px solid transparent}
+.imcard.on{border-left-color:var(--accent)}
+.imck{position:relative;display:block}.imck img{width:64px;height:64px;object-fit:cover;display:block}.imck input{position:absolute;left:3px;top:3px;width:18px;height:18px;margin:0}
+.imb{display:grid;gap:4px;min-width:0}.imr1{display:flex;align-items:center;gap:6px}.imr1 .fname{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5b6b82}
+.imb select{width:100%;font-size:13px;padding:6px 8px;border:1px solid var(--line2);background:#fff;color:var(--ink)}
+.imb small{font-size:11.5px}
+.imnote{margin:8px 0 60px;font-size:12px}
+.imbar{gap:8px}.imbar .btn{padding-top:8px;padding-bottom:8px}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
