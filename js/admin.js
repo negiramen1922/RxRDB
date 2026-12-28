@@ -2495,7 +2495,7 @@ function renderTipsTab() {
 }
 function tipMetaRefresh() { const el = document.getElementById("tpmeta"); if (el) el.innerHTML = tipMetaHtml(); }
 function tipMetaHtml() { const o = TP.id && TP.list.find(x => x.id === TP.id); if (!o) return "新しい記事（まだ保存していません）"; return `書いた人 <b>${esc(shortName(o.by))}</b>${o.eb && o.eb !== o.by ? `・最後に直した人 ${esc(shortName(o.eb))}` : ""}・作成 ${fmtTime(o.at)}・更新 ${fmtTime(o.t)}${o.pubAt ? `・公開 ${fmtTime(o.pubAt)}` : ""}`; }
-const TPTOOLS = [["h2", "見出し"], ["h3", "小見出し"], ["b", "太字"], ["link", "リンク"], ["img", "画像"], ["emb", "wiki内の情報"], ["ul", "箇条書き"], ["ol", "番号"], ["q", "引用"], ["hr", "区切り線"], ["tag", "#タグ"]];
+const TPTOOLS = [["h2", "見出し"], ["h3", "小見出し"], ["b", "太字"], ["emb", "wiki内の情報"], ["link", "リンク"], ["img", "画像"], ["ul", "箇条書き"], ["ol", "番号"], ["q", "引用"], ["hr", "区切り線"], ["tag", "#タグ"]];
 // Tips の編集（UI 見直し 2026-12・note 風）：白い1枚に大きな題名・タグ・本文（枠なしで伸びる）。書式は下に固定の帯（＋入れる・見出し・太字・画像・保存）、ほかは「＋」で下から出る一覧。スマホは「書く／プレビュー」の切り替え、PC は右にプレビュー
 const TPI = { plus: '<path d="M12 5v14M5 12h14"/>', h2: '<path d="M5 5v14M14 5v14M5 12h9"/><path d="M17.5 12.5c.5-1 1.4-1.5 2.3-1.3.9.2 1.4 1 1.2 1.9-.2.9-3.5 3.4-3.5 4.9h3.6"/>', h3: '<path d="M6 7v10M13 7v10M6 12h7"/><path d="M16.5 10.5h4l-2 2.5c1.3 0 2.2.8 2.2 2s-1 2-2.2 2c-.9 0-1.6-.4-2-1"/>', b: '<path d="M7 4.5h6a3.5 3.5 0 0 1 0 7H7zM7 11.5h7a4 4 0 0 1 0 8H7z"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', img: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/>', emb: '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><rect x="6.5" y="7.5" width="5" height="5"/><path d="M14 8.5h4M14 11.5h4M6.5 15.5h11"/>', ul: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/>', ol: '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 5l1.5-1v5M3.5 14c.3-.7 1-1 1.6-.9.7.1 1 .7.8 1.3-.2.7-2.4 2-2.4 3h2.8"/>', q: '<path d="M5 5v14"/><path d="M9 8h10M9 12h10M9 16h7"/>', hr: '<path d="M3 12h18"/><path d="M8 6h8M8 18h8" opacity=".35"/>', tag: '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>' };
 const tpIco = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TPI[k] || ""}</svg>`;
@@ -2531,6 +2531,7 @@ function renderTipEditor() {
   document.getElementById("tpSt").addEventListener("change", e => { TP.d.status = e.target.value; e.target.parentNode.className = "tpnst st-" + e.target.value; touch(); });
   document.getElementById("tpFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) tipUpload(f); });
   const eq = document.getElementById("tpEmbQ"); if (eq) { eq.addEventListener("input", () => { TP.emb.q = eq.value; const l = document.getElementById("tpEmbL"); if (l) l.innerHTML = tipEmbList(); }); }
+  if (TP.jump) { TP.jump = false; const go = () => { const t = document.querySelector(".tpntop"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(h => { const r = h.getBoundingClientRect(); if (getComputedStyle(h).position === "fixed" || getComputedStyle(h).position === "sticky") hb = Math.max(hb, r.bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }   // 開いたら題名の上まで送る（スマホは上のヘッダーが細くなって書く所が広くなる）
   if (TP.caret != null && ta) { const c = TP.caret; TP.caret = null; ta.focus({ preventScroll: true }); ta.setSelectionRange(c, c); }
 }
 // wiki内の情報（キャラ・スクリプト・階層など）を選んで [[種類:ID]] を入れるパネル
@@ -2597,8 +2598,8 @@ async function tipSave() {
 }
 async function tipsAction(ds) {
   if (ds.tpf) { TP.f = ds.tpf; renderTipsTab(); return; }
-  if (ds.tpnew) { TP.id = null; TP.d = { title: "", body: "", tags: "", status: "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; renderTipsTab(); return; }
-  if (ds.tpopen) { const o = TP.list.find(x => x.id === ds.tpopen); if (!o) return; TP.id = o.id; TP.d = { title: o.title || "", body: o.body || "", tags: (o.tags || []).map(g => "#" + g).join(" "), status: o.status || "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; renderTipsTab(); return; }
+  if (ds.tpnew) { TP.id = null; TP.d = { title: "", body: "", tags: "", status: "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; TP.jump = true; renderTipsTab(); return; }
+  if (ds.tpopen) { const o = TP.list.find(x => x.id === ds.tpopen); if (!o) return; TP.id = o.id; TP.d = { title: o.title || "", body: o.body || "", tags: (o.tags || []).map(g => "#" + g).join(" "), status: o.status || "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; TP.jump = true; renderTipsTab(); return; }
   if (ds.tpback) { if (TP.dirty && !confirm("保存していない変更があります。一覧に戻りますか？")) return; TP.d = null; TP.id = null; TP.dirty = false; renderTipsTab(); return; }
   if (ds.tptool) { tipTool(ds.tptool); return; }
   if (ds.tpins) { const ta = document.getElementById("tpBody"); TP.sel = ta ? ta.selectionStart : null; TP.ins = true; renderTipEditor(); if (TP.sel != null) { const t2 = document.getElementById("tpBody"); if (t2) t2.setSelectionRange(TP.sel, TP.sel); } return; }
@@ -3544,19 +3545,19 @@ function injectStyle() {
 .edlink2.red{color:var(--bad)}
 .fbmeta{font-size:11.5px}
 .fbcard footer select{font-size:13px;padding:5px 8px}
-.tpntop{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
-.tpnback{background:#fff;border:0;padding:8px 14px;font-weight:800;font-size:14px;color:#14294f;cursor:pointer;box-shadow:0 2px 8px rgba(20,41,79,.12)}
-.tpnst{position:relative;display:inline-flex}.tpnst select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:6px 26px 6px 12px;font-size:13px;font-weight:800;color:#fff;background:#6b7a90 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;cursor:pointer}
+.tpntop{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.tpnback{background:#fff;border:0;padding:6px 12px;font-weight:800;font-size:14px;color:#14294f;cursor:pointer;box-shadow:0 2px 8px rgba(20,41,79,.12)}
+.tpnst{position:relative;display:inline-flex}.tpnst select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 24px 5px 11px;font-size:13px;font-weight:800;color:#fff;background:#6b7a90 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;cursor:pointer}
 .tpnst.st-edit select{background-color:#2f7de1}.tpnst.st-review select{background-color:#e08a00}.tpnst.st-pub select{background-color:#1f9d55}
 .tpnst select option{color:#14294f;background:#fff}
-.tpnmode{margin:0}.tpnmode>button{padding:6px 10px;font-size:12.5px}
-.tpnwrap{padding-bottom:84px}.tpnwrap.tpnwide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.tpnote{background:#fff;padding:22px 20px 16px;box-shadow:0 4px 18px rgba(20,41,79,.10);display:flex;flex-direction:column;gap:6px}
-.tpnwide .tpnote{padding:34px 40px 22px}
+.tpnmode{margin:0}.tpnmode>button{padding:5px 9px;font-size:12.5px}
+.tpnwrap{padding-bottom:58px}.tpnwrap.tpnwide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tpnote{background:#fff;padding:12px 14px 10px;box-shadow:0 4px 18px rgba(20,41,79,.10);display:flex;flex-direction:column;gap:6px}
+.tpnwide .tpnote{padding:24px 32px 16px}
 .tpnote textarea,.tpnote input{border:0;outline:0;background:transparent;color:#14294f;font-family:inherit;width:100%;resize:none;padding:0;box-shadow:none}
-.tpnote .tpnt{font-size:24px;font-weight:900;line-height:1.45;overflow:hidden}
-.tpnote .tpntags{font-size:14px;color:var(--accent-ink);font-weight:700;padding:4px 0 10px;border-bottom:1px solid #e6edf6}
-.tpnote .tpnb{font-size:16px;line-height:1.95;min-height:30vh;overflow:hidden;padding-top:12px}
+.tpnote .tpnt{font-size:20px;font-weight:900;line-height:1.4;overflow:hidden}
+.tpnote .tpntags{font-size:13px;color:var(--accent-ink);font-weight:700;padding:0 0 6px;border-bottom:1px solid #e6edf6}
+.tpnote .tpnb{font-size:16px;line-height:1.8;min-height:30vh;overflow:hidden;padding-top:6px}
 .tpnote ::placeholder{color:#a9b4c4;font-weight:inherit}
 .tpnmeta{display:flex;flex-direction:column;gap:6px;border-top:1px solid #e6edf6;padding-top:10px;margin-top:auto;font-size:11.5px}
 .tpnlinks{display:flex;gap:16px}.tpnlinks .edlink2{font-size:12.5px;padding:2px 0}
@@ -3564,10 +3565,10 @@ function injectStyle() {
 .tpnpt{font-size:24px;font-weight:900;line-height:1.45;margin:0;color:#14294f}.tpnptags{margin:2px 0 12px;font-size:13px;color:var(--accent-ink);font-weight:700}
 .tpnside{position:sticky;top:70px;max-height:calc(100vh - 160px);overflow:auto}.tpnsideh{font-size:12px;font-weight:800;color:#14294f;margin:0 0 6px;letter-spacing:.1em}
 .tpnside .tpnote{min-height:0;box-shadow:none;border:1px dashed #b9c8dc}
-.tpnbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:2px;background:#fff;padding:6px 10px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(20,41,79,.14)}
-.tpnbar .btn.primary{min-width:96px;justify-content:center}
-.tpnb1{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;color:#14294f;padding:4px 7px;cursor:pointer;min-width:48px}
-.tpnb1 .ico{width:22px;height:22px}.tpnb1 small{font-size:10.5px;font-weight:700}
+.tpnbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:0;background:#fff;padding:3px 8px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(20,41,79,.14)}
+.tpnbar .btn.primary{min-width:84px;justify-content:center;padding-top:7px;padding-bottom:7px}
+.tpnb1{display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:#14294f;padding:3px 6px;cursor:pointer;min-width:46px}
+.tpnb1 .ico{width:19px;height:19px}.tpnb1 small{font-size:10.5px;font-weight:700}
 .tpnb1.tpnplus{color:#fff;background:#14294f;border-radius:6px;margin-right:4px}
 .tpnsh{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center}
 .tpnshb{background:#fff;width:100%;max-width:640px;max-height:78vh;overflow:auto;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:tpnup .18s ease-out}
