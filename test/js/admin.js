@@ -2439,17 +2439,17 @@ const pctOf = (d, t) => t ? Math.round(d / t * 100) : 0;
 // バベルの階層ごとの入力表（どの階層で何が入っていないか）
 function babelMatrix() {
   const teamKeys = new Set([...T.teams.rows.values()].map(r => keyOfCells("babel", r.c || {})));
-  const cols = [["解析", c => nonEmpty(c["解析データ"])], ["ボス", c => nonEmpty(c["ボス"])], ["属性", c => nonEmpty(c["推奨属性"])]]
+  const cols = [["解析データ", c => nonEmpty(c["解析データ"])], ["ボス", c => nonEmpty(c["ボス"])], ["推奨属性", c => nonEmpty(c["推奨属性"])]]
     .concat(T.babel.headers && T.babel.headers.includes("WAVE") ? [["WAVE", c => nonEmpty(c["WAVE"])]] : [])
-    .concat([["Tier", c => Object.keys(R.OFFICIAL[keyOfCells("babel", c)] || {}).length > 0], ["編成", c => teamKeys.has(keyOfCells("babel", c))], ["コツ", c => nonEmpty(c["攻略のコツ"])], ["コメ", c => nonEmpty(c["コメント"])]]);
+    .concat([["Tier表", c => Object.keys(R.OFFICIAL[keyOfCells("babel", c)] || {}).length > 0], ["編成例", c => teamKeys.has(keyOfCells("babel", c))], ["コツ", c => nonEmpty(c["攻略のコツ"])], ["コメント", c => nonEmpty(c["コメント"])]]);
   const rows = [...T.babel.rows.values()].sort((a, b) => a.o - b.o);
   const types = uniq(rows.map(r => String((r.c || {})["バベル種類"] || "").trim()));
   return types.map(ty => { const rs = rows.filter(r => String((r.c || {})["バベル種類"] || "").trim() === ty);
     const cell = rs.map(r => cols.map(([, f]) => f(r.c || {})));
     const dn = cell.reduce((a, x) => a + x.filter(Boolean).length, 0), tot = rs.length * cols.length; const open = TD.bt === ty;
-    return `<details class="bmx" ${open ? "open" : ""} data-tdbt="${esc(ty)}"><summary><b>${esc(ty || "（種類なし）")}</b>${todoBar(pctOf(dn, tot))}<span class="tdpct">${pctOf(dn, tot)}%</span><span class="count">${rs.length}階層</span></summary>
-      ${open ? `<div class="tscroll"><table class="bmxt"><thead><tr><th>階層</th>${cols.map(([n]) => `<th>${n}</th>`).join("")}<th>入力率</th></tr></thead><tbody>${rs.map((r, i) => { const v = cell[i]; const n = v.filter(Boolean).length;
-        return `<tr class="${n === cols.length ? "full" : n ? "part" : "none"}"><td><button class="tag" data-tdgo="babel|${esc(r.id)}">${esc(String((r.c || {})["階層"] || ""))}</button></td>${v.map(x => `<td class="${x ? "ok" : "ng"}">${x ? "✓" : "—"}</td>`).join("")}<td>${pctOf(n, cols.length)}%</td></tr>`; }).join("")}</tbody></table></div>` : ""}</details>`; }).join("");
+    return `<details class="bmx" ${open ? "open" : ""} data-tdbt="${esc(ty)}"><summary><span class="tdt"><b>${esc(ty || "（種類なし）")}</b></span><span class="tdnum"><b>${pctOf(dn, tot)}%</b><small>${rs.length}階層</small></span>${todoBar(pctOf(dn, tot))}</summary>
+      ${open ? `<div class="bmxl">${rs.map((r, i) => [r, i]).reverse().map(([r, i]) => { const v = cell[i]; const n = v.filter(Boolean).length; const fl = String((r.c || {})["階層"] || ""); const lack = cols.filter((x, j) => !v[j]).map(([nm]) => nm);
+        return `<button class="bmxf${n === cols.length ? " full" : ""}" data-tdgo="babel|${esc(r.id)}"><b>${/^\d+$/.test(fl) ? "DEEP " + esc(fl) : esc(fl)}</b><span class="bmxc">${lack.length ? lack.map(x => `<i>${esc(x)}</i>`).join("") : `<em>すべて入力済み</em>`}</span><small>${pctOf(n, cols.length)}%</small></button>`; }).join("")}</div>` : ""}</details>`; }).join("");
 }
 function renderTodo() {
   const groups = statusGroups().map(g => Object.assign({}, g, { ps: g.items.map(it => ({ it, p: todoProgress(it) })) }));
@@ -2461,11 +2461,10 @@ function renderTodo() {
         det = (Object.keys(r.per).length > 1 ? `<div class="tdfields">${Object.entries(r.per).map(([f, n]) => `<span>${esc(f)} <b>${n}</b>/${r.total}</span>`).join("")}</div>` : "") +
           (r.missing.length ? `<p class="count" style="margin:6px 0 4px">まだのもの（押すと編集画面が開きます）</p><div class="tdmiss">${r.missing.slice(0, 120).map(mm => `<button class="tag" data-tdgo="${mm.k}|${esc(mm.id)}" title="${esc((mm.lack || []).join("・"))}">${esc(mm.label)}</button>`).join("")}${r.missing.length > 120 ? `<span class="count">ほか ${r.missing.length - 120}件</span>` : ""}</div>` : `<p class="count">すべて入っています</p>`); }
     }
-    return `<div class="tdrow${p.total && p.pct >= 100 ? " done" : ""}"><button class="tdhead" data-tdopen="${esc(it.id)}"><span class="tdchk">${p.total && p.pct >= 100 ? "✔" : ""}</span><span class="tdt"><b>${esc(it.t)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ""}</span>${todoBar(p.pct)}<span class="tdpct">${p.pct}%</span><span class="count">${p.label}</span></button>${det}</div>`; };
-  const img = gsum(groups[0]);
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>STATUS</small>入力状況</h2></div><p class="hint" style="margin:-6px 0 10px">データから自動で数えています。キャラ・スクリプトは「実装」が「未実装」のものを除きます。項目を押すと、まだのものの一覧（押すと編集画面）が開きます。</p>
-  <section class="apanel tdall"><b>画像</b>${todoBar(img.pct)}<span class="tdbig">${img.pct}%</span><span class="count">入っている ${img.d} / ${img.t}</span></section>
-  ${groups.map(g => { const sm = gsum(g); return `<h3 class="fgh">${esc(g.g)} <small class="count">${sm.pct}%（${sm.d} / ${sm.t}）</small></h3><div class="tdlist">${g.ps.map(row).join("")}</div>${g.matrix ? `<p class="count" style="margin:2px 0 6px">階層ごと（✓＝入っている／—＝まだ。種類を押すと開きます）</p><div class="tdlist">${babelMatrix()}</div>` : ""}`; }).join("")}`;
+    return `<div class="tdrow${p.total && p.pct >= 100 ? " done" : ""}${open ? " open" : ""}"><button class="tdhead" data-tdopen="${esc(it.id)}"><span class="tdchk">${p.total && p.pct >= 100 ? "✔" : ""}</span><span class="tdt"><b>${esc(it.t)}</b></span><span class="tdnum"><b>${p.total ? p.pct + "%" : "—"}</b><small>${p.label}</small></span>${todoBar(p.pct)}</button>${open && it.note ? `<p class="tdnote">${esc(it.note)}</p>` : ""}${det}</div>`; };
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>STATUS</small>入力状況</h2></div><p class="hint fbhint">データから自動で数えています（未実装は除く）。項目を押すとまだのもの一覧</p>
+  <div class="tdsum">${groups.map((g, i) => { const sm = gsum(g); return `<button class="tdst${sm.t && sm.pct >= 100 ? " done" : ""}" type="button" onclick="document.getElementById('tdg${i}').scrollIntoView({behavior:'smooth',block:'start'})"><small>${esc(g.g)}</small><b>${sm.t ? sm.pct + "%" : "—"}</b>${todoBar(sm.pct)}</button>`; }).join("")}</div>
+  ${groups.map((g, i) => { const sm = gsum(g); return `<h3 class="fgh tdgh" id="tdg${i}">${esc(g.g)} <small class="count">${sm.pct}%（${sm.d} / ${sm.t}）</small></h3><div class="tdlist">${g.ps.map(row).join("")}</div>${g.matrix ? `<h4 class="tdsubh">バベルの種類ごと（押すと階層の一覧。赤＝まだの項目）</h4><div class="tdlist">${babelMatrix()}</div>` : ""}`; }).join("")}`;
 }
 function todoAction(ds) {
   if (ds.tdopen) { TD.open = TD.open === ds.tdopen ? null : ds.tdopen; renderTodo(); return; }
@@ -3593,6 +3592,32 @@ function injectStyle() {
   .tprow .tpw{grid-column:2}
   .tprow .tpw small{font-size:11px}
 }
+/* 入力状況（UI 見直し 2026-12）：上にグループごとの％（押すとそこへ）、項目は1行（名前・右に％と件数・下に細い棒）、バベルの階層は表をやめてカード（まだの項目を赤い札で） */
+.tdsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.tdst{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:#fff;border:0;padding:8px 10px;box-shadow:0 2px 8px rgba(20,41,79,.10);cursor:pointer;color:#14294f;text-align:left}
+.tdst small{font-size:11.5px;font-weight:700;color:#5b6b82}.tdst b{font-family:var(--display);font-size:20px;line-height:1.1}.tdst .tdbar{width:100%;height:5px}
+.tdst.done b{color:var(--good)}
+.tdgh{scroll-margin-top:120px}
+.tdsubh{font-size:12.5px;color:#14294f;margin:4px 0 6px;font-weight:700}
+.tdlist{gap:5px}
+.tdrow{padding:9px 12px}
+.tdrow .tdhead,.bmx summary{display:grid!important;grid-template-columns:20px minmax(0,1fr) auto!important;gap:4px 10px!important;align-items:center;padding:0}
+.bmx summary{grid-template-columns:minmax(0,1fr) auto!important}
+.tdrow .tdhead .tdbar,.bmx summary .tdbar{grid-column:2/-1!important;height:5px}
+.bmx summary .tdbar{grid-column:1/-1!important}
+.tdchk{width:18px;height:18px;border-radius:50%;font-size:11px}
+.tdt b{font-size:14px;line-height:1.35}
+.tdnum{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.tdnum b{font-family:var(--display);font-size:16px;color:#14294f}.tdnum small{font-size:11.5px;color:var(--muted)}
+.tdrow.done .tdnum b{color:var(--good)}
+.tdnote{margin:6px 0 0 30px;font-size:12px;color:var(--muted)}
+.bmx{padding:9px 12px}
+.bmxl{display:grid;gap:4px;margin:10px 0 2px}
+.bmxf{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:8px;align-items:center;background:#f4f7fb;border:0;padding:7px 10px;text-align:left;cursor:pointer;color:#14294f}
+.bmxf b{font-size:13px}.bmxf small{font-weight:700;font-size:12px;color:#c08000}
+.bmxf.full{opacity:.65}.bmxf.full small{color:var(--good)}
+.bmxc{display:flex;flex-wrap:wrap;gap:3px}.bmxc i{font-style:normal;font-size:11px;font-weight:700;color:#c62f3e;background:#fde8ea;padding:1px 6px;border-radius:3px}.bmxc em{font-style:normal;font-size:11.5px;color:var(--good);font-weight:700}
+@media (min-width:821px){.tdsum{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:820px){.tdfields,.tdmiss,.tdsub,.tdnote{margin-left:0}}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
