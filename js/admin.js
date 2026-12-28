@@ -2596,7 +2596,7 @@ const RICHCOLS = { babel: ["攻略のコツ", "コメント"], seals: ["攻略�
 const isRich = (k, n) => (RICHCOLS[k] || []).includes(n);
 let TXD = null; const TX = { o: null, v: "", pv: false, emb: null, caret: null };
 // 編集画面の中の欄：書いた内容を公開サイトと同じ見た目で出し、押すと文章エディタ
-function txFieldHtml(key, v, ph) { return `<div role="button" tabindex="0" class="txf${v ? "" : " empty"}" data-txopen="${esc(key)}"><div class="txfb txt">${v ? R.txtHtml(v) : esc(ph || "タップして書く")}</div><span class="txfp">${window.svgI ? svgI("pen") : ""}${v ? "直す" : "書く"}</span></div>`; }
+function txFieldHtml(key, v, ph) { return `<div role="button" tabindex="0" class="txf${v ? "" : " empty"}" data-txopen="${esc(key)}"><div class="txfb txt">${v ? R.txtHtml(v) : esc(ph || "まだ書いていません")}</div><span class="txfp">${window.svgI ? svgI("pen") : ""}編集</span></div>`; }
 function txOpen(o) {
   if (!TXD) { TXD = document.createElement("dialog"); TXD.id = "dlgTx"; document.body.appendChild(TXD);
     TXD.addEventListener("click", txClick); TXD.addEventListener("cancel", e => { e.preventDefault(); txClose(false); }); }
@@ -2607,9 +2607,10 @@ function txClose(done) { if (done && TX.o && TX.o.done) TX.o.done(TX.v); TX.o = 
 function txRender() {
   const o = TX.o; if (!o) return;
   const prev = `<div class="tpnote tpnprev txprev"><div class="txt">${R.txtHtml(TX.v) || '<p class="count">まだ何も書いていません</p>'}</div></div>`;
-  TXD.innerHTML = `<div class="txtop"><div class="txh">${o.sub ? `<small>${esc(o.sub)}</small>` : ""}<b>${esc(o.label)}</b></div><button class="btn tpnmode" data-txpv="1" type="button">${TX.pv ? "編集" : "プレビュー"}</button><button class="dlgx txx" data-txx="1" aria-label="閉じる" type="button">✕</button></div>
+  TXD.innerHTML = `<div class="txtop"><div class="txh">${o.sub ? `<small>${esc(o.sub)}</small>` : ""}<b>${esc(o.label)}</b></div><button class="dlgx txx" data-txx="1" aria-label="閉じる" type="button">✕</button></div>
+  <div class="txmode"><button data-txpv="0" aria-pressed="${!TX.pv}" type="button">編集</button><button data-txpv="1" aria-pressed="${TX.pv}" type="button">プレビュー</button></div>
   <div class="txscroll">${TX.pv ? prev : `<article class="tpnote txpaper"><textarea id="txBody" class="tpnb" maxlength="${o.max || 5000}" placeholder="${esc(o.ph || "ここに書きます")}">${esc(TX.v)}</textarea></article>`}
-  <p class="txhow">**太字**・「・」で箇条書き・「1. 」で番号・空行で段落。下の「wiki情報」でキャラや階層を入れられます</p></div>
+  ${TX.pv ? "" : `<p class="txhow">**太字**・「・」箇条書き・「1. 」番号・空行で段落</p>`}</div>
   <div class="tpnbar txbar">${TX.pv ? "" : TXTOOLS.map(([k, l]) => `<button class="tpnb1" data-txtool="${k}" type="button">${tpIco(k)}<small>${l}</small></button>`).join("")}<span style="flex:1"></span><button class="btn primary" data-txdone="1" type="button">完了</button></div>
   ${TX.emb ? `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-txembx]').click()"><div class="tpnshb tpnshemb">${txEmbPanel()}</div></div>` : ""}`;
   const ta = document.getElementById("txBody");
@@ -2627,7 +2628,7 @@ function txClick(e) {
   const b = e.target.closest("[data-txx],[data-txdone],[data-txpv],[data-txtool],[data-txembx],[data-txembt],[data-txembv]"); if (!b) return; const ds = b.dataset;
   if (ds.txx) { txClose(false); return; }
   if (ds.txdone) { txClose(true); return; }
-  if (ds.txpv) { TX.pv = !TX.pv; txRender(); return; }
+  if (ds.txpv) { const pv = ds.txpv === "1"; if (pv !== TX.pv) { TX.pv = pv; txRender(); } return; }
   if (ds.txembx) { TX.emb = null; txRender(); return; }
   if (ds.txembt) { const inl = document.getElementById("txEmbIn"); TX.emb.inline = !!(inl && inl.checked); TX.emb.t = ds.txembt; txRender(); return; }
   if (ds.txembv) { const inl = document.getElementById("txEmbIn"); const em = TX.emb, inline = !!(inl && inl.checked), body = TX.v, pos = Math.min(em.pos == null ? body.length : em.pos, body.length), code = `[[${em.t}:${ds.txembv}]]`;
@@ -3765,26 +3766,30 @@ function injectStyle() {
 .gdbarh{font-size:11.5px;white-space:nowrap}.gdbar .btn{white-space:nowrap}.gdbarh b{color:#d93a4f}.gdbar{gap:10px}
 .gdpvh{margin:0 0 8px;font-size:18px;color:#14294f}
 /* 文章エディタ（UI 見直し 2026-12）：編集画面の欄は公開サイトと同じ見た目で、押すと下から全画面の白い1枚 */
-.txf{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line2);padding:8px 10px;cursor:pointer;color:var(--ink);font:inherit}
-.txf:hover{border-color:var(--accent)}.txf.empty .txfb{color:#9aa8bb}
-.txfb{flex:1;min-width:0;font-size:13.5px;line-height:1.65;max-height:12em;overflow:hidden}
-.txf.empty .txfb{-webkit-mask-image:none;mask-image:none}.txfb *{pointer-events:none}
-.txfp{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}.txfp .ico{width:14px;height:14px}
+.txf{position:relative;display:block;width:100%;text-align:left;background:#fff;border:0;border-left:3px solid #d4deea;padding:10px 64px 10px 12px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:0 1px 4px rgba(20,41,79,.10);transition:border-color .15s}
+.txf:hover{border-left-color:var(--accent)}.txf:not(.empty){border-left-color:var(--accent)}
+.txf.empty{background:#f6f9fc;box-shadow:none;border:1px dashed #c3d0e0;padding:12px 64px 12px 12px}.txf.empty .txfb{color:#8b9ab0}
+.txfb{font-size:13.5px;line-height:1.7;max-height:12em;overflow:hidden}.txfb *{pointer-events:none}
+.txfp{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--accent);background:#eef5ff;border-radius:999px;padding:3px 10px;white-space:nowrap}.txfp .ico{width:13px;height:13px}
+.txf.empty .txfp{top:50%;transform:translateY(-50%)}
 .txt p{margin:0 0 .5em}.txt p:last-child,.txt ul:last-child,.txt ol:last-child{margin-bottom:0}.txt ul,.txt ol{margin:.1em 0 .5em;padding-left:1.3em}.txt b{font-weight:800}
-.wvrow .txf{min-height:58px}
-dialog#dlgTx{position:fixed;inset:0;width:100%;max-width:760px;height:100%;max-height:none;margin:0 auto;padding:0;border:0;background:#eef3f9;display:flex;flex-direction:column;overflow:hidden}
+.wvrow .txf{min-height:52px}
+dialog#dlgTx{position:fixed;inset:0;width:100%;max-width:760px;height:100%;max-height:none;margin:0 auto;padding:0;border:0;background:#fff;display:flex;flex-direction:column;overflow:hidden}
 dialog#dlgTx:not([open]){display:none}
 dialog#dlgTx::backdrop{background:rgba(10,20,40,.55)}
-.txtop{display:flex;align-items:center;gap:8px;padding:10px 52px 10px 14px;background:#14294f;color:#fff;position:relative;flex:none}
-.txh{flex:1;min-width:0;display:grid}.txh small{font-size:11px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txh b{font-size:16px}
-.txtop .tpnmode{padding:5px 12px;font-size:13px}
-.txtop .txx{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
-.txscroll{flex:1;overflow:auto;padding:10px 10px 70px}
-.txpaper{min-height:50vh}
-.txpaper .tpnb{min-height:160px}
+.txtop{display:flex;align-items:center;gap:8px;padding:12px 52px 6px 16px;position:relative;flex:none}
+.txh{flex:1;min-width:0;display:grid;gap:1px}.txh small{font-size:11.5px;color:#7d8da4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txh b{font-size:17px;color:#14294f}
+.txtop .txx{position:absolute;right:14px;top:14px;background:none;border:0;color:#14294f;font-size:20px;cursor:pointer;transform:none}
+.txmode{flex:none;display:flex;gap:0;margin:4px 16px 0;border-bottom:1px solid #e3eaf3}
+.txmode button{flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px;font-size:13.5px;font-weight:700;color:#8b9ab0;cursor:pointer}
+.txmode button[aria-pressed="true"]{color:#14294f;border-bottom-color:var(--accent)}
+.txscroll{flex:1;overflow:auto;padding:4px 0 76px}
+.txpaper{box-shadow:none!important;background:none!important;padding:10px 16px!important;min-height:0}
+.txpaper .tpnb{min-height:200px;font-size:16px;line-height:1.8}
+.txprev{box-shadow:none!important;background:none!important;padding:14px 16px!important}
 .txprev .txt{font-size:15px;line-height:1.8;color:var(--ink)}
-.txhow{margin:8px 4px 0;font-size:11.5px;color:#14294f}
-dialog#dlgTx .txbar{position:absolute;left:0;right:0;bottom:0}
+.txhow{margin:0 16px;font-size:11.5px;color:#8b9ab0}
+dialog#dlgTx .txbar{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #e3eaf3;box-shadow:none}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
