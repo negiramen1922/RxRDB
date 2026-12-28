@@ -3160,24 +3160,33 @@ function renderStats(soft) {
 }
 
 /* ================= members ================= */
-const MB = { email: "", confirm: null, nameEdit: null };
+const MB = { email: "", confirm: null, nameEdit: null, inv: false };
+// メンバー（UI 見直し 2026-12）：頭文字の丸のカード。上にログインしたことのあるメンバー、オーナーには招待しているメールアドレス。招待・表示名は下から出る画面、外すは真ん中の確認
 function renderMembers(soft) {
-  if (soft && document.activeElement && (document.activeElement.id === "mbemail" || document.activeElement.id === "mbrename")) return;
+  if (soft && document.activeElement && (document.activeElement.id === "mbemail" || document.activeElement.id === "mbrename" || document.activeElement.id === "mbname")) return;
   const owner = S.role === "owner";
   const pres = Object.entries(EDITING).filter(([, e]) => now() - (e.at || 0) < STALE).map(([uid]) => uid);
-  const named = Object.entries(NAMES).sort((a, b) => (a[1].role === "owner" ? -1 : 0) - (b[1].role === "owner" ? -1 : 0) || (a[1].at || 0) - (b[1].at || 0));
-  let h = userBar() + `<div class="toolbar"><h2><small>MEMBERS</small>メンバー</h2></div>`;
+  const named = Object.entries(NAMES).sort((a, b) => (a[1].role === "owner" ? -1 : 0) - (b[1].role === "owner" ? -1 : 0) || (b[1].at || 0) - (a[1].at || 0));
+  const av = (n, o) => `<span class="mbav${o ? " ow" : ""}">${esc(String(n || "?").trim().slice(0, 1))}</span>`;
+  const role = o => `<span class="mbrole${o ? " ow" : ""}">${o ? "オーナー" : "編集者"}</span>`;
+  let h = userBar() + `<div class="edlhead"><h2><small>MEMBERS</small>メンバー</h2><span style="flex:1"></span>${owner ? `<button class="btn primary small" data-a="mbinv">＋ 招待する</button>` : ""}</div>`;
+  h += `<p class="mbsec">ログインしたことのあるメンバー <b>${named.length}</b></p><div class="mbcards">${named.map(([uid, m]) => { const o = m.role === "owner", ed = pres.includes(uid), ed2 = ed && EDITING[uid]; return `<div class="mbc">${av(m.name, o)}<div class="mbm"><p class="mbn"><b>${esc(m.name || "メンバー")}</b>${role(o)}</p><p class="mbs">${ed ? `<span class="mbon">● 編集中${ed2 && ed2.k && TLABEL[ed2.k] ? `（${esc(TLABEL[ed2.k])}）` : ""}</span>` : m.at ? "最終ログイン " + esc(fmtTime(m.at)) : ""}</p></div></div>`; }).join("") || '<p class="count">まだいません</p>'}</div>`;
   if (owner) {
     const list = ROLES.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-    h += `<section class="apanel"><h3 class="ph">招待しているメールアドレス（${list.length + 1}）</h3><p class="hint" style="margin:0 0 8px">メールアドレスはオーナーにしか表示されません。</p><div class="mblist"><div class="mbrow"><b>${esc(F.OWNER)}</b><span class="rolebadge">オーナー</span><span style="flex:1"></span></div>
-    ${list.map(m => `<div class="mbrow"><b>${esc(m.email)}</b>${MB.nameEdit === m.email ? `<input id="mbrename" maxlength="30" value="${esc(m.name || "")}" placeholder="表示名" style="max-width:160px"><button class="btn small primary" data-mbnamesave="${esc(m.email)}">保存</button>` : `<span class="count">${m.name ? esc(m.name) : "表示名なし"}</span><button class="btn small" data-mbname="${esc(m.email)}">表示名</button>`}<span class="rolebadge ed">編集者</span><span style="flex:1"></span><span class="count">${m.at ? esc(fmtTime(m.at)) + " 追加" : ""}</span>${MB.confirm === m.email ? `<span class="danger-q">外しますか？</span><button class="btn small danger" data-mbdelyes="${esc(m.email)}">外す</button><button class="btn small" data-mbdelno="1">やめる</button>` : `<button class="btn small" data-mbdel="${esc(m.email)}">外す</button>`}</div>`).join("")}</div>
-    <div class="addcol" style="margin-top:14px"><input id="mbemail" type="email" placeholder="招待する人の Gmail アドレス" value="${esc(MB.email)}"><input id="mbname" placeholder="表示名（任意）" style="max-width:180px"><button class="btn primary small" data-a="mbadd">メンバーに追加</button></div>
-    <p class="hint">招待された人は、そのメールアドレスの Google アカウントで <b>${esc(location.origin + location.pathname)}#admin</b> を開いて「Google でログイン」すると編集できます。</p></section>`;
-  }
-  h += `<section class="apanel"><h3 class="ph">ログインしたことのあるメンバー（${named.length}）</h3><div class="mblist">${named.map(([uid, m]) => `<div class="mbrow"><b>${esc(m.name || "メンバー")}</b><span class="rolebadge ${m.role === "owner" ? "" : "ed"}">${m.role === "owner" ? "オーナー" : "編集者"}</span>${pres.includes(uid) ? `<span class="pres">編集中</span>` : ""}<span style="flex:1"></span><span class="count">${m.at ? "最終ログイン " + esc(fmtTime(m.at)) : ""}</span></div>`).join("") || '<p class="count">まだいません</p>'}</div>
-  ${owner ? "" : `<p class="hint">メンバーの追加・削除はオーナーだけができます。メールアドレスはオーナーにだけ表示されます。</p>`}</section>`;
+    h += `<p class="mbsec">招待しているメールアドレス <b>${list.length + 1}</b><small>オーナーにだけ見えます</small></p><div class="mbcards">
+      <div class="mbc">${av("O", 1)}<div class="mbm"><p class="mbn"><b class="mbe">${esc(F.OWNER)}</b>${role(1)}</p></div></div>
+      ${list.map(m => `<div class="mbc">${av(m.name || m.email, 0)}<div class="mbm"><p class="mbn"><b>${m.name ? esc(m.name) : '<span class="mbno">表示名なし</span>'}</b>${role(0)}</p><p class="mbs mbe">${esc(m.email)}</p><p class="mbs">${m.at ? esc(fmtTime(m.at)) + " に招待" : ""}</p></div><div class="mbl"><button class="edlink2" data-mbname="${esc(m.email)}">表示名</button><button class="edlink2 red" data-mbdel="${esc(m.email)}">外す</button></div></div>`).join("")}</div>`;
+  } else h += `<p class="hint">メンバーの追加・削除はオーナーだけができます。メールアドレスはオーナーにだけ表示されます。</p>`;
+  if (owner && MB.inv) h += `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-mbx]').click()"><div class="tpnshb mbsh"><div class="tpnshh"><b>メンバーを招待する</b><button class="tpnx" data-mbx="1" aria-label="閉じる" type="button">✕</button></div>
+    <label class="mbf"><span>Gmail アドレス</span><input id="mbemail" type="email" autocomplete="off" placeholder="example@gmail.com" value="${esc(MB.email)}"></label><label class="mbf"><span>表示名（任意）</span><input id="mbname" maxlength="40" placeholder="例：しお"></label>
+    <p class="hint mbhow">招待された人は、そのアドレスの Google アカウントで <b>${esc(location.origin + location.pathname)}#admin</b> を開いて「Google でログイン」すると編集できます。</p><div class="foot"><span style="flex:1"></span><button class="btn primary" data-a="mbadd">招待する</button></div></div></div>`;
+  const ne = owner && MB.nameEdit && ROLES.find(r => r.email === MB.nameEdit);
+  if (ne) h += `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-mbx]').click()"><div class="tpnshb mbsh"><div class="tpnshh"><b>表示名</b><button class="tpnx" data-mbx="1" aria-label="閉じる" type="button">✕</button></div><p class="mbs mbe">${esc(ne.email)}</p>
+    <label class="mbf"><input id="mbrename" maxlength="30" value="${esc(ne.name || "")}" placeholder="表示名"></label><p class="hint mbhow">本人が自分で決めた名前があれば、そちらが優先されます。</p><div class="foot"><span style="flex:1"></span><button class="btn primary" data-mbnamesave="${esc(ne.email)}">保存</button></div></div></div>`;
+  if (owner && MB.confirm) h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-mbdelno]').click()"><div class="tpncfb"><b>メンバーから外しますか？</b><p class="count">${esc(MB.confirm)} は編集できなくなります。</p><div class="tpncfr"><button class="btn" data-mbdelno="1">やめる</button><button class="btn danger" data-mbdelyes="${esc(MB.confirm)}">外す</button></div></div></div>`;
   AM.innerHTML = h;
-  const mi = document.getElementById("mbemail"); if (mi) mi.addEventListener("input", () => { MB.email = mi.value; });
+  const mi = document.getElementById("mbemail"); if (mi) { mi.addEventListener("input", () => { MB.email = mi.value; }); if (!soft) mi.focus(); }
+  const rn = document.getElementById("mbrename"); if (rn && !soft) rn.focus();
 }
 /* ---- 古いデータに残っているメールアドレスを消す（オーナーのログイン時に1回） ---- */
 let SCRUBBED = false;
@@ -3216,13 +3225,13 @@ async function addMember() {
     const b = F.writeBatch(F.db);
     b.set(F.doc(F.db, "roles", e), { role: "editor", name, at: now(), by: "owner" });
     b.set(F.doc(F.db, "log", rid()), logDoc({ act: "members", label: `${e} をメンバーに追加` }));
-    await b.commit(); MB.email = ""; toast(`${e} を追加しました`);
+    await b.commit(); MB.email = ""; MB.inv = false; renderMembers(); toast(`${e} を招待しました`);
   } catch (err) { toast(fbErr(err)); }
 }
 async function setRoleName(e) {
   const el = document.getElementById("mbrename"); const v = (el ? el.value : "").trim().slice(0, 30);
   if (v.includes("@")) return toast("メールアドレスは表示名にできません");
-  try { await F.updateDoc(F.doc(F.db, "roles", e), { name: v }); MB.nameEdit = null; toast("表示名を保存しました（本人が自分で決めた名前があれば、そちらが優先されます）", 5000); }
+  try { await F.updateDoc(F.doc(F.db, "roles", e), { name: v }); MB.nameEdit = null; renderMembers(); toast("表示名を保存しました（本人が自分で決めた名前があれば、そちらが優先されます）", 5000); }
   catch (err) { toast(fbErr(err)); }
 }
 async function delMember(e) {
@@ -3230,14 +3239,14 @@ async function delMember(e) {
     const b = F.writeBatch(F.db);
     b.delete(F.doc(F.db, "roles", e));
     b.set(F.doc(F.db, "log", rid()), logDoc({ act: "members", label: `${e} をメンバーから外す` }));
-    await b.commit(); MB.confirm = null; toast(`${e} を外しました`);
+    await b.commit(); MB.confirm = null; renderMembers(); toast(`${e} を外しました`);
   } catch (err) { toast(fbErr(err)); }
 }
 
 /* ================= events ================= */
 AM.addEventListener("click", e => onAdminClick(e));
 function onAdminClick(e) {
-  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-fbnotex],[data-fbnotesave],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
+  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-fbnotex],[data-fbnotesave],[data-mbdel],[data-mbname],[data-mbx],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
   if (!t) return; const ds = t.dataset;
   if (ds.a === "login") { login(); return; }
   if (ds.a === "logout") { clearPresence(); F.signOut(F.auth); return; }
@@ -3303,9 +3312,11 @@ function onAdminClick(e) {
   if (ds.a === "goio") { S.tab = "io"; renderAll(); return; }
   if (ds.a === "statsreload") { loadStats(true); return; }
   if (ds.a === "mbadd") { addMember(); return; }
+  if (ds.a === "mbinv") { MB.inv = true; renderMembers(); return; }
+  if (ds.mbx) { MB.inv = false; MB.nameEdit = null; renderMembers(); return; }
   if (ds.a === "nameedit") { S.nameEdit = !S.nameEdit; renderAll(); return; }
   if (ds.a === "namesave") { saveName(); return; }
-  if (ds.mbname) { MB.nameEdit = MB.nameEdit === ds.mbname ? null : ds.mbname; renderMembers(); return; }
+  if (ds.mbname) { MB.nameEdit = ds.mbname; renderMembers(); return; }
   if (ds.mbnamesave) { setRoleName(ds.mbnamesave); return; }
   if (ds.a === "ghsave") { saveGhToken().then(() => { IM.ghedit = false; renderImg(); }); return; }
   if (ds.a === "cropbake") { const l = cropUnbaked(); t.disabled = true; bakeCrops(l, t).then(n => { toast(`${n}件のサムネイル画像を GitHub に保存しました（公開サイトには1〜2分で反映）`, 5000); renderImg(); }).catch(e => { toast(e && e.status ? ghErr(e) : "保存できませんでした：" + (e && e.message || ""), 6000); t.disabled = false; }); return; }
@@ -3898,6 +3909,22 @@ body.pged #admin,body.pged main#adminMain{background:#fff}
 .fbnsh .fbnq{margin:0 0 8px;font-size:12.5px;color:#7d8da4}
 .fbnsh textarea{width:100%;min-height:120px;border:1px solid #c9d6e6;padding:10px;font:inherit;font-size:15px;color:#14294f;resize:vertical}
 .fbnsh .foot{display:flex;align-items:center;margin-top:10px}
+/* メンバー（UI 見直し 2026-12） */
+.mbsec{margin:12px 2px 6px;font-size:13px;font-weight:800;color:#14294f;display:flex;align-items:baseline;gap:6px}.mbsec b{font-size:12px;color:#5b6b82}.mbsec small{margin-left:auto;font-size:11px;font-weight:700;color:#5b6b82}
+.mbcards{display:grid;gap:6px}@media(min-width:900px){.mbcards{grid-template-columns:1fr 1fr}}
+.mbc{display:flex;align-items:center;gap:10px;background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10);padding:10px 12px}
+.mbav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e6eef9;color:#14294f;font-weight:900;font-size:16px}.mbav.ow{background:#14294f;color:#fff}
+.mbm{flex:1;min-width:0;display:grid;gap:1px}.mbm p{margin:0}
+.mbn{display:flex;align-items:center;gap:6px;min-width:0}.mbn b{font-size:14.5px;color:#14294f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbn b.mbe{font-size:13px}
+.mbno{color:#8b9ab0;font-weight:700}
+.mbrole{flex:none;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:#eef2f7;color:#5b6b82}.mbrole.ow{background:#14294f;color:#fff}
+.mbs{font-size:11.5px;color:#8b9ab0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbs.mbe{color:#5b6b82}
+.mbon{color:#1f9d55;font-weight:800}
+.mbl{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mbsh .mbf{display:grid;gap:4px;margin:0 0 10px}.mbsh .mbf span{font-size:12px;font-weight:800;color:#14294f}
+.mbsh input{width:100%;border:1px solid #c9d6e6;padding:10px;font:inherit;font-size:16px;color:#14294f}
+.mbsh .mbhow{margin:0;font-size:12px;color:#7d8da4}.mbsh .mbs{margin:0 0 8px}
+.mbsh .foot{display:flex;align-items:center;margin-top:12px}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
