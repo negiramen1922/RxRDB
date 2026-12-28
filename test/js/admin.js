@@ -2822,21 +2822,29 @@ function longText(t, key) {
 }
 AM.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.ot) { if (d.open) TXTOPEN.add(d.dataset.ot); else TXTOPEN.delete(d.dataset.ot); } }, true);
 /* ================= feedback ================= */
-const FB = { st: "open", confirm: null };
+const FB = { st: "open", confirm: null, note: null };
 const FKIND = { bug: "不具合", request: "ご要望", other: "その他" };
 const FSTAT = { new: "未対応", doing: "対応中", done: "対応済み", hold: "保留" };
+// ご意見（UI 見直し 2026-12）：カードの右上に状態の色つきプルダウン、メモは黄色い札（押すと下から書く画面）、削除は真ん中の確認
 function renderFb() {
   const list = FEEDBACK.filter(f => FB.st === "all" ? true : FB.st === "open" ? (f.status === "new" || f.status === "doing") : f.status === FB.st);
   const c = s => FEEDBACK.filter(f => f.status === s).length;
-  let h = userBar() + `<div class="edlhead"><h2><small>FEEDBACK</small>不具合・ご要望</h2><span style="flex:1"></span><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div><div class="seg fbseg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div>`;
+  let h = userBar() + `<div class="edlhead"><h2><small>FEEDBACK</small>不具合・ご要望</h2><span style="flex:1"></span><button class="edlink2" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div><div class="seg fbseg">${[["open", "未完了", c("new") + c("doing")], ["new", "未対応", c("new")], ["doing", "対応中", c("doing")], ["done", "対応済み", c("done")], ["hold", "保留", c("hold")], ["all", "すべて", FEEDBACK.length]].map(([k, l, n]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}<b>${n}</b></button>`).join("")}</div>`;
   h += `<p class="hint fbhint">公開サイトの「不具合・ご要望を送る」から届いたもの（最新200件）</p>`;
-  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span></header>
-    ${longText(f.text, "fb:" + f.id)}${f.contact ? `<p class="count">連絡先：${esc(f.contact)}</p>` : ""}${f.note ? `<p class="count">メモ：${esc(f.note)}${f.noteBy ? `（${esc(shortName(f.noteBy))}）` : ""}</p>` : ""}
-    <small class="count fbmeta">${f.page ? `ページ ${esc(f.page)}・` : ""}<span class="ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</span></small><footer><select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select><span style="flex:1"></span><button class="edlink2" data-fbnote="${esc(f.id)}">メモ</button>${FB.confirm === f.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-fbdelyes="${esc(f.id)}">削除</button><button class="btn small" data-fbdelno="1">やめる</button>` : `<button class="edlink2 red" data-fbdel="${esc(f.id)}">削除</button>`}</footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
+  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="fbt">${esc(fmtTime(f.at))}<i title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</i></span><span style="flex:1"></span><label class="tpnst fbst fs-${esc(f.status)}"><select data-fbset="${esc(f.id)}" aria-label="対応状況">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></header>
+    ${longText(f.text, "fb:" + f.id)}${f.contact ? `<p class="fbcon">連絡先 <b>${esc(f.contact)}</b></p>` : ""}
+    ${f.note ? `<button class="fbnote" data-fbnote="${esc(f.id)}"><small>メモ${f.noteBy ? `・${esc((NAMES[f.noteBy] && NAMES[f.noteBy].name) || shortName(f.noteBy))}` : ""}</small>${esc(f.note)}</button>` : ""}
+    <footer><small class="fbmeta">${f.page ? `${esc(f.page)}・` : ""}<span class="ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</span></small><span style="flex:1"></span>${f.note ? "" : `<button class="edlink2" data-fbnote="${esc(f.id)}">メモ</button>`}<button class="edlink2 red" data-fbdel="${esc(f.id)}">削除</button></footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
+  const cf = FB.confirm && FEEDBACK.find(x => x.id === FB.confirm);
+  if (cf) h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-fbdelno]').click()"><div class="tpncfb"><b>このご意見を削除しますか？</b><p class="count">#${esc(String(cf.id).slice(-6).toUpperCase())}　元に戻せません。</p><div class="tpncfr"><button class="btn" data-fbdelno="1">やめる</button><button class="btn danger" data-fbdelyes="${esc(cf.id)}">削除する</button></div></div></div>`;
+  const nf = FB.note && FEEDBACK.find(x => x.id === FB.note);
+  if (nf) h += `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-fbnotex]').click()"><div class="tpnshb fbnsh"><div class="tpnshh"><b>メモ <small class="count">メンバーだけが見られます</small></b><button class="tpnx" data-fbnotex="1" aria-label="閉じる" type="button">✕</button></div><p class="fbnq">${esc(String(nf.text || "").slice(0, 80))}${String(nf.text || "").length > 80 ? "…" : ""}</p><textarea id="fbNoteTa" maxlength="500" placeholder="対応の予定・確認したことなど">${esc(nf.note || "")}</textarea><div class="foot"><span class="count" id="fbNoteN"></span><span style="flex:1"></span><button class="btn primary" data-fbnotesave="${esc(nf.id)}">保存</button></div></div></div>`;
   AM.innerHTML = h;
   AM.querySelectorAll("[data-fbset]").forEach(s => s.addEventListener("change", async () => {
     try { await F.updateDoc(F.doc(F.db, "feedback", s.dataset.fbset), { status: s.value, by: meId(), t: now() }); toast(`「${FSTAT[s.value]}」にしました`); } catch (e) { toast(fbErr(e)); }
   }));
+  const ta = document.getElementById("fbNoteTa");
+  if (ta) { const n = document.getElementById("fbNoteN"), up = () => { n.textContent = `${ta.value.length} / 500`; }; up(); ta.addEventListener("input", up); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
 // 今の絞り込みの一覧を CSV で書き出す（Excel で文字化けしないよう BOM 付き）
 function fbCsv() {
@@ -2849,10 +2857,10 @@ function fbCsv() {
   toast(`${list.length}件を書き出しました`);
 }
 function uaShort(ua) { ua = ua || ""; const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : ""; const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : ""; return [os, br].filter(Boolean).join(" / "); }
-async function fbNote(id) {
-  const f = FEEDBACK.find(x => x.id === id); if (!f) return;
-  const v = window.prompt("メモ（メンバーだけが見られます）", f.note || ""); if (v == null) return;
-  try { await F.updateDoc(F.doc(F.db, "feedback", id), { note: v.slice(0, 500), noteBy: meId() }); } catch (e) { toast(fbErr(e)); }
+function fbNote(id) { FB.note = id; renderFb(); }
+async function fbNoteSave(id) {
+  const ta = document.getElementById("fbNoteTa"); if (!ta) return;
+  try { await F.updateDoc(F.doc(F.db, "feedback", id), { note: ta.value.slice(0, 500), noteBy: meId() }); FB.note = null; renderFb(); toast("メモを保存しました"); } catch (e) { toast(fbErr(e)); }
 }
 
 /* ================= 投稿（みんなの攻略）の管理：通報の確認・非表示・削除・投稿停止 ================= */
@@ -3229,7 +3237,7 @@ async function delMember(e) {
 /* ================= events ================= */
 AM.addEventListener("click", e => onAdminClick(e));
 function onAdminClick(e) {
-  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
+  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-fbnotex],[data-fbnotesave],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
   if (!t) return; const ds = t.dataset;
   if (ds.a === "login") { login(); return; }
   if (ds.a === "logout") { clearPresence(); F.signOut(F.auth); return; }
@@ -3326,6 +3334,8 @@ function onAdminClick(e) {
   if (ds.fbdelno) { FB.confirm = null; renderFb(); return; }
   if (ds.fbdelyes) { F.deleteDoc(F.doc(F.db, "feedback", ds.fbdelyes)).then(() => toast("削除しました"), er => toast(fbErr(er))); FB.confirm = null; return; }
   if (ds.fbnote) { fbNote(ds.fbnote); return; }
+  if (ds.fbnotex) { FB.note = null; renderFb(); return; }
+  if (ds.fbnotesave) { fbNoteSave(ds.fbnotesave); return; }
   if (ds.mbdel) { MB.confirm = ds.mbdel; renderMembers(false); return; }
   if (ds.mbdelno) { MB.confirm = null; renderMembers(false); return; }
   if (ds.mbdelyes) { delMember(ds.mbdelyes); return; }
@@ -3874,6 +3884,20 @@ body.pged #admin,body.pged main#adminMain{background:#fff}
 .lgo small,.lgn small{flex:none;font-weight:800;font-size:11px;padding-top:1px}
 .lgo em,.lgn em{font-style:normal;color:#8b9ab0}
 .lgact{display:flex;justify-content:flex-end}
+/* ご意見（UI 見直し 2026-12） */
+.fbseg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px}
+.fbseg button{padding:6px 4px;font-size:13px;display:flex;justify-content:center;align-items:baseline;gap:5px}.fbseg button b{font-size:12px;opacity:.75}
+.fbcard{background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10);border-left-width:3px}
+.fbcard header{flex-wrap:nowrap}.fbt{font-size:12px;color:#7d8da4;white-space:nowrap}.fbt i{font-style:normal;margin-left:6px;font-size:11px}
+.fbst select{font-size:12px;padding:4px 22px 4px 10px}
+.fbst.fs-new select{background-color:#d9434f}.fbst.fs-doing select{background-color:#e08a00}.fbst.fs-done select{background-color:#1f9d55}.fbst.fs-hold select{background-color:#7b889b}
+.fbcon{margin:0;font-size:12.5px;color:#5b6b82}.fbcon b{color:#14294f;font-weight:700}
+.fbnote{display:block;text-align:left;width:100%;background:#fff8dc;border:0;border-left:3px solid #e8c34a;padding:6px 10px;font-size:13px;color:#4f4423;white-space:pre-wrap;cursor:pointer;font-family:inherit}
+.fbnote small{display:block;font-size:11px;font-weight:800;color:#a08420}
+.fbcard footer{flex-wrap:nowrap;gap:12px}.fbmeta{font-size:11px;color:#8b9ab0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbnsh .fbnq{margin:0 0 8px;font-size:12.5px;color:#7d8da4}
+.fbnsh textarea{width:100%;min-height:120px;border:1px solid #c9d6e6;padding:10px;font:inherit;font-size:15px;color:#14294f;resize:vertical}
+.fbnsh .foot{display:flex;align-items:center;margin-top:10px}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
