@@ -2308,26 +2308,40 @@ const NW = { edit: null, confirm: null };
 function newsBlank() { return { title: "", body: "", cat: "info", date: R.jstDay(), pin: false, renew: false }; }
 function renderNews() {
   const list = R.newsSorted(NEWSLIST);
-  let h = userBar() + `<div class="toolbar"><h2><small>NEWS</small>お知らせ</h2><span class="count">${list.length}件</span><span style="flex:1"></span>${NW.edit ? "" : `<button class="btn primary" data-nw="new">＋ お知らせを書く</button>`}</div>
-  <p class="hint" style="margin:-4px 0 12px">サイト上部の「お知らせ」と、新着バナーに表示されます。公開するとすぐ全員に見えます。</p>`;
+  // お知らせ（UI 見直し 2026-12）：一覧は押すと編集のカード、編集は Tips と同じ白い1枚（題名・種類・日付・固定・本文）。保存は下に固定の帯、スマホは「プレビュー」⇔「編集」
   if (NW.edit) {
-    const e = NW.edit;
-    h += `<section class="apanel nwform"><h3 class="ph">${e.id ? "お知らせを編集" : "新しいお知らせ"}</h3>
-    <div class="fields"><div class="field long"><label for="nwTitle">タイトル</label><input id="nwTitle" data-nwf="title" maxlength="100" value="${esc(e.title)}" placeholder="例：Ver.1.2 アップデートのお知らせ"></div>
-    <div class="field"><label for="nwCat">種類</label><select id="nwCat" data-nwf="cat">${Object.entries(R.NCAT).map(([k, l]) => `<option value="${k}" ${e.cat === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <div class="field"><label for="nwDate">日付</label><input id="nwDate" type="date" data-nwf="date" value="${esc(e.date)}"></div>
-    <div class="field"><label>表示</label><label class="ck2"><input type="checkbox" data-nwf="pin" ${e.pin ? "checked" : ""}> 一番上に固定</label></div>
-    ${e.id ? `<div class="field"><label>新着</label><label class="ck2"><input type="checkbox" data-nwf="renew" ${e.renew ? "checked" : ""}> もう一度 NEW として知らせる</label></div>` : ""}
-    <div class="field long"><label for="nwBody">本文</label><textarea id="nwBody" data-nwf="body" rows="9" maxlength="5000" placeholder="改行はそのまま表示されます。URL は自動でリンクになります。">${esc(e.body)}</textarea></div></div>
-    <p class="note-h" style="margin-top:14px">プレビュー</p><div class="nwprev" id="nwPrev">${R.newsItemHtml(Object.assign({ at: now() }, e), 0, true)}</div>
-    <div class="formfoot"><span style="flex:1"></span><button class="btn" data-nw="cancel">キャンセル</button><button class="btn primary" data-nw="save">${e.id ? "保存して公開" : "公開する"}</button></div></section>`;
+    const e = NW.edit, wide = matchMedia("(min-width:1000px)").matches;
+    const prev = () => `<div class="tpnote tpnprev nwpv" id="nwPrev">${R.newsItemHtml(Object.assign({ at: now() }, e), 0, true)}</div>`;
+    let h = userBar() + `<div class="tpntop"><button class="tpnback" data-nw="cancel">‹ お知らせ一覧</button><span style="flex:1"></span>
+      <label class="tpnst nwcat-${esc(e.cat)}"><select id="nwCat" data-nwf="cat" aria-label="種類">${Object.entries(R.NCAT).map(([k, l]) => `<option value="${k}" ${e.cat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      ${wide ? "" : `<button class="btn tpnmode" data-nw="pv">${NW.pv ? "編集" : "プレビュー"}</button>`}</div>
+    <div class="tpnwrap${wide ? " tpnwide" : ""}">${!wide && NW.pv ? prev() : `<article class="tpnote">
+      <textarea id="nwTitle" class="tpnt" data-nwf="title" rows="1" maxlength="100" placeholder="お知らせのタイトル">${esc(e.title)}</textarea>
+      <div class="nwopts"><label class="nwchip nwdate">${window.svgI ? svgI("cal") : ""}<input id="nwDate" type="date" data-nwf="date" value="${esc(e.date)}"></label>
+        <label class="nwchip"><input type="checkbox" data-nwf="pin" ${e.pin ? "checked" : ""}>一番上に固定</label>
+        ${e.id ? `<label class="nwchip"><input type="checkbox" data-nwf="renew" ${e.renew ? "checked" : ""}>もう一度 NEW にする</label>` : ""}</div>
+      <textarea id="nwBody" class="tpnb" data-nwf="body" maxlength="5000" placeholder="本文。改行はそのまま出ます。URL は自動でリンクになります。">${esc(e.body)}</textarea>
+      ${e.id ? `<div class="tpnmeta"><span class="tpnlinks"><button class="edlink2 red" data-nwdel="${esc(e.id)}">このお知らせを削除</button></span></div>` : ""}
+    </article>`}${wide ? `<aside class="tpnside"><div class="tpnsideh">プレビュー</div>${prev()}</aside>` : ""}</div>
+    <div class="tpnbar"><span class="count nwbarh">公開するとすぐ全員に見えます</span><span style="flex:1"></span><button class="btn primary" data-nw="save">${e.id ? "保存して公開" : "公開する"}</button></div>
+    ${NW.confirm ? `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-nw=delno]').click()"><div class="tpncfb"><b>このお知らせを削除しますか？</b><p class="count">公開サイトからもすぐ消えます。</p><div class="tpncfr"><button class="btn" data-nw="delno">やめる</button><button class="btn danger" data-nwdelyes="${esc(NW.confirm)}">削除する</button></div></div></div>` : ""}`;
+    AM.innerHTML = h;
+    const grow = el => { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
+    ["nwTitle", "nwBody"].forEach(id => grow(document.getElementById(id)));
+    AM.querySelectorAll("[data-nwf]").forEach(el => el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date" ? "change" : "input", () => {
+      if (el.id === "nwTitle") el.value = el.value.replace(/\n/g, "");
+      NW.edit[el.dataset.nwf] = el.type === "checkbox" ? el.checked : el.value;
+      if (el.tagName === "TEXTAREA") grow(el);
+      if (el.id === "nwCat") el.parentNode.className = "tpnst nwcat-" + el.value;
+      const pv = document.getElementById("nwPrev"); if (pv) pv.innerHTML = R.newsItemHtml(Object.assign({ at: now() }, NW.edit), 0, true);
+    }));
+    if (NW.jump) { NW.jump = false; const go = () => { const t = document.querySelector(".tpntop"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(x => { const cs = getComputedStyle(x).position; if (cs === "fixed" || cs === "sticky") hb = Math.max(hb, x.getBoundingClientRect().bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }
+    return;
   }
-  h += `<div class="nwlist">${list.map(n => `<div class="nwrow">${R.newsItemHtml(n, Infinity, false)}<div class="nwacts"><button class="btn small" data-nwedit="${esc(n.id)}">編集</button>${NW.confirm === n.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-nwdelyes="${esc(n.id)}">削除</button><button class="btn small" data-nw="delno">やめる</button>` : `<button class="btn small" data-nwdel="${esc(n.id)}">削除</button>`}</div></div>`).join("") || '<p class="count">まだお知らせはありません。</p>'}</div>`;
-  AM.innerHTML = h;
-  AM.querySelectorAll("[data-nwf]").forEach(el => el.addEventListener("input", () => {
-    NW.edit[el.dataset.nwf] = el.type === "checkbox" ? el.checked : el.value;
-    const pv = document.getElementById("nwPrev"); if (pv) pv.innerHTML = R.newsItemHtml(Object.assign({ at: now() }, NW.edit), 0, true);
-  }));
+  const snip = b => String(b || "").replace(/\s+/g, " ").trim().slice(0, 90);
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>NEWS</small>お知らせ</h2><span class="count">${list.length}件</span><span style="flex:1"></span><button class="btn primary edadd" data-nw="new">＋ お知らせを書く</button></div>
+  <p class="hint fbhint">公開サイトの「お知らせ」と新着の帯に出ます。押すと編集。</p>
+  <div class="nwlist">${list.map(n => `<button class="nwcard" data-nwedit="${esc(n.id)}"><span class="nwc1"><span class="ncat nwcat-${esc(n.cat || "info")}">${esc(R.NCAT[n.cat] || R.NCAT.info)}</span><span class="count">${esc(n.date || "")}</span>${n.pin ? `<span class="nwpin">${window.svgI ? svgI("pin") : ""}固定</span>` : ""}</span><b>${esc(n.title || "（題名なし）")}</b>${n.body ? `<small>${esc(snip(n.body))}</small>` : ""}<i class="nwgo">›</i></button>`).join("") || '<p class="count">まだお知らせはありません。</p>'}</div>`;
 }
 async function saveNews() {
   const e = NW.edit; const title = (e.title || "").trim();
@@ -2356,7 +2370,7 @@ async function delNews(id) {
       tx.set(ref, { json: JSON.stringify(list), at: now(), count: list.length });
       tx.set(F.doc(F.db, "log", rid()), logDoc({ act: "news", label: `削除：${old.title}` }));
     });
-    NW.confirm = null; toast("削除しました"); renderNews();
+    NW.confirm = null; NW.edit = null; toast("削除しました"); renderNews();
   } catch (er) { toast(fbErr(er), 5000); }
 }
 
@@ -3192,11 +3206,12 @@ function onAdminClick(e) {
   if (ds.mbdel) { MB.confirm = ds.mbdel; renderMembers(false); return; }
   if (ds.mbdelno) { MB.confirm = null; renderMembers(false); return; }
   if (ds.mbdelyes) { delMember(ds.mbdelyes); return; }
-  if (ds.nw === "new") { NW.edit = newsBlank(); renderNews(); window.scrollTo(0, 0); return; }
-  if (ds.nw === "cancel") { NW.edit = null; renderNews(); return; }
+  if (ds.nw === "new") { NW.edit = newsBlank(); NW.pv = false; NW.confirm = null; NW.jump = true; renderNews(); return; }
+  if (ds.nw === "pv") { NW.pv = !NW.pv; NW.jump = true; renderNews(); return; }
+  if (ds.nw === "cancel") { NW.edit = null; NW.confirm = null; renderNews(); window.scrollTo(0, 0); return; }
   if (ds.nw === "save") { saveNews(); return; }
   if (ds.nw === "delno") { NW.confirm = null; renderNews(); return; }
-  if (ds.nwedit) { const n = NEWSLIST.find(x => x.id === ds.nwedit); if (n) { NW.edit = Object.assign(newsBlank(), n, { renew: false }); renderNews(); window.scrollTo(0, 0); } return; }
+  if (ds.nwedit) { const n = NEWSLIST.find(x => x.id === ds.nwedit); if (n) { NW.edit = Object.assign(newsBlank(), n, { renew: false }); NW.pv = false; NW.confirm = null; NW.jump = true; renderNews(); } return; }
   if (ds.nwdel) { NW.confirm = ds.nwdel; renderNews(); return; }
   if (ds.nwdelyes) { delNews(ds.nwdelyes); return; }
 }
@@ -3618,6 +3633,21 @@ function injectStyle() {
 .bmxc{display:flex;flex-wrap:wrap;gap:3px}.bmxc i{font-style:normal;font-size:11px;font-weight:700;color:#c62f3e;background:#fde8ea;padding:1px 6px;border-radius:3px}.bmxc em{font-style:normal;font-size:11.5px;color:var(--good);font-weight:700}
 @media (min-width:821px){.tdsum{grid-template-columns:repeat(6,1fr)}}
 @media (max-width:820px){.tdfields,.tdmiss,.tdsub,.tdnote{margin-left:0}}
+/* お知らせ（UI 見直し 2026-12）：一覧は押すと編集のカード、編集は Tips と同じ白い1枚 */
+.nwcard{position:relative;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:0;padding:10px 34px 10px 12px;box-shadow:0 2px 8px rgba(20,41,79,.10);cursor:pointer;color:#14294f}
+.nwcard b{font-size:15px;line-height:1.4}.nwcard small{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwc1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nwcard .ncat{font-size:11px;font-weight:800;color:#fff;padding:2px 8px;background:#2f7de1}
+.ncat.nwcat-important{background:#d93a4f}.ncat.nwcat-update{background:#1f9d55}
+.nwpin{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#14294f}
+.nwgo{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:#8aa0bd}
+.tpnst.nwcat-info select{background-color:#2f7de1}.tpnst.nwcat-important select{background-color:#d93a4f}.tpnst.nwcat-update select{background-color:#1f9d55}
+.nwopts{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;border-bottom:1px solid #e6edf6}
+.nwchip{display:inline-flex;align-items:center;gap:5px;background:#f2f6fb;padding:5px 10px;font-size:12.5px;font-weight:700;color:#14294f;cursor:pointer}
+.tpnote .nwchip input{width:auto!important;flex:none}.nwchip input[type=checkbox]{margin:0;width:15px!important;height:15px}.nwchip{white-space:nowrap}
+.tpnote .nwchip input[type=date]{width:auto;font-size:12.5px;font-weight:700;color:#14294f}
+.nwbarh{font-size:11.5px}
+.nwpv .news{border:0;box-shadow:none;margin:0}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
