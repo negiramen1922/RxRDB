@@ -81,7 +81,7 @@ const PH = { "誕生日": "例：4月1日", "CV": "声優", "階層": "例：110
 const STALE = 5 * 60e3;
 
 const S = {
-  open: false, user: null, role: null, authReady: false, tab: "edit",
+  open: false, user: null, role: null, authReady: false, tab: "home",
   unsubs: [], heartbeat: null,
 };
 const T = {};            // T[k] = {headers, hdrReady, rowsReady, rows: Map(id -> {id,c,o,t,by,rev})}
@@ -114,7 +114,7 @@ const meId = () => S.user ? S.user.uid : "";
 let NAMES = {};          // uid -> {name}（メンバーの表示名。メールアドレスは持たない）
 // 表示名：uid → 名前。古いデータのメールアドレスはオーナーにだけ見せる
 const shortName = x => { if (!x) return "メンバー"; if (NAMES[x] && NAMES[x].name) return NAMES[x].name; if (x === meId()) return meName(); if (String(x).includes("@")) { if (S.role !== "owner") return "メンバー"; const r = ROLES.find(m => m.email === x); return (r && r.name) || x.split("@")[0]; } return "メンバー"; };
-const fmtTime = t => { if (!t) return ""; const d = new Date(t); const p = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fmtTime = t => { if (!t) return ""; const d = new Date(t && t.toMillis ? t.toMillis() : t && t.seconds ? t.seconds * 1000 : t); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const ago = t => { const s = (now() - t) / 1000; if (s < 60) return "たった今"; if (s < 3600) return Math.floor(s / 60) + "分前"; if (s < 86400) return Math.floor(s / 3600) + "時間前"; return fmtTime(t); };
 function fbErr(e) {
   const c = e && e.code || "";
@@ -139,7 +139,7 @@ export async function start(rxr) {
   open();
 }
 function open() {
-  S.open = true;
+  S.open = true; document.body.dataset.tab = "admin";
   R.setMode("admin", soft => renderAdmin(soft));
   document.getElementById("main").hidden = true;
   AM.hidden = false;
@@ -488,14 +488,14 @@ const bundleJson = () => "{" + BUNDLE_KEYS.filter(k => PUBRAW[k] != null).map(k 
 const SITE_ORIGIN = "https://rxrwiki.com/";
 function sitemapXml() {
   const tb = k => { try { const d = JSON.parse(PUBRAW[k] || "null"); return d && d.headers ? d : { headers: [], rows: [] }; } catch (e) { return { headers: [], rows: [] }; } };
-  const urls = [""].concat(["tips", "guide", "faq", "updates", "credits", "chars", "swords", "rank", "knights", "ctier", "scripts", "babel", "feed", "seal", "events"].map(t => "?tab=" + t));
+  const urls = [""].concat(["tips", "guide", "faq", "updates", "credits", "chars", "swords", "rank", "knights", "ctier", "scripts", "babel", "feed", ...(window.SITE && window.SITE.hideSeal ? [] : ["seal"]), "events"].map(t => "?tab=" + t));
   try { (JSON.parse(PUBRAW.tips || "null") || { list: [] }).list.forEach(x => urls.push("?tip=" + encodeURIComponent(x.id))); } catch (e) { }
   const add = (k, cols, fn) => { const d = tb(k), ix = c => d.headers.indexOf(c); d.rows.forEach(r => { const v = c => { const i = ix(c); return i >= 0 ? String(r[i] == null ? "" : r[i]).trim() : ""; }; const u = fn(v); if (u) urls.push(u); }); };
   const q = (k, v) => v ? `?${k}=${encodeURIComponent(v)}` : "";
   add("chars", 0, v => v("実装") === "未実装" ? "" : q("char", v("ID")));
   add("scripts", 0, v => v("実装") === "未実装" ? "" : q("script", v("ID") || v("名前")));
   add("babel", 0, v => v("階層") ? q("floor", (v("バベル種類") || "バベル") + "|" + v("階層")) : "");
-  add("seals", 0, v => v("封印戦名") ? q("floor", "封印戦|" + (v("ID") || v("封印戦名"))) : "");
+  if (!(window.SITE && window.SITE.hideSeal)) add("seals", 0, v => v("封印戦名") ? q("floor", "封印戦|" + (v("ID") || v("封印戦名"))) : "");
   add("events", 0, v => q("event", v("ID") || v("イベント名")));
   add("people", 0, v => q("knight", v("ID") || v("名前")));
   add("swords", 0, v => q("sword", v("ID") || v("名前")));
@@ -545,30 +545,54 @@ function othersOn(k, id) {
 }
 
 /* ================= shell ================= */
-const TABS = [["edit", "データ編集"], ["tier", "Tier表"], ["todo", "入力状況"], ["news", "お知らせ"], ["tips", "Tips"], ["guide", "ガイド・Q&A"], ["io", "読み込み・書き出し"], ["img", "画像"], ["log", "変更履歴"], ["fb", "ご意見"], ["posts", "投稿"], ["ownst", "所持率"], ["test", "テスト"], ["stats", "アクセス"], ["members", "メンバー"]];
+const TABS = [["home", "ホーム"], ["edit", "データ編集"], ["tier", "Tier表"], ["todo", "入力状況"], ["news", "お知らせ"], ["tips", "Tips"], ["guide", "ガイド・Q&A"], ["io", "読み込み・書き出し"], ["img", "画像"], ["log", "変更履歴"], ["fb", "ご意見"], ["posts", "投稿"], ["ownst", "所持率"], ["test", "テスト"], ["stats", "アクセス"], ["members", "メンバー"]];
 function renderNav() {
   if (!S.role) { NAV.innerHTML = ""; return; }
   const nf = S.fbNew || 0;
-  NAV.innerHTML = TABS.map(([k, l]) => `<button role="tab" data-atab="${k}" aria-selected="${S.tab === k}">${l}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("");
+  NAV.innerHTML = TABS.map(([k, l]) => `<button role="tab" data-atab="${k}" aria-selected="${S.tab === k}"${ATAB_MAIN.includes(k) ? "" : ' class="atsub"'}>${l}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")
+    // スマホ：よく使う4つ＋「その他」（押すと下から全部のタブ）
+    + (() => { const cur = TABS.find(([k]) => k === S.tab); const other = cur && !ATAB_MAIN.includes(cur[0]); return `<button class="atmore" data-atmore="1" aria-selected="${!!other}">${other ? esc(cur[1]) : "その他"} ▾${nf && S.tab !== "fb" ? `<span class="nbadge">${nf}</span>` : ""}</button>`; })();
+}
+const ATAB_MAIN = ["home", "edit", "tier", "todo"];
+const ATAB_GROUPS = [["入力", ["home", "edit", "tier", "todo", "news", "tips", "guide"]], ["運営", ["fb", "posts", "test", "ownst", "stats", "log"]], ["設定", ["img", "io", "members"]]];
+let ATDLG = null;
+function openAtMenu() {
+  if (!ATDLG) { ATDLG = document.createElement("dialog"); ATDLG.id = "dlgAtMenu"; document.body.appendChild(ATDLG); ATDLG.addEventListener("click", e => { if (e.target === ATDLG) ATDLG.close(); const b = e.target.closest("[data-atgo]"); if (b) { ATDLG.close(); NAV.querySelector(`[data-atab="${b.dataset.atgo}"]`).click(); } if (e.target.closest("[data-atx]")) ATDLG.close(); }); }
+  const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
+  ATDLG.innerHTML = `<div class="atmhead"><b>管理画面のメニュー</b><button class="dlgx" data-atx="1" aria-label="閉じる">✕</button></div>${ATAB_GROUPS.map(([g, ks]) => `<p class="atmg">${g}</p><div class="atmgrid">${ks.filter(k => L[k]).map(k => `<button data-atgo="${k}" aria-pressed="${S.tab === k}">${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</button>`).join("")}</div>`).join("")}`;
+  ATDLG.showModal();
 }
 NAV.addEventListener("click", e => {
+  if (e.target.closest("[data-atmore]")) { openAtMenu(); return; }
   const b = e.target.closest("[data-atab]"); if (!b) return;
   const t = b.dataset.atab;
   if ((S.tab === "edit" || S.tab === "tier") && t !== S.tab) { R.setMain(null); R.setTierEdit(false); }
   S.tab = t; renderAll(); window.scrollTo(0, 0);
 });
-function renderAll() { renderNav(); renderAdmin(false); }
+function renderAll() { if (S.open) document.body.dataset.tab = "admin"; renderNav(); renderAdmin(false); }
 let softT = null;
 function softRender() { if (!S.open) return; if (document.activeElement && document.activeElement.id === "myname") return; clearTimeout(softT); softT = setTimeout(() => renderAdmin(true), 80); }
+// 上の「名前」「データ」の開いた状態（管理画面は描き直しが多いので覚えておく）
+const TOPOPEN = { who: false, pub: false, more: false };
+document.addEventListener("toggle", e => { const d = e.target; if (!(d instanceof HTMLDetailsElement)) return; if (d.classList.contains("whoami")) TOPOPEN.who = d.open; else if (d.classList.contains("pubbox") || d.classList.contains("ahpubd")) TOPOPEN.pub = d.open; else if (d.classList.contains("edmore")) TOPOPEN.more = d.open; }, true);
+document.addEventListener("click", e => { if (TOPOPEN.more && !e.target.closest(".edmore")) { const d = document.querySelector(".edmore[open]"); if (d) d.open = false; } if (TOPOPEN.who && !e.target.closest(".whoami")) { const d = document.querySelector(".whoami[open]"); if (d) d.open = false; } });
+// 名前を決める欄（表示名がまだのときと「表示名を変更」のとき）
+function nameBox() { return `${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`; }
+// ホーム以外のタブの上：大事な警告だけ（公開の状態・名前・ログアウトはホームに）
 function userBar() {
-  return rulesWarn() + `<div class="ghpubwrap">${ghStatusHtml()}</div><div class="whoami">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}<span><b>${esc(meName())}</b> <small>${esc(me())}</small></span><span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div>${S.nameEdit || (S.role && S.nameSet === false) ? `<div class="astatus ${S.nameSet ? "" : "warn"}">${S.nameSet ? "" : "<b>表示名を決めてください。</b>変更履歴やメンバー一覧には、Google のアカウント名ではなくこの名前が表示されます。"}<div class="addcol" style="margin-top:6px"><input id="myname" maxlength="30" placeholder="表示名（例：ねぎ）" value="${esc(S.dname || "")}"><button class="btn primary small" data-a="namesave">保存</button>${S.nameSet ? `<button class="btn small" data-a="nameedit">やめる</button>` : ""}</div></div>` : ""}`;
+  if (S.tab === "home") return rulesWarn() + nameBox();
+  const gh = ghStatusHtml();
+  return rulesWarn() + (/ghpub warn/.test(gh) ? `<div class="ghpubwrap">${gh} <button class="aclink2 edlink" data-atgo="home">ホームで確認</button></div>` : "") + nameBox();
 }
 function rulesWarn() { return S.rulesOld ? `<div class="astatus warn conflict"><b>Firestore のルールが古いままのため、保存ができません。</b>Firebase コンソール → Firestore Database → ルール に、<a href="https://github.com/negiramen1922/RxRDB/blob/main/firestore.rules" target="_blank" rel="noopener">最新の firestore.rules</a> を丸ごと貼り付けて「公開」し、このページを再読み込みしてください。</div>` : ""; }
+function statusBarRaw() { const t = S.tab; S.tab = "home"; const h = statusBar(); S.tab = t; return h; }
 function statusBar() {
   if (!allReady()) return `<div class="astatus">データを読み込んでいます…</div>`;
   const notSeeded = TABLES.filter(k => !seeded(k));
   if (notSeeded.length) return `<div class="astatus warn">まだ取り込んでいないデータがあります（${notSeeded.map(k => TLABEL[k]).join("・")}）。<button class="btn small primary" data-a="seed" ${SEEDING ? "disabled" : ""}>${SEEDING ? "登録中…" : "今のデータを取り込む"}</button></div>`;
-  return `<div class="astatus ok pubrow">${TABLES.map(k => { const p = pubState(k); return `<span>${TLABEL[k]} ${T[k].rows.size}件 <span class="mb ${p.cls}">${p.t}</span></span>`; }).join("")}<span class="count">保存すると管理画面にはすぐ、公開サイトには数分で反映されます</span></div>`;
+  if (S.tab !== "home") return "";
+  const ps = TABLES.map(k => pubState(k)), nmid = ps.filter(p => p.cls !== "ok").length;
+  return `<details class="astatus ok pubbox"${TOPOPEN.pub ? " open" : ""}><summary>データ ${nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`}<span class="count">表ごとの件数</span></summary><div class="pubrow">${TABLES.map((k, i) => { const p = ps[i]; return `<span>${TLABEL[k]} ${T[k].rows.size}件 <span class="mb ${p.cls}">${p.t}</span></span>`; }).join("")}<span class="count">保存すると管理画面にはすぐ、公開サイトには数分で反映されます</span></div></details>`;
 }
 function renderAdmin(soft) {
   if (!S.open) return;
@@ -576,7 +600,8 @@ function renderAdmin(soft) {
   if (!S.user) { renderLogin(); return; }
   if (!S.role) { renderDenied(); return; }
   ensureLazy(S.tab);
-  if (S.tab === "edit") renderEdit(soft);
+  if (S.tab === "home") renderHome();
+  else if (S.tab === "edit") renderEdit(soft);
   else if (S.tab === "io") { if (!(soft && IO.text)) renderIO(); }
   else if (S.tab === "img") { if (!(soft && IM.files.length)) renderImg(); }
   else if (S.tab === "tier") renderTierTab(soft);
@@ -592,6 +617,60 @@ function renderAdmin(soft) {
   else if (S.tab === "stats") renderStats(soft);
   else if (S.tab === "members") renderMembers(soft);
 }
+// 管理画面のホーム：公開の状態（たたむ）・メニュー（カード）・ログイン中の人
+const AHI = { edit: "pen", tier: "tier", todo: "check", news: "mail", tips: "info", guide: "hand", fb: "chat", posts: "team", test: "check", ownst: "heart", stats: "eye", log: "refresh", img: "camera", io: "rows", members: "user" };
+const AHD = { edit: "キャラ・スクリプト・バベルなどの表を直す", tier: "運営Tier表を並べる", todo: "まだ入っていないデータを見る", news: "公開サイトのお知らせを書く", tips: "Tips の記事を書く・公開する", guide: "使い方ガイドと Q&A を直す", fb: "届いた不具合・ご要望に対応する", posts: "みんなの攻略の通報・非表示", test: "テスターの記録とチェック項目", ownst: "みんなの所持率を集計する", stats: "過去のアクセス数", log: "変更の記録・元に戻す", img: "画像を入れる・切り抜き位置", io: "スプレッドシート・data/*.json", members: "編集できる人を招待する" };
+const AHTI = { chars: "user", scripts: "grid", swords: "pen", babel: "tier", seals: "pin", people: "team", styles: "rows", bosses: "warn", events: "cal", options: "filter" };
+const AHTD = { chars: "キャラのステータス・スキル・画像", scripts: "スクリプトの効果・ステータス", swords: "魔剣の効果・入手方法", babel: "階層のボス・解析データ・編成例", seals: "封印戦のステージ効果", people: "騎士のプロフィール・立ち絵", styles: "スタイルの名前・略称", bosses: "ボスの名前・説明・絵", events: "イベントの日付・実装キャラ", options: "プルダウンの選択肢・アイコン" };
+const AHG = { 入力: "Tier表・お知らせ・記事", 運営: "サイトを見守る", 設定: "画像・バックアップ・メンバー" };
+// ホームの「すぐ開く」：名前で探して編集・バベルの最新階層（データ／Tier表）・表ごとの一覧
+const AHQ_K = ["chars", "scripts", "babel", "people", "swords", "events", "bosses", "seals", "styles"];
+const qn = x => String(x || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, "");
+function quickHtml() {
+  const bt = [];
+  T.babel.rows.forEach((r, id) => { const c = r.c || {}; const t = c["バベル種類"] || "バベル", n = parseFloat(c["階層"]); if (!isFinite(n)) return; const o = bt.find(x => x.t === t); if (!o) bt.push({ t, n, id, c }); else if (n > o.n) Object.assign(o, { n, id, c }); });
+  const order = (R.TYPES || []); bt.sort((a, b) => (order.indexOf(a.t) + 99 * (order.indexOf(a.t) < 0)) - (order.indexOf(b.t) + 99 * (order.indexOf(b.t) < 0)));
+  const face = c => { const u = R.BOSS && R.BOSS[bossId(c["ボス"]) || c["ボス"]]; return u ? `<img src="${esc(u)}" alt="">` : `<span class="flnum">${esc(c["階層"] || "")}</span>`; };
+  return `<section class="ahgrp ahquick"><h3>探して開く<small>名前で探して、そのまま編集</small></h3>
+  <div class="ahsearch"><input id="ahq" type="search" placeholder="キャラ・スクリプト・階層・騎士・イベントなどの名前" autocomplete="off" value="${esc(AHQ.q)}"><div id="ahres">${ahqRes()}</div></div>
+</section>`;
+}
+const AHQ = { q: "" };
+function ahqRes() {
+  const q = qn(AHQ.q); if (!q) return "";
+  const out = [];
+  for (const k of AHQ_K) { if (!T[k]) continue; for (const [id, r] of T[k].rows) { const c = r.c || {}; const hay = qn([labelOf(k, c), c["ID"], c["よみ"], c["ひらがな"], c["ふりがな"], k === "babel" ? bossName(c["ボス"]) : ""].join(" ")); if (hay.includes(q)) { out.push([k, id, c]); if (out.length >= 12) break; } } if (out.length >= 12) break; }
+  if (!out.length) return `<p class="count">見つかりません</p>`;
+  return `<div class="ahrl">${out.map(([k, id, c]) => `<button data-ahrow="${k}|${esc(id)}"><span class="ahrth">${k === "babel" ? `<span class="flnum">${esc(c["階層"] || "")}</span>` : ["chars", "scripts"].includes(k) ? thumbOf(k, c) : k === "people" && R.KN && R.KN[c["ID"] || c["名前"]] ? `<img src="${esc(R.KN[c["ID"] || c["名前"]])}" alt="">` : ""}</span><b>${esc(labelOf(k, c))}${k === "babel" ? ` <small>${esc(bossName(c["ボス"]) || "")}</small>` : ""}</b><span class="ahrk">${esc(TLABEL[k])}</span></button>`).join("")}</div>`;
+}
+document.addEventListener("input", e => { if (e.target.id !== "ahq") return; AHQ.q = e.target.value; const r = document.getElementById("ahres"); if (r) r.innerHTML = ahqRes(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ahrow],[data-ahtier],[data-ahnew]"); if (!b || !AM.contains(b)) return;
+  const ds = b.dataset;
+  if (ds.ahrow) { const i = ds.ahrow.indexOf("|"), k = ds.ahrow.slice(0, i), id = ds.ahrow.slice(i + 1); S.tab = "edit"; ED.k = k; ED.listK = k; renderAll(); openEditor(k, id); return; }
+  if (ds.ahtier) { R.setTierCtx("babel"); R.setCurFloor(ds.ahtier); S.tab = "tier"; renderAll(); window.scrollTo(0, 0); return; }
+  if (ds.ahnew) { S.tab = "edit"; ED.k = ds.ahnew; ED.listK = ds.ahnew; renderAll(); resetEd(); edAction("new"); return; }
+});
+function renderHome() {
+  const nf = S.fbNew || 0, L = Object.fromEntries(TABS);
+  const ready = allReady() && !TABLES.some(k => !seeded(k));
+  const ps = ready ? TABLES.map(k => [k, pubState(k)]) : [], nmid = ps.filter(([, p]) => p.cls !== "ok").length;
+  const card = k => `<button class="ahm" data-atgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(L[k])}${k === "fb" && nf ? `<span class="nbadge">${nf}</span>` : ""}</b><small>${esc(AHD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
+  const tcard = k => `<button class="ahm" data-ahgo="${k}"><span class="ahmi">${window.svgI ? svgI(AHTI[k] || "grid") : ""}</span><span class="ahmt"><b>${esc(TLABEL[k])}${k !== "options" && T[k] ? `<span class="ahcnt">${T[k].rows.size}件</span>` : ""}</b><small>${esc(AHTD[k] || "")}</small></span><span class="ahmgo">›</span></button>`;
+  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>ADMIN</small>管理画面ホーム</h2></div>
+  <details class="ahcard ahpubd"${TOPOPEN.pub ? " open" : ""}><summary><b>公開サイト</b>${ready ? (nmid ? `<span class="mb mid">反映中 ${nmid}</span>` : `<span class="mb ok">すべて公開中</span>`) : ""}<span class="ahgh">${ghStatusHtml() || ""}</span><span class="ahopen">表ごと ▾</span></summary>
+  ${ready ? `<div class="ahpub">${ps.map(([k, p]) => `<button data-ahgo="${k}"><b>${esc(TLABEL[k])}</b><span>${T[k].rows.size}件</span><span class="mb ${p.cls}">${p.t}</span></button>`).join("")}</div><p class="count" style="margin:6px 0 0">保存すると管理画面にはすぐ、公開サイトには数分で反映されます。表を押すとその表の編集へ。</p>` : `<div id="adstatus">${statusBarRaw()}</div>`}</details>
+  ${ready ? quickHtml() : ""}
+  <section class="ahgrp"><h3>データ<small>表ごとに一覧を開く</small></h3><div class="ahms">${EDORDER.map(tcard).join("")}</div></section>
+  ${ATAB_GROUPS.map(([g, ks]) => `<section class="ahgrp"><h3>${g}<small>${AHG[g] || ""}</small></h3><div class="ahms">${ks.filter(k => L[k] && k !== "home" && k !== "edit").map(card).join("")}</div></section>`).join("")}
+  <section class="ahcard ahme"><div class="ahwho">${S.user.photoURL ? `<img src="${esc(S.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="ahmi">${window.svgI ? svgI("user") : ""}</span>`}<span class="ahmt"><b>${esc(meName())} <span class="rolebadge">${S.role === "owner" ? "オーナー" : "編集者"}</span></b><small>${esc(me())}</small></span></div><div class="row2"><button class="btn small" data-a="nameedit">表示名を変更</button><button class="btn small" data-a="logout">ログアウト</button></div></section>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-atgo],[data-ahgo]"); if (!b || !AM.contains(b) && !b.closest(".ghpubwrap")) return;
+  if (b.dataset.ahgo) { ED.k = b.dataset.ahgo; NAV.querySelector('[data-atab="edit"]').click(); return; }
+  if (b.closest("#dlgAtMenu")) return;
+  const t = NAV.querySelector(`[data-atab="${b.dataset.atgo}"]`); if (t) t.click();
+});
 function renderLogin(err) {
   renderNav();
   AM.innerHTML = `<div class="empty login"><h2>管理者ログイン</h2><p>データの編集は、招待されたメンバーだけができます。<br>招待されたメールアドレスの Google アカウントでログインしてください。</p>
@@ -628,7 +707,7 @@ function resetEd() { Object.assign(ED, { lock: null, manual: {}, id: null, isNew
 function keyOf(k, hd, r) { const g = n => { const i = hd.indexOf(n); return i >= 0 ? String(r[i] || "").trim() : ""; }; return KEYCOLS[k].map(g).join("|"); }
 function keyOfCells(k, c) { return KEYCOLS[k].map(n => String(c[n] || "").trim()).join("|"); }
 function labelOf(k, c) {
-  if (k === "babel") return `${c["バベル種類"] || ""} ${c["階層"] || ""}F ${c["ボス"] || ""}`.trim();
+  if (k === "babel") return `${c["バベル種類"] || ""} DEEP ${c["階層"] || ""}`.trim();
   if (k === "chars") return c["キャラ名"] || c["ID"] || "(名前なし)";
   if (k === "styles") return c["スタイル"] || "(名前なし)";
   if (k === "seals") return c["封印戦名"] || "(名前なし)";
@@ -648,6 +727,7 @@ function loadRow(k, id) {
   ED.dirty = false; ED.confirmDel = false; ED.remote = null; ED.gone = false; ED.conflict = null;
 }
 const EDORDER = ["chars", "scripts", "swords", "babel", "seals", "people", "styles", "bosses", "events", "options"];
+const EDEN = { chars: "CHARACTERS", scripts: "SCRIPTS", babel: "FLOOR LIST", seals: "SEAL BATTLE", swords: "DEMON SWORDS", people: "KNIGHTS", styles: "STYLES", bosses: "BOSSES", events: "EVENTS", options: "OPTIONS", teams: "TEAMS" };
 const EDGROUP = { babel: "", teams: "", seals: "", chars: "", scripts: "", swords: "", people: "master", styles: "master", bosses: "master", events: "master", options: "master" };
 let DLG = null;
 function edDialog() {
@@ -702,7 +782,7 @@ function presHtml() {
   return `<div class="preslist">いま編集中：${list.map(([, e]) => `<span class="pres">✎ ${esc(e.name || "メンバー")}</span> ${esc(TLABEL[e.k])}「${esc(labelOf(e.k, T[e.k].rows.get(e.id).c || {}))}」`).join("　")}</div>`;
 }
 // 一覧の上の、表ごとの道具（件数が変わるので一覧を描き直すたびに更新する）
-function edToolsHtml(k) { return `${k === "chars" ? `<button class="btn" data-a="bulkrar">レアリティ・実装をまとめて入力</button>${(n => n ? `<button class="btn" data-a="fixnames">キャラ名の表記をそろえる（${n}人）</button>` : "")(nameOdd().length)}` : ""}`; }
+function edToolsHtml(k) { if (k !== "chars") return ""; const n = nameOdd().length; return `<details class="edmore"${TOPOPEN.more ? " open" : ""}><summary class="btn">その他の機能${n ? ` <span class="nbadge">${n}</span>` : ""} ▾</summary><div class="edmenu"><button class="btn small" data-a="bulkrar">レアリティ・実装をまとめて入力</button>${n ? `<button class="btn small" data-a="fixnames">キャラ名の表記をそろえる（${n}人）</button>` : ""}</div></details>`; }
 function renderEdit(soft) {
   if (!allReady()) { AM.innerHTML = userBar() + statusBar(); return; }
   // 一覧の表（ED.listK）と、編集ダイアログで開いている表（ED.k）は別のことがある（バベルから編成例を開いたときなど）
@@ -729,7 +809,7 @@ function renderEdit(soft) {
     return;
   }
   document.getElementById("main").innerHTML = "";   // 同じ id の検索欄が重ならないように
-  AM.innerHTML = userBar() + `<div id="adstatus">${statusBar()}</div><div class="toolbar edtool">${seg}<span style="flex:1"></span><span id="edtools">${edToolsHtml(k)}</span>${k === "options" ? "" : `<button class="btn primary" data-ed="new">＋ ${TLABEL[k]}を追加</button>`}</div><div id="edpres">${presHtml()}</div><div id="ghnew">${ghNewHtml(k)}</div><div id="admlist" class="admlist">${custom ? customList(k) : ""}</div>`;
+  AM.innerHTML = userBar() + `<div id="adstatus">${statusBar()}</div><div class="toolbar edtool">${seg}</div><div class="edlhead"><h2><small>${EDEN[k] || ""}</small>${TLABEL[k]}</h2><span style="flex:1"></span><span id="edtools">${edToolsHtml(k)}</span>${k === "options" ? "" : `<button class="btn primary edadd" data-ed="new">＋ 追加</button>`}</div><div id="edpres">${presHtml()}</div><div id="ghnew">${ghNewHtml(k)}</div><div id="admlist" class="admlist">${custom ? customList(k) : ""}</div>`;
   if (custom) { R.setMain(null); bindCustomList(); }
   else { R.setMain(document.getElementById("admlist"), () => { if (S.tab === "edit") R.renderList(ED.k); }); R.renderList(k); }
   if (DLG && DLG.open) refreshForm();
@@ -761,7 +841,7 @@ function customList(k) {
     <div class="pgrid">${list.map(r => { const c = r.c || {}; const pid = idOf("people", c); const us = units[pid] || []; const face = R.IMG[`${pid}_DEFAULT`] || us.filter(u => u["スタイル"] === "DEFAULT").map(u => R.IMG[u["ID"]]).find(Boolean) || us.map(u => R.IMG[u["ID"]]).find(Boolean) || R.KN[pid];
       const who = othersOn("people", r.id);
       return `<button class="pcard" data-adrow="${esc(r.id)}">${face ? `<img src="${esc(face)}" alt="">` : '<span class="noimg"></span>'}<span class="pinfo"><b>${esc(c["名前"] || "")}</b><small>${esc(c["ふりがな"] || "")}</small>
-      <span class="ptags">${c["騎士団"] ? `<span>${R.ic(c["騎士団"], "ord")}${esc(c["騎士団"])}</span>` : '<span class="miss">騎士団未設定</span>'}${c["階級"] ? `<span>${R.ic(c["階級"])}${esc(c["階級"])}</span>` : ""}${c["性別"] ? `<span>${esc(c["性別"])}</span>` : ""}${c["誕生日"] ? `<span>🎂${esc(c["誕生日"])}</span>` : ""}</span>
+      <span class="ptags">${c["騎士団"] ? `<span>${R.ic(c["騎士団"], "ord")}${esc(c["騎士団"])}</span>` : '<span class="miss">騎士団未設定</span>'}${c["階級"] ? `<span>${R.ic(c["階級"])}${esc(c["階級"])}</span>` : ""}${c["性別"] ? `<span>${esc(c["性別"])}</span>` : ""}${c["誕生日"] ? `<span>${window.svgI ? window.svgI("cake") : ""}${esc(c["誕生日"])}</span>` : ""}</span>
       <small class="count">スタイル ${us.length}：${esc(us.map(u => u["スタイル"]).join("・"))}</small></span>${who.length ? `<span class="pres">✎ ${esc(who[0].name || "メンバー")}</span>` : ""}</button>`; }).join("")}</div>`;
   }
   if (k === "swords") {
@@ -777,7 +857,7 @@ function customList(k) {
     <p class="hint" style="margin:-6px 0 12px">バベルの「ボス」・イベントの「登場ボス」で選ぶと、自動でつながります。名前を直しても ID は変わらないので、つながりや画像は切れません。</p>
     <div class="pgrid">${list.map(r => { const c = r.c || {}; const fl = floorsOfBoss(c); const ev = eventsOfBoss(c); const im = R.BOSS[idOf("bosses", c)];
       return `<button class="pcard" data-adrow="${esc(r.id)}">${im ? `<img src="${esc(im)}" alt="">` : '<span class="noimg"></span>'}<span class="pinfo"><b>${esc(c["名前"] || "")}</b>${c["よみ"] ? `<small>${esc(c["よみ"])}</small>` : ""}
-      <span class="ptags">${fl.map(f => `<span>${esc(String(f["バベル種類"] || "").replace("バベル", ""))} ${esc(f["階層"])}F</span>`).join("") || '<span class="count">バベル未登場</span>'}</span>${ev.length ? `<small class="count">イベント：${esc(ev.map(e => e["イベント名"]).join("、"))}</small>` : ""}</span></button>`; }).join("")}</div>`;
+      <span class="ptags">${fl.map(f => `<span>${esc(String(f["バベル種類"] || "").replace("バベル", ""))} DEEP ${esc(f["階層"])}</span>`).join("") || '<span class="count">バベル未登場</span>'}</span>${ev.length ? `<small class="count">イベント：${esc(ev.map(e => e["イベント名"]).join("、"))}</small>` : ""}</span></button>`; }).join("")}</div>`;
   }
   if (k === "teams") {
     const list = [...T.teams.rows.values()].filter(r => !q || Object.values(r.c || {}).some(v => String(v).toLowerCase().includes(q)));
@@ -787,7 +867,7 @@ function customList(k) {
     return `<div class="toolbar"><h2><small>TEAMS</small>編成例</h2><input class="search" id="clq" placeholder="編成名・キャラ・コメントで検索" value="${esc(CL.q)}"><span class="count">${list.length}件</span></div>
     <p class="hint" style="margin:-6px 0 12px">バベルの階層ごとの編成例です。公開サイトの各階層のページに表示されます。バベルの編集画面からも追加できます。</p>
     ${used.length ? "" : `<div class="empty"><h2>まだ編成例がありません</h2><p>右上の「＋ 編成例を追加」か、バベルの階層の編集画面から追加できます。</p></div>`}
-    ${used.map(([key, rs]) => `<h3 class="fgh">${esc(key.replace("|", " ") + "F")}</h3><div class="pgrid">${rs.map(r => teamCard(r)).join("")}</div>`).join("")}`;
+    ${used.map(([key, rs]) => `<h3 class="fgh">${esc(key.replace("|", " DEEP "))}</h3><div class="pgrid">${rs.map(r => teamCard(r)).join("")}</div>`).join("")}`;
   }
   if (k === "seals") {
     const list = [...T.seals.rows.values()].filter(r => !q || Object.values(r.c || {}).some(v => String(v).toLowerCase().includes(q))).sort((a, b) => lastDate(b.c) - lastDate(a.c));
@@ -808,7 +888,7 @@ function customList(k) {
   const cnt = {}; T.chars.rows.forEach(r => { const s = (r.c || {})["スタイル"]; cnt[s] = (cnt[s] || 0) + 1; });
   const list = [...T.styles.rows.values()].sort((a, b) => (a.o - b.o)).filter(r => !q || Object.values(r.c || {}).some(v => String(v).toLowerCase().includes(q)));
   return `<div class="toolbar"><h2><small>STYLES</small>スタイル</h2><input class="search" id="clq" placeholder="検索" value="${esc(CL.q)}"><span class="count">${list.length} / ${T.styles.rows.size}</span></div>
-  <div class="tblwrap"><table class="stbl"><thead><tr><th>スタイル</th><th>略称</th><th>よみ</th><th>キャラ数</th><th>メモ</th></tr></thead><tbody>${list.map(r => { const c = r.c || {}; return `<tr data-adrow="${esc(r.id)}"><td class="first"><b>${esc(c["スタイル"] || "")}</b></td><td>${esc(c["略称"] || "")}</td><td>${esc(c["よみ"] || "")}</td><td>${cnt[c["スタイル"]] || 0}</td><td class="wrap">${esc(c["メモ"] || "")}</td></tr>`; }).join("")}</tbody></table></div>`;
+  <div class="stcards">${list.map(r => { const c = r.c || {}; return `<button class="stc" data-adrow="${esc(r.id)}"><b>${esc(c["スタイル"] || "")}</b><span class="stsub">略称 ${esc(c["略称"] || "—")}・${esc(c["よみ"] || "よみ未入力")}</span><span class="stn">${cnt[c["スタイル"]] || 0}人</span>${c["メモ"] ? `<small>${esc(c["メモ"])}</small>` : ""}</button>`; }).join("")}</div>`;
 }
 /* ---- 効果タグ（自動判定＋「+タグ」「-タグ」の手直し） ---- */
 function draftAutoTags() { return R.autoTagsOf(Object.entries(ED.draft).filter(([h]) => /効果|特性開放/.test(h) && h !== "効果タグ").map(([, x]) => x || "").join("\n")); }
@@ -853,9 +933,9 @@ function teamCard(r) {
   const c = r.c || {}; const ms = parseTeam(c["メンバー"]);
   return `<button class="pcard teamcard" data-adrow="${esc(r.id)}"><span class="pinfo"><b>${esc(c["編成名"] || "(名前なし)")}</b><span class="tmfaces">${ms.map(m => R.IMG[m.id] ? `<img src="${esc(R.IMG[m.id])}" alt="" title="${esc(R.CHMAP[m.id] ? R.CHMAP[m.id].name : m.id)}">` : `<span class="tag">${esc(R.CHMAP[m.id] ? R.CHMAP[m.id].name : m.id)}</span>`).join("")}</span>${c["コメント"] ? `<small class="count">${esc(String(c["コメント"]).slice(0, 60))}</small>` : ""}</span></button>`;
 }
-function floorsList() { return rowsOf("babel").map(b => ({ key: keyOfCells("babel", b), label: `${b["バベル種類"] || ""} ${b["階層"] || ""}F${b["ボス"] ? " " + bossName(b["ボス"]) : ""}` })).filter(x => x.key.replace("|", "")).concat(seeded("seals") ? rowsOf("seals").filter(x => String(x["封印戦名"] || "").trim()).map(x => ({ key: "封印戦|" + idOf("seals", x), label: `封印戦 ${x["封印戦名"]}` })) : []); }
+function floorsList() { return rowsOf("babel").map(b => ({ key: keyOfCells("babel", b), label: `${b["バベル種類"] || ""} DEEP ${b["階層"] || ""}${b["ボス"] ? " " + bossName(b["ボス"]) : ""}` })).filter(x => x.key.replace("|", "")).concat(seeded("seals") ? rowsOf("seals").filter(x => String(x["封印戦名"] || "").trim()).map(x => ({ key: "封印戦|" + idOf("seals", x), label: `封印戦 ${x["封印戦名"]}` })) : []); }
 // 編成例の「バベル種類|階層」の表示（封印戦は「封印戦 名前」）
-const teamPlace = (t, f) => { if (t !== "封印戦") return `${t || ""} ${f || ""}F`; const s = R.sealOf(f); return `封印戦 ${s ? s.floor : f || ""}`; };
+const teamPlace = (t, f) => { if (t !== "封印戦") return `${t || ""} DEEP ${f || ""}`; const s = R.sealOf(f); return `封印戦 ${s ? s.floor : f || ""}`; };
 function teamField(v) {
   return `<div class="tmslots">${teamSlots(v).map((m, i) => {
     const cr = m.id ? charRow(m.id) : null; const min = cr ? (RARSTAR[cr["レアリティ"]] || 1) : 1;
@@ -1120,6 +1200,12 @@ function renderForm() {
   const nc = document.getElementById("ednewcol"); if (nc) nc.addEventListener("input", () => { ED.newCol = nc.value; });
   body.querySelectorAll("[data-tagck]").forEach(el => el.addEventListener("change", () => { tagInput(); renderForm(); }));
   body.querySelectorAll("[data-syn]").forEach(el => el.addEventListener(el.tagName === "TEXTAREA" ? "input" : "change", () => { synInput(el); if (el.tagName !== "TEXTAREA") renderForm(); }));
+  body.querySelectorAll("[data-txopen]").forEach(el => el.addEventListener("click", () => {
+    const k = el.dataset.txopen.split("|"), sub = ED.isNew ? TLABEL[ED.k] : labelOf(ED.k, ED.draft), set = () => { ED.dirty = true; ED.leaveOk = false; renderForm(); };
+    if (k[0] === "f") txOpen({ label: k[1], sub, value: ED.draft[k[1]] || "", ph: PH[k[1]], done: v => { if (v !== (ED.draft[k[1]] || "")) { ED.draft[k[1]] = v; set(); } } });
+    else if (k[0] === "w") { const i = +k[1], part = k[2], ws = wavesOf(ED.draft["WAVE"]); if (!ws[i]) return;
+      txOpen({ label: `WAVE ${i + 1} の${part === "f" ? "特徴" : "立ち回りのコツ"}`, sub, value: ws[i][part] || "", max: 2000, ph: part === "f" ? "出てくる敵・敵の行動・注意点など" : "立ち回りのコツ", done: v => { const w2 = wavesOf(ED.draft["WAVE"]); if (!w2[i] || w2[i][part] === v) return; w2[i][part] = v; ED.draft["WAVE"] = JSON.stringify(w2); set(); } }); }
+  }));
   body.querySelectorAll("[data-wvn]").forEach(el => el.addEventListener("change", () => {
     const ws = wavesOf(ED.draft["WAVE"]), n = +el.value;
     if (n < ws.length && ws.slice(n).some(x => x.f.trim() || x.t.trim()) && !confirm(`WAVE ${n + 1} 以降に書いた内容が消えます。よろしいですか？`)) { el.value = String(ws.length); return; }
@@ -1267,7 +1353,7 @@ function fieldHtml(name, type, i, both) {
   const ph = PH[name] ? ` placeholder="${esc(PH[name])}"` : "";
   if (type === "id") {
     cls += " idf";
-    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1">${ED.k === "chars" && !ED.isNew && v ? `<button class="btn small" data-a="reid" data-reid="${esc(ED.id)}" type="button">IDを付け替える</button>` : ""}<small class="count">${IDT[ED.k] ? (v ? "画像・ほかのデータとのつながりに使うため固定です（名前を直しても変わりません）" : "保存すると今の名前から自動で付きます") : ED.isNew ? "キャラとスタイルから自動で付きます" : "Tier配置・画像の紐付けに使うため固定です"}</small>`;
+    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1">${ED.k === "chars" && !ED.isNew && v ? `<button class="btn small" data-a="reid" data-reid="${esc(ED.id)}" type="button">IDを付け替える</button>` : ""}<small class="count">${IDT[ED.k] ? (v ? "固定" : "自動で付きます") : ED.isNew ? "自動で付きます" : "固定"}</small>`;
   } else if (type === "hide") {
     return "";
   } else if (type === "floor") {
@@ -1283,14 +1369,14 @@ function fieldHtml(name, type, i, both) {
   } else if (type === "waves") {
     cls += " long"; const ws = wavesOf(v); label = "各 wave の情報";
     inner = `<div class="wvhead"><label>ウェーブ数 <select data-wvn="1">${Array.from({ length: 11 }, (_, n) => `<option value="${n}" ${n === ws.length ? "selected" : ""}>${n ? n + " wave" : "なし"}</option>`).join("")}</select></label></div>
-      <div class="wvedit">${ws.length ? `<div class="wvrow wvlab"><span></span><small>特徴（出てくる敵・敵の行動・注意点）</small><small>立ち回りのコツ</small></div>` : ""}${ws.map((x, i) => `<div class="wvrow"><b class="wvno">WAVE ${i + 1}</b><textarea data-wv="${i}|f" rows="3" maxlength="2000" placeholder="特徴（出てくる敵・敵の行動・注意点など）">${esc(x.f)}</textarea><textarea data-wv="${i}|t" rows="3" maxlength="2000" placeholder="立ち回りのコツ">${esc(x.t)}</textarea></div>`).join("")}</div>`;
+      <div class="wvedit">${ws.length ? `<div class="wvrow wvlab"><span></span><small>特徴（出てくる敵・敵の行動・注意点）</small><small>立ち回りのコツ</small></div>` : ""}${ws.map((x, i) => `<div class="wvrow"><b class="wvno">WAVE ${i + 1}</b>${txFieldHtml(`w|${i}|f`, x.f, "特徴（出てくる敵・敵の行動・注意点など）")}${txFieldHtml(`w|${i}|t`, x.t, "立ち回りのコツ")}</div>`).join("")}</div>`;
   } else if (type === "synergy") {
     cls += " long"; inner = synField(name, v);
   } else if (type === "team") {
     cls += " long"; inner = teamField(v);
   } else if (type === "auto") {
     cls += " idf";
-    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1"><small class="count">${ED.isNew ? (name === "No" ? "連番で自動で付きます" : "キャラとスタイルから自動で付きます") : "自動で付いた値です（編集できません）"}</small>`;
+    inner = `<input id="${id}" value="${esc(v)}" readonly tabindex="-1"><small class="count">${ED.isNew ? "自動で付きます" : "自動"}</small>`;
   } else if (type === "people") {
     inner = selectHtml(id, name, rowsOf("people").filter(c => c["名前"]).map(c => [idOf("people", c), c["名前"]]), knId(v), "（キャラクターを選択）");
   } else if (type === "style") {
@@ -1326,6 +1412,8 @@ function fieldHtml(name, type, i, both) {
     const ids = isC ? v.split(/[,、，\s]+/).filter(Boolean) : splitList(v);
     inner = `<div class="cpchips">${ids.map(x => { const c = isC ? R.CHMAP[x] : null; const bm = isC ? null : R.bossOf(x); const img = isC ? R.IMG[x] : bm && R.BOSS[bm.id]; const ok = isC ? !!c : !!bm; return `<span class="cpchip">${img ? `<img src="${esc(img)}" alt="">` : ""}${esc(c ? c.name : bm ? bm.name : x)}${ok ? "" : ` <small class="err">（${isC ? "見つからないID" : "ボス一覧にない"}）</small>`}<button data-cprm="${esc(name)}|${esc(x)}" aria-label="外す">✕</button></span>`; }).join("") || '<span class="count">まだいません</span>'}</div>
       <div class="addcol"><input class="cpin" data-cpfield="${esc(name)}" data-cptype="${type}" list="${isC ? "dl_chars" : "dl_boss"}" placeholder="${isC ? "キャラ名" : "ボス名"}を入力して追加"><button class="btn small" data-cpadd="${esc(name)}">追加</button><button class="btn small primary" data-pkopen="${isC ? "cp" : "bossn"}|${esc(name)}">一覧から選ぶ</button></div>`;
+  } else if ((type === "long" || type === "big") && isRich(ED.k, name)) {
+    cls += " long"; inner = txFieldHtml("f|" + name, v, PH[name]);
   } else if (type === "long" || type === "big") {
     cls += " long";
     const rows = type === "big" ? Math.max(8, (v.match(/\n/g) || []).length + 2) : Math.min(10, Math.max(2, Math.ceil(v.length / 48) + (v.match(/\n/g) || []).length));
@@ -1408,7 +1496,7 @@ function editForm() {
   const th = ik === "char" ? R.IMG[ikey] : ik === "script" ? R.SIMG[ikey] : ik === "boss" ? R.BOSS[ikey] : ik === "event" ? R.EVT[ikey] : ik === "knight" ? R.KN[ikey] : ik === "seal" ? R.SEAL[ikey] : ik === "sword" ? R.SWD[ikey] : ik === "fate" ? R.FATE[ikey] : null;
   const full = ik && ikey ? R.cropSrc(ik, ikey) : null;
   const adj = ik && ikey && R.CROPS["c_" + ik + "_" + R.hashId(ikey)];
-  let h = `<div class="edhead"><h2>${ED.isNew ? `${TLABEL[ED.k]}を追加` : esc(labelOf(ED.k, ED.draft))}</h2><span class="count">${TLABEL[ED.k]}</span></div><div id="edbanner">${bannerHtml()}</div>`;
+  let h = `<div class="edhead"><span class="edkind">${TLABEL[ED.k]}</span><h2>${ED.isNew ? `${TLABEL[ED.k]}を追加` : esc(labelOf(ED.k, ED.draft))}</h2>${ED.k === "babel" && ED.draft["ボス"] ? `<span class="edsub">${esc(bossName(ED.draft["ボス"]))}</span>` : ""}${r && !ED.isNew && fmtTime(r.t) ? `<small class="edupd">最終更新：${esc(shortName(r.by))}（${esc(fmtTime(r.t))}）</small>` : ""}</div><div id="edbanner">${bannerHtml()}</div>`;
   if (ik) {
     if (IMGSLOTS[ED.k] && !ED.isNew && ikey) h += `<div class="seg edimgslot">${IMGSLOTS[ED.k].map(([k2, l], i) => `<button data-imslot="${i}" aria-pressed="${ik === k2}">${l}</button>`).join("")}</div>`;
     h += `<section class="edimgs">${ED.isNew || !ikey ? `<p class="hint" style="margin:0">画像は、保存したあとにここから追加できます。</p>` : `
@@ -1417,10 +1505,9 @@ function editForm() {
       ${QUP && QUP.id === ik + "|" + ikey ? `<div class="edimgbtns">${progHtml()}</div>` : `<div class="edimgbtns">${ik === "event" ? '<b class="count">テーマイラスト</b>' : ""}${full ? `<button class="btn small" data-a="edcrop">サムネイルの切り抜きを調整</button>` : ""}<label class="btn small filebtn">${full ? "画像を差し替え" : "画像を追加"}<input type="file" accept="image/*" id="edimg" hidden></label>${GH && (th || full) ? (IMGDEL === ik + "|" + ikey ? `<span class="danger-q">この画像を削除しますか？公開サイトからも消えます</span><button class="btn small danger" data-a="edimgdelyes" ${IMGDEL_BUSY ? "disabled" : ""}>${IMGDEL_BUSY ? "削除中…" : "削除する"}</button><button class="btn small" data-a="edimgdelno" ${IMGDEL_BUSY ? "disabled" : ""}>やめる</button>` : `<button class="btn small" data-a="edimgdel">画像を削除</button>`) : ""}
       <p class="hint" style="margin:4px 0 0">${GH ? "画像はサイズを整えて GitHub に保存され、公開サイトには1〜2分で反映されます。" : "画像のアップロードには、オーナーが「画像」タブで GitHub 連携を設定する必要があります。"}</p></div>`}`}</section>`;
   }
-  if (r && !ED.isNew) h += `<p class="count" style="margin:-6px 0 10px">最終更新：${esc(shortName(r.by))}（${esc(fmtTime(r.t))}）</p>`;
   h += formFields(both) + linkInfo();
   h += `<details class="addcolbox"><summary>列を追加する</summary><div class="addcol"><input id="ednewcol" placeholder="新しい列の名前" value="${esc(ED.newCol)}"><button class="btn small" data-ed="addcol">列を追加</button></div></details>`;
-  h += `<div class="formfoot">${ED.confirmDel ? `<span class="danger-q">この行を削除しますか？</span><button class="btn small danger" data-ed="delyes">削除する</button><button class="btn small" data-ed="delno">やめる</button>` : (!ED.isNew ? `<button class="btn small" data-ed="del">この行を削除</button>` : "")}<span style="flex:1"></span>${ED.dirty && !ED.isNew ? `<button class="btn small" data-ed="cancel">変更を取り消す</button>` : ""}<button class="btn" data-ed="close">閉じる</button><button class="btn primary" id="edsave" data-ed="save" ${ED.dirty || ED.gone ? "" : "disabled"}>${ED.isNew ? "追加して公開" : "保存して公開"}</button></div>`;
+  h += `<div class="formfoot">${ED.confirmDel ? `<span class="danger-q">この行を削除しますか？</span><button class="btn small danger" data-ed="delyes">削除する</button><button class="btn small" data-ed="delno">やめる</button>` : (!ED.isNew ? `<button class="edlink danger" data-ed="del">この行を削除</button>` : "")}<span style="flex:1"></span>${ED.dirty && !ED.isNew ? `<button class="btn" data-ed="cancel">変更を取り消す</button>` : ""}<button class="btn primary" id="edsave" data-ed="save" ${ED.dirty || ED.gone ? "" : "disabled"}>${ED.isNew ? "追加して公開" : "保存して公開"}</button></div>`;
   return h;
 }
 function diffCells(a, b, headers) { return headers.filter(h => String(a[h] || "") !== String(b[h] || "")); }
@@ -1781,22 +1868,24 @@ function renderImg() {
   // 画像あり／なしの数には、未実装のキャラ・スクリプトを入れない（画像の割り当て先には出す）
   const unrel = new Set(IM.k === "char" ? rowsOf("chars").filter(c => c["実装"] === "未実装").map(c => c["ID"]) : IM.k === "script" ? rowsOf("scripts").filter(c => c["実装"] === "未実装").map(c => idOf("scripts", c)) : IM.k === "knight" ? rowsOf("people").filter(c => c["立ち絵"] === "なし").map(c => idOf("people", c)) : []);
   const tg = targets(IM.k); const tgc = tg.filter(t => !unrel.has(t.key)); const has = tgc.filter(t => hasImage(IM.k, t.key)); const miss = tgc.filter(t => !hasImage(IM.k, t.key));
-  let h = userBar() + `<div class="toolbar"><h2><small>IMAGES</small>画像</h2><div class="seg">${Object.keys(IKIND).map(k => `<button data-imk="${k}" aria-pressed="${IM.k === k}">${IKIND[k]}</button>`).join("")}</div>${tg.length > 1 ? `<span class="count">画像あり ${has.length} / ${tgc.length}${unrel.size ? `（${IM.k === "knight" ? "立ち絵なし" : "未実装"}の${unrel.size}件は除く）` : ""}</span>` : ""}</div>`;
+  const IKS = { char: "キャラ", script: "スクリプト", knight: "騎士", seal: "封印戦", boss: "ボス", event: "イベント", sword: "魔剣", fate: "運命", icon: "アイコン", hero: "ヘッダー" };
+  // 画像（UI 見直し 2026-12）：まとめて入れる（ファイル名から自動で割り当て）と設定だけ。画像のないものは入力状況で見る
+  let h = userBar() + `<div class="edlhead"><h2><small>IMAGES</small>画像をまとめて入れる</h2></div><div class="seg imseg">${Object.keys(IKIND).map(k => `<button data-imk="${k}" aria-pressed="${IM.k === k}" title="${esc(IKIND[k])}">${IKS[k]}</button>`).join("")}</div>
+  ${tg.length > 1 ? `<div class="imstat"><b>${esc(IKIND[IM.k])}</b><span>画像あり <b>${has.length}</b> / ${tgc.length}</span>${miss.length ? `<button class="edlink2" data-atgo="todo">ないもの ${miss.length}件は入力状況で ›</button>` : `<span class="imok">すべてあり</span>`}</div>` : ""}`;
   let tail = "";
-  if (tg.length > 1) tail += `<section class="apanel"><h3 class="ph">画像がないもの（${miss.length}）</h3>${miss.length ? `<div class="misslist">${miss.map(t => `<span>${esc(t.label)}</span>`).join("")}</div>` : `<p class="hint" style="margin:0">すべて画像があります。</p>`}</section>`;
-  h += ghPanel() + `<section class="apanel"><h3 class="ph">画像をアップロード</h3>
-  <p class="hint" style="margin-top:0">ここに画像を入れると、${IM.k === "char" ? "ファイル名をキャラID（例：カノン_DEFAULT）やキャラ名と照らし合わせて" : IM.k === "script" ? "ファイル名とスクリプト名の表記ゆれ（全角半角・記号・カタカナひらがな・末尾の番号など）を吸収して" : IM.k === "icon" ? "属性・ロール・階級・騎士団名（英語のファイル名にも対応）と照らし合わせて" : ""}割り当てます。割り当てを確認して${GH ? "「アップロード」を押すと、サイズを整えて GitHub に保存されます（サムネイルは自動で切り抜きます。ずれていたら「データ編集」で行を開いて調整してください）。" : "「ZIP にまとめる」で書き出し、GitHub に上書きアップロードしてください。"}</p>
-  <label class="drop" id="drop"><input type="file" id="imfiles" accept="image/*" ${IM.k === "hero" ? "" : "multiple"}><span>画像ファイルを選ぶか、ここにドラッグ</span></label>`;
+  h += ghPanel() + `<section class="apanel imup">
+  <label class="drop imdrop${IM.files.length ? " small" : ""}" id="drop"><input type="file" id="imfiles" accept="image/*" ${IM.k === "hero" ? "" : "multiple"}><span class="imdi">${window.svgI ? svgI("camera") : ""}</span><b>画像を選ぶ${IM.k === "hero" ? "" : "（何枚でも）"}</b><small>${IM.k === "char" ? "ファイル名（キャラID・キャラ名）" : IM.k === "icon" ? "ファイル名（属性・ロール・階級・騎士団。英語も可）" : "ファイル名"}から割り当て先を自動で選びます${GH ? "" : "。GitHub 連携が無いときは ZIP で書き出します"}</small></label>`;
   if (IM.files.length) {
     const cnt = {}; IM.files.forEach(f => { if (f.key) cnt[f.key] = (cnt[f.key] || 0) + 1; });
     const on = IM.files.filter(f => f.on && f.key && f.status !== "done").length;
-    h += `<div class="mtbl"><div class="mrow mh"><span></span><span>ファイル</span><span>割り当て先</span><span>判定</span></div>${IM.files.map((f, i) => {
+    h += `<div class="imlist">${IM.files.map((f, i) => {
       const st = f.status === "done" ? `<span class="mb ok">アップロード済み</span>` : !f.key ? `<span class="mb bad">未割り当て</span>` : f.manual ? `<span class="mb ok">手動</span>` : f.score >= 0.97 ? `<span class="mb ok">一致</span>` : f.score >= 0.6 ? `<span class="mb mid">近い ${Math.round(f.score * 100)}%</span>` : `<span class="mb bad">要確認 ${Math.round(f.score * 100)}%</span>`;
       const warn = f.key && cnt[f.key] > 1 ? `<small class="err">同じ割り当て先が複数あります</small>` : f.key && hasImage(IM.k, f.key) ? `<small class="count">今の画像を置き換えます</small>` : "";
-      return `<div class="mrow"><label class="ck"><input type="checkbox" data-imon="${i}" ${f.on ? "checked" : ""} ${!f.key ? "disabled" : ""}><img src="${f.url}" alt=""></label><span class="fname">${esc(f.name)}</span>
-      <span><select data-imkey="${i}"><option value="">（割り当てない）</option><optgroup label="候補">${f.cands.map(c => `<option value="${esc(c.key)}" ${c.key === f.key ? "selected" : ""}>${esc(c.label)}（${Math.round(c.s * 100)}%）</option>`).join("")}</optgroup><optgroup label="すべて">${tg.map(t => `<option value="${esc(t.key)}" ${!f.cands.some(c => c.key === f.key) && t.key === f.key ? "selected" : ""}>${esc(t.label)}${hasImage(IM.k, t.key) ? "" : "　※画像なし"}</option>`).join("")}</optgroup></select>${warn}</span><span>${st}</span></div>`;
+      return `<div class="imcard${f.on ? " on" : ""}"><label class="imck"><input type="checkbox" data-imon="${i}" ${f.on ? "checked" : ""} ${!f.key ? "disabled" : ""}><img src="${f.url}" alt=""></label><div class="imb"><div class="imr1"><span class="fname">${esc(f.name)}</span>${st}</div>
+      <select data-imkey="${i}"><option value="">（割り当てない）</option><optgroup label="候補">${f.cands.map(c => `<option value="${esc(c.key)}" ${c.key === f.key ? "selected" : ""}>${esc(c.label)}（${Math.round(c.s * 100)}%）</option>`).join("")}</optgroup><optgroup label="すべて">${tg.map(t => `<option value="${esc(t.key)}" ${!f.cands.some(c => c.key === f.key) && t.key === f.key ? "selected" : ""}>${esc(t.label)}${hasImage(IM.k, t.key) ? "" : "　※画像なし"}</option>`).join("")}</optgroup></select>${warn}</div></div>`;
     }).join("")}</div>
-    <div class="row2">${GH ? `<button class="btn primary" data-im="upload" ${on && !IM.busy ? "" : "disabled"}>チェックした ${on} 件をアップロード</button>` : ""}<button class="btn ${GH ? "" : "primary"}" data-im="zip" ${on && !IM.busy ? "" : "disabled"}>チェックした ${on} 件を ZIP にまとめる</button><button class="btn" data-im="clear">一覧をクリア</button><span class="count">「近い」「要確認」は割り当て先を確認してからチェックを入れてください。</span></div>`;
+    <p class="count imnote">「近い」「要確認」は割り当て先を確かめてからチェックを入れてください。</p>
+    <div class="tpnbar imbar"><button class="edlink2 red" data-im="clear">一覧をクリア</button><span style="flex:1"></span>${GH ? `<button class="btn" data-im="zip" ${on && !IM.busy ? "" : "disabled"}>ZIP</button><button class="btn primary" data-im="upload" ${on && !IM.busy ? "" : "disabled"}>${on} 件をアップロード</button>` : `<button class="btn primary" data-im="zip" ${on && !IM.busy ? "" : "disabled"}>${on} 件を ZIP にまとめる</button>`}</div>`;
   }
   h += `</section>`;
   h += tail;
@@ -2009,7 +2098,7 @@ async function saveGhToken() {
 }
 async function delGhToken() { try { await F.deleteDoc(F.doc(F.db, "secrets", "github")); toast("GitHub 連携を解除しました"); } catch (e) { toast(fbErr(e)); } }
 function ghPanel() {
-  if (GH) return (cropUnbaked().length ? `<div class="astatus warn">切り抜き位置を調整したサムネイルのうち <b>${cropUnbaked().length}件</b> が、まだサムネイル画像に反映されていません（公開サイトを開いたときに、少しの間ずれて見えます）。<button class="btn small primary" data-a="cropbake">まとめて反映する</button></div>` : "") + `<div class="astatus ok">GitHub 連携：<b>${esc(GH.repo)}</b> に直接アップロードできます。アップロードした画像は公開サイトに1〜2分で反映されます。${S.role === "owner" ? ` <button class="btn small" data-a="ghedit">トークンを変更</button>${IM.ghconfirm ? `<span class="danger-q">解除しますか？</span><button class="btn small danger" data-a="ghdelyes">解除</button><button class="btn small" data-a="ghdelno">やめる</button>` : `<button class="btn small" data-a="ghdel">連携を解除</button>`}` : ""}</div>${S.role === "owner" && IM.ghedit ? ghForm() : ""}`;
+  if (GH) return (cropUnbaked().length ? `<div class="astatus warn">切り抜き位置を調整したサムネイルのうち <b>${cropUnbaked().length}件</b> が、まだサムネイル画像に反映されていません（公開サイトを開いたときに、少しの間ずれて見えます）。<button class="btn small primary" data-a="cropbake">まとめて反映する</button></div>` : "") + `<div class="astatus ok imghok"><span>GitHub 連携済み（<b>${esc(GH.repo.split("/").pop())}</b>）・公開サイトに1〜2分で出ます</span>${S.role === "owner" ? `<span class="imghl"><button class="edlink2" data-a="ghedit">トークンを変更</button>${IM.ghconfirm ? `<span class="danger-q">解除しますか？</span><button class="btn small danger" data-a="ghdelyes">解除</button><button class="btn small" data-a="ghdelno">やめる</button>` : `<button class="edlink2 red" data-a="ghdel">連携を解除</button>`}</span>` : ""}</div>${S.role === "owner" && IM.ghedit ? ghForm() : ""}`;
   if (S.role !== "owner") return `<div class="astatus warn">オーナーが GitHub 連携を設定すると、ここから画像を直接アップロードできます。今は「ZIP にまとめる」で書き出して GitHub に上げてください。</div>`;
   return `<section class="apanel seed"><h3 class="ph">GitHub 連携（画像の直接アップロード）</h3>${ghForm()}</section>`;
 }
@@ -2096,20 +2185,32 @@ function openCrop(kind, key, lbl) {
 }
 
 /* ================= change log ================= */
-const LG = { k: "", open: null };
+const LG = { k: "", open: null, ask: null };
 const ACT = { create: "追加", update: "編集", delete: "削除", import: "読み込み", seed: "初期登録", restore: "置き換え", columns: "列", crop: "サムネイル", revert: "元に戻す", members: "メンバー", guide: "ガイド", image: "画像", news: "お知らせ", tier: "Tier表", options: "選択肢" };
+// 変更履歴（UI 見直し 2026-12）：日ごとの見出し、1件1枚のカード（種類の札・表・時刻／名前・だれ・直した項目）。開くと項目ごとに 前→後。元に戻すは確認してから
 function renderLog() {
   const list = LOG.filter(l => !LG.k || l.k === LG.k);
-  let h = userBar() + `<div class="toolbar"><h2><small>HISTORY</small>変更履歴</h2><div class="seg"><button data-lgk="" aria-pressed="${!LG.k}">すべて</button>${TABLES.map(k => `<button data-lgk="${k}" aria-pressed="${LG.k === k}">${TLABEL[k]}</button>`).join("")}</div><span class="count">新しい順に最大150件</span></div>`;
-  h += `<div class="loglist">${list.map(l => {
+  const who = l => (NAMES[l.by] && NAMES[l.by].name) || (l.by ? shortName(l.by) : l.name) || "メンバー";
+  const day = t => { if (!t) return ""; const d = new Date(t), n = new Date(); const k = x => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`; const y = new Date(n); y.setDate(n.getDate() - 1); return k(d) === k(n) ? "今日" : k(d) === k(y) ? "きのう" : `${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`; };
+  const hm = t => { const d = new Date(t || 0); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const cut = v => { v = String(v == null ? "" : v); return v.length > 300 ? v.slice(0, 300) + "…" : v; };
+  let h = userBar() + `<div class="edlhead"><h2><small>HISTORY</small>変更履歴</h2><span style="flex:1"></span><label class="lgsel"><select id="lgK" aria-label="表">${[["", "すべての表"]].concat(TABLES.map(k => [k, TLABEL[k]])).map(([k, l]) => `<option value="${k}" ${LG.k === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label></div>
+  <p class="hint fbhint">新しい順に最大150件。押すと変わった内容と「元に戻す」</p>`;
+  let last = "";
+  h += `<div class="lglist">${list.map(l => {
     const chs = l.ch ? Object.keys(l.ch) : [];
     const canRevert = !!l.rowid && ((l.act === "update" && chs.length) || l.act === "delete" || l.act === "create");
-    const open = LG.open === l.id;
-    return `<div class="logrow${open ? " open" : ""}"><button class="loghead" data-lgopen="${esc(l.id)}"><span class="lt">${esc(fmtTime(l.at))}</span><span class="la a-${esc(l.act)}">${esc(ACT[l.act] || l.act)}</span><span class="lk">${esc(TLABEL[l.k] || "")}</span><span class="ll">${esc(l.label || "")}${chs.length ? `<small class="count"> ${esc(chs.slice(0, 4).join("・"))}${chs.length > 4 ? " ほか" : ""}</small>` : ""}</span><span class="lb">${esc((NAMES[l.by] && NAMES[l.by].name) || (l.by ? shortName(l.by) : l.name) || "メンバー")}</span></button>
-    ${open ? `<div class="logbody">${chs.length ? `<table class="chtbl"><tr><th>項目</th><th>変更前</th><th>変更後</th></tr>${chs.map(c => `<tr><th>${esc(c)}</th><td>${esc(l.ch[c][0])}</td><td>${esc(l.ch[c][1])}</td></tr>`).join("")}</table>` : ""}${l.row && !chs.length ? `<p class="count">${esc(Object.entries(l.row).filter(([, v]) => v).slice(0, 8).map(([k, v]) => `${k}：${String(v).slice(0, 40)}`).join(" ／ "))}</p>` : ""}
-    ${canRevert ? `<div class="row2"><button class="btn small" data-lgrevert="${esc(l.id)}">${l.act === "delete" ? "この行を復元する" : l.act === "create" ? "この追加を取り消す（行を削除）" : "この変更を元に戻す"}</button></div>` : ""}</div>` : ""}</div>`;
+    const open = LG.open === l.id, d = day(l.at), head = d !== last ? `<p class="lgday">${esc(d)}</p>` : ""; last = d;
+    return head + `<div class="lgc${open ? " open" : ""}"><button class="lgh" data-lgopen="${esc(l.id)}"><span class="lgr1"><span class="la a-${esc(l.act)}">${esc(ACT[l.act] || l.act)}</span>${l.k && TLABEL[l.k] ? `<span class="lgk">${esc(TLABEL[l.k])}</span>` : ""}<span style="flex:1"></span><span class="lgt">${hm(l.at)}・${esc(who(l))}</span></span>
+      <b class="lgl">${esc(l.label || "")}</b>${chs.length ? `<span class="lgch">${chs.slice(0, 5).map(c => `<i>${esc(c)}</i>`).join("")}${chs.length > 5 ? `<i>ほか${chs.length - 5}</i>` : ""}</span>` : ""}<span class="lggo">${open ? "▲" : "▼"}</span></button>
+    ${open ? `<div class="lgb">${chs.map(c => `<div class="lgdf"><p class="lgdn">${esc(c)}</p><div class="lgo"><small>前</small><span>${esc(cut(l.ch[c][0])) || '<em>（空）</em>'}</span></div><div class="lgn"><small>後</small><span>${esc(cut(l.ch[c][1])) || '<em>（空）</em>'}</span></div></div>`).join("")}${l.row && !chs.length ? `<p class="count lgrow">${esc(Object.entries(l.row).filter(([, v]) => v).slice(0, 8).map(([k, v]) => `${k}：${String(v).slice(0, 40)}`).join(" ／ "))}</p>` : ""}
+      ${canRevert ? `<div class="lgact"><button class="btn small" data-lgask="${esc(l.id)}">${l.act === "delete" ? "この行を復元する" : l.act === "create" ? "この追加を取り消す" : "この変更を元に戻す"}</button></div>` : ""}</div>` : ""}</div>`;
   }).join("") || '<p class="count">まだ履歴がありません</p>'}</div>`;
+  const cf = LG.ask && LOG.find(x => x.id === LG.ask);
+  if (cf) h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-lgno]').click()"><div class="tpncfb"><b>${cf.act === "delete" ? "この行を復元しますか？" : cf.act === "create" ? "この追加を取り消しますか？" : "この変更を元に戻しますか？"}</b><p class="count">${esc(cf.label || "")}（${esc(fmtTime(cf.at))}）${cf.act === "create" ? "の行を削除します。" : "。公開サイトにも反映されます。"}</p><div class="tpncfr"><button class="btn" data-lgno="1">やめる</button><button class="btn ${cf.act === "create" ? "danger" : "primary"}" data-lgrevert="${esc(cf.id)}">${cf.act === "delete" ? "復元する" : cf.act === "create" ? "取り消す" : "元に戻す"}</button></div></div></div>`;
   AM.innerHTML = h;
+  const sel = document.getElementById("lgK"); if (sel) sel.addEventListener("change", () => { LG.k = sel.value; LG.open = null; renderLog(); });
+  AM.querySelectorAll("[data-lgask],[data-lgno]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); LG.ask = b.dataset.lgask || null; renderLog(); }));
 }
 async function revertLog(id) {
   const l = LOG.find(x => x.id === id); if (!l) return;
@@ -2142,7 +2243,7 @@ function applyOfficial(at) {
   TIERPEND.forEach(([fk, id, t, ol, nt, c]) => { if (c != null) { if (Object.keys(c).length) cr[fk] = c; else delete cr[fk]; return; } if (nt != null) { const m = nts[fk] || (nts[fk] = {}); if (nt) m[id] = nt; else delete m[id]; return; } if (ol) { ord[fk] = ol; return; } const P = o[fk] || (o[fk] = {}); if (t) P[id] = t; else delete P[id]; });
   R.setOfficial(o, at, ord, nts, cr);
 }
-function floorLabel(fk) { const [t, f] = String(fk).split("|"); return t === "全体" ? "キャラクター全体Tier" : t === "封印戦" ? `封印戦 ${(R.sealOf(f) || { floor: f }).floor}` : `${t} ${f}F`; }
+function floorLabel(fk) { const [t, f] = String(fk).split("|"); return t === "全体" ? "キャラクター全体Tier" : t === "封印戦" ? `封印戦 ${(R.sealOf(f) || { floor: f }).floor}` : `${t} DEEP ${f}`; }
 const TIERQ = { busy: false, q: [] };
 // ol があれば並び順の変更（その階層のキーの配列）
 // nt（文字列）があれば、そのキャラ（キー）の運用メモの変更
@@ -2204,7 +2305,7 @@ function tierInfo() {
   const n = Object.keys(R.OFFICIAL[fk] || {}).length;
   const ctx = R.TIER_CTX;
   const what = ctx === "seal" ? "封印戦" : ctx === "all" ? "全体Tier" : "階層";
-  return `<div class="toolbar"><div class="seg"><button data-tierctx="babel" aria-pressed="${ctx === "babel"}">バベル</button><button data-tierctx="seal" aria-pressed="${ctx === "seal"}">封印戦</button><button data-tierctx="all" aria-pressed="${ctx === "all"}">キャラ全体</button></div><span style="flex:1"></span>${ctx === "all" ? "" : `${f ? `<button class="btn small" data-a="tieredit">この${what}のデータを編集</button>` : ""}<button class="btn primary small" data-a="tieradd">＋ ${what}を追加</button>`}</div><div class="astatus ok tierbar"><span>ここで並べた配置は、<b>そのまま公開サイトのTier表になります</b>（公開サイトには数分で反映）。キャラを選んで下のバーからTierを選ぶか、ドラッグで動かしてください。</span>
+  return `<div class="toolbar"><div class="seg"><button data-tierctx="babel" aria-pressed="${ctx === "babel"}">バベル</button><button data-tierctx="seal" aria-pressed="${ctx === "seal"}">封印戦</button><button data-tierctx="all" aria-pressed="${ctx === "all"}">キャラ全体</button></div><span style="flex:1"></span>${ctx === "all" ? "" : `${f ? `<button class="btn small" data-a="tieredit">この${what}のデータを編集</button>` : ""}<button class="btn primary small" data-a="tieradd">＋ ${what}を追加</button>`}</div><div class="astatus ok tierbar"><span>並べるとそのまま公開されます（数分で反映）。キャラを押して下のバーで Tier を選ぶか、ドラッグ。</span>
   <span class="tieracts">${n ? (TT.confirm === fk ? `<span class="danger-q">${esc(floorLabel(fk))}の配置${n}件をすべて外しますか？</span><button class="btn small danger" data-a="tierclearyes">外す</button><button class="btn small" data-a="tierclearno">やめる</button>` : `<button class="btn small" data-a="tierclear">この階層の配置をすべて外す</button>`) : ""}
   ${nLocal ? (TT.confirm === "import" ? `<span class="danger-q">このブラウザの配置${nLocal}件で、同じキャラの公開中の配置を上書きします。</span><button class="btn small primary" data-a="tierimportyes">取り込む</button><button class="btn small" data-a="tierclearno">やめる</button>` : `<button class="btn small" data-a="tierimport">このブラウザに保存していた配置（${nLocal}件）を取り込む</button>`) : ""}</span></div>`;
 }
@@ -2229,26 +2330,41 @@ const NW = { edit: null, confirm: null };
 function newsBlank() { return { title: "", body: "", cat: "info", date: R.jstDay(), pin: false, renew: false }; }
 function renderNews() {
   const list = R.newsSorted(NEWSLIST);
-  let h = userBar() + `<div class="toolbar"><h2><small>NEWS</small>お知らせ</h2><span class="count">${list.length}件</span><span style="flex:1"></span>${NW.edit ? "" : `<button class="btn primary" data-nw="new">＋ お知らせを書く</button>`}</div>
-  <p class="hint" style="margin:-4px 0 12px">サイト上部の「お知らせ」と、新着バナーに表示されます。公開するとすぐ全員に見えます。</p>`;
+  // お知らせ（UI 見直し 2026-12）：一覧は押すと編集のカード、編集は Tips と同じ白い1枚（題名・種類・日付・固定・本文）。保存は下に固定の帯、スマホは「プレビュー」⇔「編集」
   if (NW.edit) {
-    const e = NW.edit;
-    h += `<section class="apanel nwform"><h3 class="ph">${e.id ? "お知らせを編集" : "新しいお知らせ"}</h3>
-    <div class="fields"><div class="field long"><label for="nwTitle">タイトル</label><input id="nwTitle" data-nwf="title" maxlength="100" value="${esc(e.title)}" placeholder="例：Ver.1.2 アップデートのお知らせ"></div>
-    <div class="field"><label for="nwCat">種類</label><select id="nwCat" data-nwf="cat">${Object.entries(R.NCAT).map(([k, l]) => `<option value="${k}" ${e.cat === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <div class="field"><label for="nwDate">日付</label><input id="nwDate" type="date" data-nwf="date" value="${esc(e.date)}"></div>
-    <div class="field"><label>表示</label><label class="ck2"><input type="checkbox" data-nwf="pin" ${e.pin ? "checked" : ""}> 一番上に固定</label></div>
-    ${e.id ? `<div class="field"><label>新着</label><label class="ck2"><input type="checkbox" data-nwf="renew" ${e.renew ? "checked" : ""}> もう一度 NEW として知らせる</label></div>` : ""}
-    <div class="field long"><label for="nwBody">本文</label><textarea id="nwBody" data-nwf="body" rows="9" maxlength="5000" placeholder="改行はそのまま表示されます。URL は自動でリンクになります。">${esc(e.body)}</textarea></div></div>
-    <p class="note-h" style="margin-top:14px">プレビュー</p><div class="nwprev" id="nwPrev">${R.newsItemHtml(Object.assign({ at: now() }, e), 0, true)}</div>
-    <div class="formfoot"><span style="flex:1"></span><button class="btn" data-nw="cancel">キャンセル</button><button class="btn primary" data-nw="save">${e.id ? "保存して公開" : "公開する"}</button></div></section>`;
+    const e = NW.edit, wide = matchMedia("(min-width:1000px)").matches;
+    const prev = () => `<div class="tpnote tpnprev nwpv" id="nwPrev">${R.newsItemHtml(Object.assign({ at: now() }, e), 0, true)}</div>`;
+    let h = userBar() + `<div class="tpntop"><button class="tpnback" data-nw="cancel">‹ お知らせ一覧</button><span style="flex:1"></span>
+      <label class="tpnst nwcat-${esc(e.cat)}"><select id="nwCat" data-nwf="cat" aria-label="種類">${Object.entries(R.NCAT).map(([k, l]) => `<option value="${k}" ${e.cat === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+</div>${wide ? "" : edTabs(NW.pv, 'data-nw="pv"')}
+    <div class="tpnwrap${wide ? " tpnwide" : ""}">${!wide && NW.pv ? prev() : `<article class="tpnote">
+      <textarea id="nwTitle" class="tpnt" data-nwf="title" rows="1" maxlength="100" placeholder="お知らせのタイトル">${esc(e.title)}</textarea>
+      <div class="nwopts"><label class="nwchip nwdate">${window.svgI ? svgI("cal") : ""}<input id="nwDate" type="date" data-nwf="date" value="${esc(e.date)}"></label>
+        <label class="nwchip"><input type="checkbox" data-nwf="pin" ${e.pin ? "checked" : ""}>一番上に固定</label>
+        ${e.id ? `<label class="nwchip"><input type="checkbox" data-nwf="renew" ${e.renew ? "checked" : ""}>もう一度 NEW にする</label>` : ""}</div>
+      <textarea id="nwBody" class="tpnb" data-nwf="body" maxlength="5000" placeholder="本文。改行はそのまま出ます。URL は自動でリンクになります。">${esc(e.body)}</textarea>
+      ${e.id ? `<div class="tpnmeta"><span class="tpnlinks"><button class="edlink2 red" data-nwdel="${esc(e.id)}">このお知らせを削除</button></span></div>` : ""}
+    </article>`}${wide ? `<aside class="tpnside"><div class="tpnsideh">プレビュー</div>${prev()}</aside>` : ""}</div>
+    <div class="tpnbar">${!wide && NW.pv ? `<span class="count nwbarh">公開するとすぐ全員に見えます</span>` : pgTools("nwBody", ["b", "ul", "ol", "link"])}<span style="flex:1"></span><button class="btn primary" data-nw="save">${e.id ? "保存して公開" : "公開する"}</button></div>
+    ${NW.confirm ? `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-nw=delno]').click()"><div class="tpncfb"><b>このお知らせを削除しますか？</b><p class="count">公開サイトからもすぐ消えます。</p><div class="tpncfr"><button class="btn" data-nw="delno">やめる</button><button class="btn danger" data-nwdelyes="${esc(NW.confirm)}">削除する</button></div></div></div>` : ""}`;
+    AM.innerHTML = h;
+    const grow = el => { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
+    hlWire(document.getElementById("nwBody")); ["nwTitle", "nwBody"].forEach(id => grow(document.getElementById(id)));
+    AM.querySelectorAll("[data-nwf]").forEach(el => el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date" ? "change" : "input", () => {
+      if (el.id === "nwTitle") el.value = el.value.replace(/\n/g, "");
+      NW.edit[el.dataset.nwf] = el.type === "checkbox" ? el.checked : el.value;
+      if (el.tagName === "TEXTAREA") grow(el);
+      if (el.id === "nwCat") el.parentNode.className = "tpnst nwcat-" + el.value;
+      const pv = document.getElementById("nwPrev"); if (pv) pv.innerHTML = R.newsItemHtml(Object.assign({ at: now() }, NW.edit), 0, true);
+    }));
+    pgToolsWire();
+    if (NW.jump) { NW.jump = false; const go = () => { const t = document.querySelector(".tpntop"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(x => { const cs = getComputedStyle(x).position; if (cs === "fixed" || cs === "sticky") hb = Math.max(hb, x.getBoundingClientRect().bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }
+    return;
   }
-  h += `<div class="nwlist">${list.map(n => `<div class="nwrow">${R.newsItemHtml(n, Infinity, false)}<div class="nwacts"><button class="btn small" data-nwedit="${esc(n.id)}">編集</button>${NW.confirm === n.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-nwdelyes="${esc(n.id)}">削除</button><button class="btn small" data-nw="delno">やめる</button>` : `<button class="btn small" data-nwdel="${esc(n.id)}">削除</button>`}</div></div>`).join("") || '<p class="count">まだお知らせはありません。</p>'}</div>`;
-  AM.innerHTML = h;
-  AM.querySelectorAll("[data-nwf]").forEach(el => el.addEventListener("input", () => {
-    NW.edit[el.dataset.nwf] = el.type === "checkbox" ? el.checked : el.value;
-    const pv = document.getElementById("nwPrev"); if (pv) pv.innerHTML = R.newsItemHtml(Object.assign({ at: now() }, NW.edit), 0, true);
-  }));
+  const snip = b => String(b || "").replace(/\s+/g, " ").trim().slice(0, 90);
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>NEWS</small>お知らせ</h2><span class="count">${list.length}件</span><span style="flex:1"></span><button class="btn primary edadd" data-nw="new">＋ お知らせを書く</button></div>
+  <p class="hint fbhint">公開サイトの「お知らせ」と新着の帯に出ます。押すと編集。</p>
+  <div class="nwlist">${list.map(n => `<button class="nwcard" data-nwedit="${esc(n.id)}"><span class="nwc1"><span class="ncat nwcat-${esc(n.cat || "info")}">${esc(R.NCAT[n.cat] || R.NCAT.info)}</span><span class="count">${esc(n.date || "")}</span>${n.pin ? `<span class="nwpin">${window.svgI ? svgI("pin") : ""}固定</span>` : ""}</span><b>${esc(n.title || "（題名なし）")}</b>${n.body ? `<small>${esc(snip(n.body))}</small>` : ""}<i class="nwgo">›</i></button>`).join("") || '<p class="count">まだお知らせはありません。</p>'}</div>`;
 }
 async function saveNews() {
   const e = NW.edit; const title = (e.title || "").trim();
@@ -2277,7 +2393,7 @@ async function delNews(id) {
       tx.set(ref, { json: JSON.stringify(list), at: now(), count: list.length });
       tx.set(F.doc(F.db, "log", rid()), logDoc({ act: "news", label: `削除：${old.title}` }));
     });
-    NW.confirm = null; toast("削除しました"); renderNews();
+    NW.confirm = null; NW.edit = null; toast("削除しました"); renderNews();
   } catch (er) { toast(fbErr(er), 5000); }
 }
 
@@ -2360,17 +2476,17 @@ const pctOf = (d, t) => t ? Math.round(d / t * 100) : 0;
 // バベルの階層ごとの入力表（どの階層で何が入っていないか）
 function babelMatrix() {
   const teamKeys = new Set([...T.teams.rows.values()].map(r => keyOfCells("babel", r.c || {})));
-  const cols = [["解析", c => nonEmpty(c["解析データ"])], ["ボス", c => nonEmpty(c["ボス"])], ["属性", c => nonEmpty(c["推奨属性"])]]
+  const cols = [["解析データ", c => nonEmpty(c["解析データ"])], ["ボス", c => nonEmpty(c["ボス"])], ["推奨属性", c => nonEmpty(c["推奨属性"])]]
     .concat(T.babel.headers && T.babel.headers.includes("WAVE") ? [["WAVE", c => nonEmpty(c["WAVE"])]] : [])
-    .concat([["Tier", c => Object.keys(R.OFFICIAL[keyOfCells("babel", c)] || {}).length > 0], ["編成", c => teamKeys.has(keyOfCells("babel", c))], ["コツ", c => nonEmpty(c["攻略のコツ"])], ["コメ", c => nonEmpty(c["コメント"])]]);
+    .concat([["Tier表", c => Object.keys(R.OFFICIAL[keyOfCells("babel", c)] || {}).length > 0], ["編成例", c => teamKeys.has(keyOfCells("babel", c))], ["コツ", c => nonEmpty(c["攻略のコツ"])], ["コメント", c => nonEmpty(c["コメント"])]]);
   const rows = [...T.babel.rows.values()].sort((a, b) => a.o - b.o);
   const types = uniq(rows.map(r => String((r.c || {})["バベル種類"] || "").trim()));
   return types.map(ty => { const rs = rows.filter(r => String((r.c || {})["バベル種類"] || "").trim() === ty);
     const cell = rs.map(r => cols.map(([, f]) => f(r.c || {})));
     const dn = cell.reduce((a, x) => a + x.filter(Boolean).length, 0), tot = rs.length * cols.length; const open = TD.bt === ty;
-    return `<details class="bmx" ${open ? "open" : ""} data-tdbt="${esc(ty)}"><summary><b>${esc(ty || "（種類なし）")}</b>${todoBar(pctOf(dn, tot))}<span class="tdpct">${pctOf(dn, tot)}%</span><span class="count">${rs.length}階層</span></summary>
-      ${open ? `<div class="tscroll"><table class="bmxt"><thead><tr><th>階層</th>${cols.map(([n]) => `<th>${n}</th>`).join("")}<th>入力率</th></tr></thead><tbody>${rs.map((r, i) => { const v = cell[i]; const n = v.filter(Boolean).length;
-        return `<tr class="${n === cols.length ? "full" : n ? "part" : "none"}"><td><button class="tag" data-tdgo="babel|${esc(r.id)}">${esc(String((r.c || {})["階層"] || ""))}</button></td>${v.map(x => `<td class="${x ? "ok" : "ng"}">${x ? "✓" : "—"}</td>`).join("")}<td>${pctOf(n, cols.length)}%</td></tr>`; }).join("")}</tbody></table></div>` : ""}</details>`; }).join("");
+    return `<details class="bmx" ${open ? "open" : ""} data-tdbt="${esc(ty)}"><summary><span class="tdt"><b>${esc(ty || "（種類なし）")}</b></span><span class="tdnum"><b>${pctOf(dn, tot)}%</b><small>${rs.length}階層</small></span>${todoBar(pctOf(dn, tot))}</summary>
+      ${open ? `<div class="bmxl">${rs.map((r, i) => [r, i]).reverse().map(([r, i]) => { const v = cell[i]; const n = v.filter(Boolean).length; const fl = String((r.c || {})["階層"] || ""); const lack = cols.filter((x, j) => !v[j]).map(([nm]) => nm);
+        return `<button class="bmxf${n === cols.length ? " full" : ""}" data-tdgo="babel|${esc(r.id)}"><b>${/^\d+$/.test(fl) ? "DEEP " + esc(fl) : esc(fl)}</b><span class="bmxc">${lack.length ? lack.map(x => `<i>${esc(x)}</i>`).join("") : `<em>すべて入力済み</em>`}</span><small>${pctOf(n, cols.length)}%</small></button>`; }).join("")}</div>` : ""}</details>`; }).join("");
 }
 function renderTodo() {
   const groups = statusGroups().map(g => Object.assign({}, g, { ps: g.items.map(it => ({ it, p: todoProgress(it) })) }));
@@ -2382,11 +2498,10 @@ function renderTodo() {
         det = (Object.keys(r.per).length > 1 ? `<div class="tdfields">${Object.entries(r.per).map(([f, n]) => `<span>${esc(f)} <b>${n}</b>/${r.total}</span>`).join("")}</div>` : "") +
           (r.missing.length ? `<p class="count" style="margin:6px 0 4px">まだのもの（押すと編集画面が開きます）</p><div class="tdmiss">${r.missing.slice(0, 120).map(mm => `<button class="tag" data-tdgo="${mm.k}|${esc(mm.id)}" title="${esc((mm.lack || []).join("・"))}">${esc(mm.label)}</button>`).join("")}${r.missing.length > 120 ? `<span class="count">ほか ${r.missing.length - 120}件</span>` : ""}</div>` : `<p class="count">すべて入っています</p>`); }
     }
-    return `<div class="tdrow${p.total && p.pct >= 100 ? " done" : ""}"><button class="tdhead" data-tdopen="${esc(it.id)}"><span class="tdchk">${p.total && p.pct >= 100 ? "✔" : ""}</span><span class="tdt"><b>${esc(it.t)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ""}</span>${todoBar(p.pct)}<span class="tdpct">${p.pct}%</span><span class="count">${p.label}</span></button>${det}</div>`; };
-  const img = gsum(groups[0]);
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>STATUS</small>入力状況</h2></div><p class="hint" style="margin:-6px 0 10px">データから自動で数えています。キャラ・スクリプトは「実装」が「未実装」のものを除きます。項目を押すと、まだのものの一覧（押すと編集画面）が開きます。</p>
-  <section class="apanel tdall"><b>画像</b>${todoBar(img.pct)}<span class="tdbig">${img.pct}%</span><span class="count">入っている ${img.d} / ${img.t}</span></section>
-  ${groups.map(g => { const sm = gsum(g); return `<h3 class="fgh">${esc(g.g)} <small class="count">${sm.pct}%（${sm.d} / ${sm.t}）</small></h3><div class="tdlist">${g.ps.map(row).join("")}</div>${g.matrix ? `<p class="count" style="margin:2px 0 6px">階層ごと（✓＝入っている／—＝まだ。種類を押すと開きます）</p><div class="tdlist">${babelMatrix()}</div>` : ""}`; }).join("")}`;
+    return `<div class="tdrow${p.total && p.pct >= 100 ? " done" : ""}${open ? " open" : ""}"><button class="tdhead" data-tdopen="${esc(it.id)}"><span class="tdchk">${p.total && p.pct >= 100 ? "✔" : ""}</span><span class="tdt"><b>${esc(it.t)}</b></span><span class="tdnum"><b>${p.total ? p.pct + "%" : "—"}</b><small>${p.label}</small></span>${todoBar(p.pct)}</button>${open && it.note ? `<p class="tdnote">${esc(it.note)}</p>` : ""}${det}</div>`; };
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>STATUS</small>入力状況</h2></div><p class="hint fbhint">データから自動で数えています（未実装は除く）。項目を押すとまだのもの一覧</p>
+  <div class="tdsum">${groups.map((g, i) => { const sm = gsum(g); return `<button class="tdst${sm.t && sm.pct >= 100 ? " done" : ""}" type="button" onclick="document.getElementById('tdg${i}').scrollIntoView({behavior:'smooth',block:'start'})"><small>${esc(g.g)}</small><b>${sm.t ? sm.pct + "%" : "—"}</b>${todoBar(sm.pct)}</button>`; }).join("")}</div>
+  ${groups.map((g, i) => { const sm = gsum(g); return `<h3 class="fgh tdgh" id="tdg${i}">${esc(g.g)} <small class="count">${sm.pct}%（${sm.d} / ${sm.t}）</small></h3><div class="tdlist">${g.ps.map(row).join("")}</div>${g.matrix ? `<h4 class="tdsubh">バベルの種類ごと（押すと階層の一覧。赤＝まだの項目）</h4><div class="tdlist">${babelMatrix()}</div>` : ""}`; }).join("")}`;
 }
 function todoAction(ds) {
   if (ds.tdopen) { TD.open = TD.open === ds.tdopen ? null : ds.tdopen; renderTodo(); return; }
@@ -2409,59 +2524,160 @@ function renderTipsTab() {
   if (TP.d) { renderTipEditor(); return; }
   const cnt = s => TP.list.filter(x => s === "all" || (x.status || "edit") === s).length;
   const L = TP.list.filter(x => TP.f === "all" || (x.status || "edit") === TP.f).sort((a, b) => (b.t || 0) - (a.t || 0));
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>TIPS</small>Tips</h2><button class="btn primary" data-tpnew="1">＋ 新しい記事</button></div>
-  <p class="hint" style="margin:-6px 0 10px">公開中の記事だけが公開サイトの「Tips」に出ます（数分で反映）。書いた人は運営だけが見られます（公開サイトには出しません）。</p>
+  AM.innerHTML = userBar() + `<div class="edlhead"><h2><small>TIPS</small>Tips</h2><span style="flex:1"></span><button class="btn primary edadd" data-tpnew="1">＋ 新しい記事</button></div>
+  <p class="hint fbhint">公開中の記事だけ公開サイトに出ます（数分で反映）。書いた人は運営だけが見られます。</p>
   <div class="seg tpseg"><button data-tpf="all" aria-pressed="${TP.f === "all"}">すべて ${cnt("all")}</button>${TIPST.map(([k, l]) => `<button data-tpf="${k}" aria-pressed="${TP.f === k}">${l} ${cnt(k)}</button>`).join("")}</div>
   <div class="tplist">${L.map(x => `<button class="tprow" data-tpopen="${esc(x.id)}"><span class="tpst st-${esc(x.status || "edit")}">${tipStName(x.status)}</span><span class="tpt"><b>${esc(x.title || "（題名なし）")}</b><small>${(x.tags || []).map(g => "#" + esc(g)).join(" ")}</small></span><span class="tpw"><small>書いた人 ${esc(shortName(x.by))}${x.eb && x.eb !== x.by ? `・最後に直した人 ${esc(shortName(x.eb))}` : ""}</small><small>${fmtTime(x.t)} 更新</small></span></button>`).join("") || `<div class="empty"><h2>記事はまだありません</h2></div>`}</div>`;
 }
 function tipMetaRefresh() { const el = document.getElementById("tpmeta"); if (el) el.innerHTML = tipMetaHtml(); }
 function tipMetaHtml() { const o = TP.id && TP.list.find(x => x.id === TP.id); if (!o) return "新しい記事（まだ保存していません）"; return `書いた人 <b>${esc(shortName(o.by))}</b>${o.eb && o.eb !== o.by ? `・最後に直した人 ${esc(shortName(o.eb))}` : ""}・作成 ${fmtTime(o.at)}・更新 ${fmtTime(o.t)}${o.pubAt ? `・公開 ${fmtTime(o.pubAt)}` : ""}`; }
-const TPTOOLS = [["h2", "見出し"], ["h3", "小見出し"], ["b", "太字"], ["link", "リンク"], ["img", "画像"], ["emb", "wiki内の情報"], ["ul", "箇条書き"], ["ol", "番号"], ["q", "引用"], ["hr", "区切り線"], ["tag", "#タグ"]];
+const TPTOOLS = [["h2", "見出し"], ["h3", "小見出し"], ["b", "太字"], ["emb", "wiki内の情報"], ["link", "リンク"], ["img", "画像"], ["ul", "箇条書き"], ["ol", "番号"], ["q", "引用"], ["hr", "区切り線"], ["tag", "#タグ"]];
+// Tips の編集（UI 見直し 2026-12・note 風）：白い1枚に大きな題名・タグ・本文（枠なしで伸びる）。書式は下に固定の帯（＋入れる・見出し・太字・画像・保存）、ほかは「＋」で下から出る一覧。スマホは「書く／プレビュー」の切り替え、PC は右にプレビュー
+const TPI = { plus: '<path d="M12 5v14M5 12h14"/>', h2: '<path d="M5 5v14M14 5v14M5 12h9"/><path d="M17.5 12.5c.5-1 1.4-1.5 2.3-1.3.9.2 1.4 1 1.2 1.9-.2.9-3.5 3.4-3.5 4.9h3.6"/>', h3: '<path d="M6 7v10M13 7v10M6 12h7"/><path d="M16.5 10.5h4l-2 2.5c1.3 0 2.2.8 2.2 2s-1 2-2.2 2c-.9 0-1.6-.4-2-1"/>', b: '<path d="M7 4.5h6a3.5 3.5 0 0 1 0 7H7zM7 11.5h7a4 4 0 0 1 0 8H7z"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', img: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/>', emb: '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><rect x="6.5" y="7.5" width="5" height="5"/><path d="M14 8.5h4M14 11.5h4M6.5 15.5h11"/>', ul: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/>', ol: '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 5l1.5-1v5M3.5 14c.3-.7 1-1 1.6-.9.7.1 1 .7.8 1.3-.2.7-2.4 2-2.4 3h2.8"/>', q: '<path d="M5 5v14"/><path d="M9 8h10M9 12h10M9 16h7"/>', hr: '<path d="M3 12h18"/><path d="M8 6h8M8 18h8" opacity=".35"/>', tag: '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>' };
+const tpIco = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TPI[k] || ""}</svg>`;
 function renderTipEditor() {
-  const d = TP.d;
-  AM.innerHTML = userBar() + `<div class="toolbar"><button class="btn small" data-tpback="1">← 一覧へ</button><h2 style="margin:0 8px"><small>TIPS</small>${TP.id ? "記事を編集" : "新しい記事"}</h2></div>
-  <section class="apanel tped">
-    <div class="tprow2"><label class="tpl">状態 <select id="tpSt">${TIPST.map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label><span class="count" id="tpmeta">${tipMetaHtml()}</span></div>
-    <label class="tpl tpwide">タイトル <input id="tpTitle" maxlength="80" value="${esc(d.title)}" placeholder="例：初心者がまず育てたいキャラ"></label>
-    <label class="tpl tpwide">タグ <input id="tpTags" maxlength="200" value="${esc(d.tags)}" placeholder="例：#初心者 #育成（# を付けて、空白で区切る。本文に書いた #タグ も付きます）"></label>
-    <div class="tptools">${TPTOOLS.map(([k, l]) => `<button class="btn small" data-tptool="${k}" type="button">${l}</button>`).join("")}<input type="file" id="tpFile" accept="image/*" hidden>${TP.up ? `<span class="count">${esc(TP.up)}</span>` : ""}</div>${TP.emb ? tipEmbPanel() : ""}
-    <div class="tpcols"><textarea id="tpBody" placeholder="本文。上のボタンで見出し・太字・リンク・画像などを入れられます。&#10;&#10;## 見出し&#10;**太字**&#10;[リンクの文字](https://…)&#10;- 箇条書き">${esc(d.body)}</textarea><div class="tipbody docsec tpprev" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">ここにプレビューが出ます</p>'}</div></div>
-    <div class="row2" style="margin-top:10px">${TP.id ? (TP.confirmDel ? `<span class="danger-q">この記事を削除しますか？</span><button class="btn small danger" data-tpdelyes="1">削除する</button><button class="btn small" data-tpdelno="1">やめる</button>` : `<button class="btn small" data-tpdel="1">削除</button>`) : ""}<span style="flex:1"></span>${TP.id ? `<a class="btn small" href="./?tip=${encodeURIComponent(TP.id)}" target="_blank" rel="noopener">公開サイトで見る</a>` : ""}<button class="btn primary" data-tpsave="1" ${TP.busy ? "disabled" : ""}>${TP.busy ? "保存中…" : "保存"}</button></div>
-  </section>`;
-  const ta = document.getElementById("tpBody"), pv = document.getElementById("tpPrev");
+  const d = TP.d, wide = matchMedia("(min-width:1000px)").matches;
+  const prev = () => `<article class="tpnote tpnprev"><h1 class="tpnpt">${esc(d.title) || '<span class="count">（題名なし）</span>'}</h1>${tipTagsOf(d.tags, d.body).length ? `<p class="tpnptags">${tipTagsOf(d.tags, d.body).map(g => "#" + esc(g)).join(" ")}</p>` : ""}<div class="tipbody" id="tpPrev">${R.mdHtml(d.body) || '<p class="count">本文がまだありません</p>'}</div></article>`;
+  AM.innerHTML = userBar() + `<div class="tpntop"><button class="tpnback" data-tpback="1">‹ Tips 一覧</button><span style="flex:1"></span>
+    <label class="tpnst st-${esc(d.status)}"><select id="tpSt" aria-label="状態">${TIPST.map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+</div>${wide ? "" : edTabs(TP.pv, `data-tppv="${TP.pv ? 0 : 1}"`)}
+  <div class="tpnwrap${wide ? " tpnwide" : ""}">
+    ${!wide && TP.pv ? prev() : `<article class="tpnote">
+      <textarea id="tpTitle" class="tpnt" rows="1" maxlength="80" placeholder="記事タイトル">${esc(d.title)}</textarea>
+      <input id="tpTags" class="tpntags" maxlength="200" value="${esc(d.tags)}" placeholder="#タグを追加（空白で区切る）">
+      <textarea id="tpBody" class="tpnb" placeholder="ここに本文を書きます。&#10;下の「＋」から 見出し・画像・キャラや階層のカード などを入れられます。">${esc(d.body)}</textarea>
+      ${TP.up ? `<p class="count tpnup">${esc(TP.up)}</p>` : ""}
+      <div class="tpnmeta"><span class="count" id="tpmeta">${tipMetaHtml()}</span>
+        <span class="tpnlinks">${TP.id ? `<a class="edlink2" href="./?tip=${encodeURIComponent(TP.id)}" target="_blank" rel="noopener">公開サイトで見る</a><button class="edlink2 red" data-tpdel="1">この記事を削除</button>` : ""}</span></div>
+    </article>`}
+    ${wide ? `<aside class="tpnside"><div class="tpnsideh">プレビュー</div>${prev()}</aside>` : ""}
+  </div>
+  <input type="file" id="tpFile" accept="image/*" hidden>
+  <div class="tpnbar">${!wide && TP.pv ? "" : `<button class="tpnb1 tpnplus" data-tpins="1" type="button">${tpIco("plus")}<small>入れる</small></button>${[["h2", "見出し"], ["b", "太字"], ["img", "画像"], ["emb", "wiki情報"]].map(([k, l]) => `<button class="tpnb1" data-tptool="${k}" type="button">${tpIco(k)}<small>${l}</small></button>`).join("")}`}<span style="flex:1"></span><button class="btn primary" data-tpsave="1" ${TP.busy ? "disabled" : ""}>${TP.busy ? "保存中…" : "保存"}</button></div>
+  ${TP.ins ? `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('.tpnx').click()"><div class="tpnshb"><div class="tpnshh"><b>入れる</b><button class="tpnx" data-tpinsx="1" aria-label="閉じる" type="button">✕</button></div><div class="tpngrid">${TPTOOLS.map(([k, l]) => `<button data-tptool="${k}" type="button">${tpIco(k)}<span>${l}</span></button>`).join("")}</div></div></div>` : ""}
+  ${TP.emb ? `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('.tpnx').click()"><div class="tpnshb tpnshemb">${tipEmbPanel()}</div></div>` : ""}
+  ${TP.confirmDel ? `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-tpdelno]').click()"><div class="tpncfb"><b>この記事を削除しますか？</b><p class="count">元に戻せません。公開中なら公開サイトからも消えます。</p><div class="tpncfr"><button class="btn" data-tpdelno="1">やめる</button><button class="btn danger" data-tpdelyes="1">削除する</button></div></div></div>` : ""}`;
+  const ta = document.getElementById("tpBody"), tt = document.getElementById("tpTitle");
+  const grow = el => { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
   const touch = () => { TP.dirty = true; };
-  ta.addEventListener("input", () => { TP.d.body = ta.value; touch(); clearTimeout(ta._t); ta._t = setTimeout(() => { pv.innerHTML = R.mdHtml(ta.value) || '<p class="count">ここにプレビューが出ます</p>'; }, 200); });
-  document.getElementById("tpTitle").addEventListener("input", e => { TP.d.title = e.target.value; touch(); });
-  document.getElementById("tpTags").addEventListener("input", e => { TP.d.tags = e.target.value; touch(); });
-  document.getElementById("tpSt").addEventListener("change", e => { TP.d.status = e.target.value; touch(); });
+  const pvUp = () => { const pv = document.getElementById("tpPrev"); if (pv) pv.innerHTML = R.mdHtml(TP.d.body) || '<p class="count">本文がまだありません</p>'; const t = document.querySelector(".tpnside .tpnpt"); if (t) t.textContent = TP.d.title || "（題名なし）"; };
+  if (ta) { hlWire(ta); grow(ta); ta.addEventListener("input", () => { TP.d.body = ta.value; touch(); grow(ta); clearTimeout(ta._t); ta._t = setTimeout(pvUp, 200); }); }
+  if (tt) { grow(tt); tt.addEventListener("input", () => { tt.value = tt.value.replace(/\n/g, ""); TP.d.title = tt.value; touch(); grow(tt); pvUp(); }); }
+  const tg = document.getElementById("tpTags"); if (tg) tg.addEventListener("input", e => { TP.d.tags = e.target.value; touch(); });
+  document.getElementById("tpSt").addEventListener("change", e => { TP.d.status = e.target.value; e.target.parentNode.className = "tpnst st-" + e.target.value; touch(); });
   document.getElementById("tpFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) tipUpload(f); });
-  const eq = document.getElementById("tpEmbQ"); if (eq) { eq.addEventListener("input", () => { TP.emb.q = eq.value; const l = document.getElementById("tpEmbL"); if (l) l.innerHTML = tipEmbList(); }); if (!TP.emb.q) eq.focus(); }
+  const eq = document.getElementById("tpEmbQ"); if (eq) { eq.addEventListener("input", () => { TP.emb.q = eq.value; const l = document.getElementById("tpEmbL"); if (l) l.innerHTML = tipEmbList(); }); }
+  if (TP.jump) { TP.jump = false; const go = () => { const t = document.querySelector(".tpntop"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(h => { const r = h.getBoundingClientRect(); if (getComputedStyle(h).position === "fixed" || getComputedStyle(h).position === "sticky") hb = Math.max(hb, r.bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }   // 開いたら題名の上まで送る（スマホは上のヘッダーが細くなって書く所が広くなる）
+  if (TP.caret != null && ta) { const c = TP.caret; TP.caret = null; ta.focus({ preventScroll: true }); ta.setSelectionRange(c, c); }
 }
 // wiki内の情報（キャラ・スクリプト・階層など）を選んで [[種類:ID]] を入れるパネル
 function tipEmbList() { const L = R.embCands(TP.emb.t, TP.emb.q); return L.slice(0, 80).map(x => `<button class="tpembc" data-tpembv="${esc(x.v)}" type="button">${x.img ? `<img src="${esc(x.img)}" alt="">` : `<span class="noth">${esc([...x.label][0] || "")}</span>`}<span><b>${esc(x.label)}</b><small>${esc(x.sub || "")}</small></span></button>`).join("") + (L.length > 80 ? `<p class="count">ほか ${L.length - 80}件（ことばで絞り込んでください）</p>` : "") || `<p class="count">見つかりません</p>`; }
-function tipEmbPanel() { const e = TP.emb; return `<div class="tpemb"><div class="tpembh"><b>wiki内の情報を入れる</b><span style="flex:1"></span><button class="btn small" data-tpembx="1" type="button">閉じる</button></div>
+function tipEmbPanel() { const e = TP.emb; return `<div class="tpemb"><div class="tpembh"><b>wiki内の情報を入れる</b><span style="flex:1"></span><button class="tpnx" data-tpembx="1" aria-label="閉じる" type="button">✕</button></div>
   <div class="seg tpembt">${Object.entries(R.EMBT).map(([k, l]) => `<button data-tpembt="${k}" aria-pressed="${e.t === k}" type="button">${l}</button>`).join("")}</div>
   <div class="tpembq"><input id="tpEmbQ" value="${esc(e.q)}" placeholder="名前でさがす"><label class="count"><input type="checkbox" id="tpEmbIn" ${e.inline ? "checked" : ""}> 文の中に小さく入れる（チェックなし＝カード）</label></div>
   <div class="tpembl" id="tpEmbL">${tipEmbList()}</div></div>`; }
 function tipEmbPick(v) { const e = TP.emb; const inl = document.getElementById("tpEmbIn"); e.inline = !!(inl && inl.checked);
   const body = TP.d.body, pos = Math.min(e.pos == null ? body.length : e.pos, body.length), code = `[[${e.t}:${v}]]`;
   const ins = e.inline ? code : `${pos && body[pos - 1] !== "\n" ? "\n" : ""}${code}\n`;
-  TP.d.body = body.slice(0, pos) + ins + body.slice(pos); TP.dirty = true; e.pos = pos + ins.length; TP.emb = null; renderTipEditor();
-  const ta = document.getElementById("tpBody"); if (ta) { ta.focus(); ta.setSelectionRange(pos + ins.length, pos + ins.length); } }
-// 本文の選んでいる所に書式を入れる
-function tipTool(k) {
-  const ta = document.getElementById("tpBody"); if (!ta) return;
-  if (k === "emb") { TP.emb = TP.emb ? null : { t: "char", q: "", inline: false, pos: ta.selectionStart }; renderTipEditor(); return; }
-  if (k === "img") { if (!GH) { toast("画像を入れるには GitHub 連携が必要です（オーナーが「画像」タブで登録）", 6000); return; } document.getElementById("tpFile").click(); return; }
+  TP.d.body = body.slice(0, pos) + ins + body.slice(pos); TP.dirty = true; e.pos = pos + ins.length; TP.emb = null; TP.caret = pos + ins.length; renderTipEditor(); }
+// 文章の選んでいる所に書式を入れる（Tips・文章エディタで共通）。書式だけの道具（emb・img は呼ぶ側）
+function edTool(ta, k) {
   const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, sel = v.slice(a, b);
   const put = (txt, ca, cb) => { ta.setRangeText(txt, a, b, "end"); if (ca != null) ta.setSelectionRange(a + ca, a + cb); ta.focus(); ta.dispatchEvent(new Event("input")); };
-  const lines = pre => { const s0 = v.lastIndexOf("\n", a - 1) + 1; const e0 = b > a && v[b - 1] === "\n" ? b - 1 : (v.indexOf("\n", b) < 0 ? v.length : v.indexOf("\n", b)); const seg = v.slice(s0, e0).split("\n").map((l, i) => (typeof pre === "function" ? pre(i) : pre) + l.replace(/^(#{1,3}\s+|[-・]\s|\d+[.．]\s+|>\s?)/, "")).join("\n"); ta.setRangeText(seg, s0, e0, "end"); ta.focus(); ta.dispatchEvent(new Event("input")); };
-  if (k === "h2") lines("## "); else if (k === "h3") lines("### "); else if (k === "ul") lines("- "); else if (k === "ol") lines(i => `${i + 1}. `); else if (k === "q") lines("> ");
+  const lines = pre => { const s0 = v.lastIndexOf("\n", a - 1) + 1; const e0 = b > a && v[b - 1] === "\n" ? b - 1 : (v.indexOf("\n", b) < 0 ? v.length : v.indexOf("\n", b)); const seg = v.slice(s0, e0).split("\n").map((l, i) => (typeof pre === "function" ? pre(i) : pre) + l.replace(/^(#{1,3}\s+|[-・]\s?|\d+[.．]\s+|>\s?)/, "")).join("\n"); ta.setRangeText(seg, s0, e0, "end"); ta.focus(); ta.dispatchEvent(new Event("input")); };
+  if (k === "h2") lines("## "); else if (k === "h3") lines("### "); else if (k === "ul") lines("・"); else if (k === "ol") lines(i => `${i + 1}. `); else if (k === "q") lines("> ");
   else if (k === "b") put(`**${sel || "太字"}**`, 2, 2 + (sel || "太字").length);
   else if (k === "hr") put(`${a && v[a - 1] !== "\n" ? "\n" : ""}\n---\n\n`);
   else if (k === "tag") put(`${a && !/\s/.test(v[a - 1] || "") ? " " : ""}#${sel}`, sel ? null : 1, sel ? null : 1);
   else if (k === "link") { const u = prompt("リンク先の URL（サイト内のページは、そのページの URL を貼ってください）", "https://"); if (!u || u === "https://") return; let h = u.trim(); if (h.startsWith(location.origin + location.pathname)) h = "./" + h.slice((location.origin + location.pathname).length); put(`[${sel || "リンク"}](${h})`, 1, 1 + (sel || "リンク").length); }
 }
+// 本文の選んでいる所に書式を入れる
+function tipTool(k) {
+  if (TP.ins) { TP.ins = false; renderTipEditor(); }
+  const ta = document.getElementById("tpBody"); if (!ta) return;
+  if (k === "emb") { TP.emb = TP.emb ? null : { t: "char", q: "", inline: false, pos: TP.sel != null ? TP.sel : ta.selectionStart }; renderTipEditor(); return; }
+  if (k === "img") { if (!GH) { toast("画像を入れるには GitHub 連携が必要です（オーナーが「画像」タブで登録）", 6000); return; } document.getElementById("tpFile").click(); return; }
+  edTool(ta, k);
+}
+/* ===== 文章エディタ（UI 見直し 2026-12）：運営が書く文章の欄（攻略のコツ・コメント・WAVE・強いところ／弱いところ・編成例のコメント・運用メモ）を
+   Tips と同じ白い1枚で書く。下から出る全画面（showModal なので編集画面の上にも出る）。書式は **太字**・「・」箇条書き・「1. 」番号・リンク・wiki内の情報（公開サイトは txtHtml） ===== */
+const pgTools = (ta, ks) => ks.map(k => `<button class="tpnb1" data-pgtool="${k}" data-pgta="${ta}" type="button">${tpIco(k)}<small>${(TXTOOLS.find(x => x[0] === k) || [])[1] || k}</small></button>`).join("");
+const pgToolsWire = () => AM.querySelectorAll("[data-pgtool]").forEach(b => { b.addEventListener("mousedown", e => e.preventDefault()); b.addEventListener("click", () => { const ta = document.getElementById(b.dataset.pgta); if (ta) edTool(ta, b.dataset.pgtool); }); });
+/* 書いている間も書式が見えるように：textarea の後ろに同じ文字の「写し」を置き、**太字**・箇条書きの印・番号・リンク・wiki情報に色を付ける
+   （文字の幅を変えないよう、太字は太さではなく影で見せる）。Enter で箇条書き・番号を続け、印だけの行で Enter なら箇条書きを終える */
+function hlHtml(t) {
+  return String(t || "").split("\n").map(l => { let h = esc(l);
+    if (/^\s*#{1,3}\s/.test(l)) return `<span class="hh">${h}</span>`;
+    h = h.replace(/^(\s*)(・|-\s|•\s?|\d+[.．)）]\s)/, '$1<span class="hm">$2</span>').replace(/^(\s*)(&gt;\s?)/, '$1<span class="hm">$2</span>');
+    h = h.replace(/\*\*(.+?)\*\*/g, '<span class="hk">**</span><span class="hb">$1</span><span class="hk">**</span>');
+    h = h.replace(/\[\[[^\]]+\]\]/g, m => `<span class="he">${m}</span>`).replace(/!?\[[^\]]*\]\([^)\s]+\)/g, m => `<span class="hl">${m}</span>`).replace(/(^|\s)(#[^\s#]+)/g, '$1<span class="hl">$2</span>');
+    return h; }).join("\n") + "\n ";
+}
+function hlWire(ta, cnt) {
+  if (!ta || ta.dataset.hl) return; ta.dataset.hl = "1";
+  const w = document.createElement("div"); w.className = "hlw"; ta.parentNode.insertBefore(w, ta);
+  const m = document.createElement("div"); m.className = "hlm " + ta.className; m.setAttribute("aria-hidden", "true"); w.appendChild(m); w.appendChild(ta); ta.classList.add("hlin");
+  const up = () => { m.innerHTML = hlHtml(ta.value); if (cnt) { const c = document.getElementById(cnt); if (c) c.textContent = `${ta.value.length} / ${ta.maxLength > 0 ? ta.maxLength : "—"}`; } };
+  ta.addEventListener("input", up); up();
+  ta.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.shiftKey || ta.selectionStart !== ta.selectionEnd) return;
+    const v = ta.value, a = ta.selectionStart, s0 = v.lastIndexOf("\n", a - 1) + 1, line = v.slice(s0, a);
+    const mm = /^(\s*)(・|-\s|•\s?|(\d+)([.．)）])\s)(.*)$/.exec(line); if (!mm) return;
+    e.preventDefault();
+    if (!mm[5].trim()) { ta.setRangeText("", s0, a, "end"); }
+    else { const nx = mm[3] ? `${+mm[3] + 1}${mm[4]} ` : mm[2]; ta.setRangeText("\n" + mm[1] + nx, a, a, "end"); }
+    ta.dispatchEvent(new Event("input"));
+  });
+}
+// 編集とプレビューのタブ（文章エディタと同じ形）。押していない方にだけ切り替えの印を付ける
+const edTabs = (pv, attr) => `<div class="txmode pgtabs"><button type="button" aria-pressed="${!pv}" ${pv ? attr : ""}>編集</button><button type="button" aria-pressed="${pv}" ${pv ? "" : attr}>プレビュー</button></div>`;
+const TXTOOLS = [["b", "太字"], ["ul", "箇条書き"], ["ol", "番号"], ["link", "リンク"], ["emb", "wiki情報"]];
+const RICHCOLS = { babel: ["攻略のコツ", "コメント"], seals: ["攻略のコツ", "コメント"], teams: ["コメント"], chars: ["強いところ", "弱いところ"] };
+const isRich = (k, n) => (RICHCOLS[k] || []).includes(n);
+let TXD = null; const TX = { o: null, v: "", pv: false, emb: null, caret: null };
+// 編集画面の中の欄：書いた内容を公開サイトと同じ見た目で出し、押すと文章エディタ
+function txFieldHtml(key, v, ph) { return `<div role="button" tabindex="0" class="txf${v ? "" : " empty"}" data-txopen="${esc(key)}"><div class="txfb txt">${v ? R.txtHtml(v) : esc(ph || "まだ書いていません")}</div><span class="txfp">${window.svgI ? svgI("pen") : ""}編集</span></div>`; }
+function txOpen(o) {
+  if (!TXD) { TXD = document.createElement("dialog"); TXD.id = "dlgTx"; document.body.appendChild(TXD);
+    TXD.addEventListener("click", txClick); TXD.addEventListener("cancel", e => { e.preventDefault(); txClose(false); }); }
+  TX.o = o; TX.v = o.value || ""; TX.pv = false; TX.emb = null; TX.caret = null; txRender(); if (!TXD.open) TXD.showModal();
+  setTimeout(() => { const ta = document.getElementById("txBody"); if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 60);
+}
+function txClose(done) { if (done && TX.o && TX.o.done) TX.o.done(TX.v); TX.o = null; TX.emb = null; if (TXD && TXD.open) TXD.close(); }
+function txRender() {
+  const o = TX.o; if (!o) return;
+  const prev = `<div class="tpnote tpnprev txprev"><div class="txt">${R.txtHtml(TX.v) || '<p class="count">まだ何も書いていません</p>'}</div></div>`;
+  TXD.innerHTML = `<div class="txtop"><div class="txh">${o.sub ? `<small>${esc(o.sub)}</small>` : ""}<b>${esc(o.label)}</b></div><button class="dlgx txx" data-txx="1" aria-label="閉じる" type="button">✕</button></div>
+  <div class="txmode"><button data-txpv="0" aria-pressed="${!TX.pv}" type="button">編集</button><button data-txpv="1" aria-pressed="${TX.pv}" type="button">プレビュー</button></div>
+  <div class="txscroll">${TX.pv ? prev : `<article class="tpnote txpaper"><textarea id="txBody" class="tpnb" maxlength="${o.max || 5000}" placeholder="${esc(o.ph || "ここに書きます")}">${esc(TX.v)}</textarea></article>`}
+  ${TX.pv ? "" : `<p class="txhow"><span>**太字**・「・」箇条書き・「1. 」番号・空行で段落</span><span id="txCnt"></span></p>`}</div>
+  <div class="tpnbar txbar">${TX.pv ? "" : TXTOOLS.map(([k, l]) => `<button class="tpnb1" data-txtool="${k}" type="button">${tpIco(k)}<small>${l}</small></button>`).join("")}<span style="flex:1"></span><button class="btn primary" data-txdone="1" type="button">完了</button></div>
+  ${TX.emb ? `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-txembx]').click()"><div class="tpnshb tpnshemb">${txEmbPanel()}</div></div>` : ""}`;
+  const ta = document.getElementById("txBody");
+  if (ta) { hlWire(ta, "txCnt"); const grow = () => { ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight, 160) + "px"; }; grow(); ta.addEventListener("input", () => { TX.v = ta.value; grow(); });
+    if (TX.caret != null) { const c = TX.caret; TX.caret = null; ta.focus({ preventScroll: true }); ta.setSelectionRange(c, c); } }
+  const eq = document.getElementById("txEmbQ"); if (eq) eq.addEventListener("input", () => { TX.emb.q = eq.value; const l = document.getElementById("txEmbL"); if (l) l.innerHTML = txEmbList(); });
+}
+function txEmbList() { const L = R.embCands(TX.emb.t, TX.emb.q); return L.slice(0, 80).map(x => `<button class="tpembc" data-txembv="${esc(x.v)}" type="button">${x.img ? `<img src="${esc(x.img)}" alt="">` : `<span class="noth">${esc([...x.label][0] || "")}</span>`}<span><b>${esc(x.label)}</b><small>${esc(x.sub || "")}</small></span></button>`).join("") + (L.length > 80 ? `<p class="count">ほか ${L.length - 80}件（ことばで絞り込んでください）</p>` : "") || `<p class="count">見つかりません</p>`; }
+function txEmbPanel() { const e = TX.emb; return `<div class="tpemb"><div class="tpembh"><b>wiki内の情報を入れる</b><span style="flex:1"></span><button class="tpnx" data-txembx="1" aria-label="閉じる" type="button">✕</button></div>
+  <div class="seg tpembt">${Object.entries(R.EMBT).filter(([k]) => k !== "tip").map(([k, l]) => `<button data-txembt="${k}" aria-pressed="${e.t === k}" type="button">${l}</button>`).join("")}</div>
+  <div class="tpembq"><input id="txEmbQ" value="${esc(e.q)}" placeholder="名前でさがす"><label class="count"><input type="checkbox" id="txEmbIn" ${e.inline ? "checked" : ""}> 文の中に小さく入れる（チェックなし＝カード）</label></div>
+  <div class="tpembl" id="txEmbL">${txEmbList()}</div></div>`; }
+function txClick(e) {
+  if (e.target === TXD) return;
+  const b = e.target.closest("[data-txx],[data-txdone],[data-txpv],[data-txtool],[data-txembx],[data-txembt],[data-txembv]"); if (!b) return; const ds = b.dataset;
+  if (ds.txx) { txClose(false); return; }
+  if (ds.txdone) { txClose(true); return; }
+  if (ds.txpv) { const pv = ds.txpv === "1"; if (pv !== TX.pv) { TX.pv = pv; txRender(); } return; }
+  if (ds.txembx) { TX.emb = null; txRender(); return; }
+  if (ds.txembt) { const inl = document.getElementById("txEmbIn"); TX.emb.inline = !!(inl && inl.checked); TX.emb.t = ds.txembt; txRender(); return; }
+  if (ds.txembv) { const inl = document.getElementById("txEmbIn"); const em = TX.emb, inline = !!(inl && inl.checked), body = TX.v, pos = Math.min(em.pos == null ? body.length : em.pos, body.length), code = `[[${em.t}:${ds.txembv}]]`;
+    const ins = inline ? code : `${pos && body[pos - 1] !== "\n" ? "\n" : ""}${code}\n`; TX.v = body.slice(0, pos) + ins + body.slice(pos); TX.emb = null; TX.caret = pos + ins.length; txRender(); return; }
+  if (ds.txtool) { const ta = document.getElementById("txBody"); if (!ta) return;
+    if (ds.txtool === "emb") { TX.emb = { t: "char", q: "", inline: false, pos: ta.selectionStart }; txRender(); return; }
+    edTool(ta, ds.txtool); }
+}
+window.RXTX = { open: txOpen };
 // 画像を Web 用（横 1280px まで・webp）にして GitHub の images/tips/ に置き、本文に入れる
 async function tipUpload(file) {
   const ta = document.getElementById("tpBody"); const pos = ta ? ta.selectionStart : 0;
@@ -2473,7 +2689,7 @@ async function tipUpload(file) {
     await gh(`/contents/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "PUT", body: JSON.stringify({ message: `Tips の画像を追加：${TP.d.title || "（題名なし）"}\n\n管理画面から ${meName()}`, content: await b64(blob), branch: GH.branch || "main" }) });
     R.TIPIMG[path] = URL.createObjectURL(blob);
     const v = TP.d.body, ins = `${pos && v[pos - 1] !== "\n" ? "\n" : ""}![](${path})\n`;
-    TP.d.body = v.slice(0, pos) + ins + v.slice(pos); TP.dirty = true; TP.up = ""; renderTipEditor(); toast("画像を入れました（公開サイトには数分で出ます）。説明を [] の中に書けます");
+    TP.d.body = v.slice(0, pos) + ins + v.slice(pos); TP.dirty = true; TP.up = ""; TP.caret = pos + ins.length; renderTipEditor(); toast("画像を入れました（公開サイトには数分で出ます）。説明を [] の中に書けます");
   } catch (e) { TP.up = ""; renderTipEditor(); toast("画像をアップロードできませんでした：" + (e && e.status ? ghErr(e) : (e && e.message) || e), 7000); }
 }
 // 公開中の記事を public/tips に出し直す
@@ -2501,10 +2717,13 @@ async function tipSave() {
 }
 async function tipsAction(ds) {
   if (ds.tpf) { TP.f = ds.tpf; renderTipsTab(); return; }
-  if (ds.tpnew) { TP.id = null; TP.d = { title: "", body: "", tags: "", status: "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; renderTipsTab(); return; }
-  if (ds.tpopen) { const o = TP.list.find(x => x.id === ds.tpopen); if (!o) return; TP.id = o.id; TP.d = { title: o.title || "", body: o.body || "", tags: (o.tags || []).map(g => "#" + g).join(" "), status: o.status || "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; renderTipsTab(); return; }
+  if (ds.tpnew) { TP.id = null; TP.d = { title: "", body: "", tags: "", status: "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; TP.jump = true; renderTipsTab(); return; }
+  if (ds.tpopen) { const o = TP.list.find(x => x.id === ds.tpopen); if (!o) return; TP.id = o.id; TP.d = { title: o.title || "", body: o.body || "", tags: (o.tags || []).map(g => "#" + g).join(" "), status: o.status || "edit" }; TP.dirty = false; TP.confirmDel = false; TP.emb = null; TP.ins = false; TP.pv = false; TP.jump = true; renderTipsTab(); return; }
   if (ds.tpback) { if (TP.dirty && !confirm("保存していない変更があります。一覧に戻りますか？")) return; TP.d = null; TP.id = null; TP.dirty = false; renderTipsTab(); return; }
   if (ds.tptool) { tipTool(ds.tptool); return; }
+  if (ds.tpins) { const ta = document.getElementById("tpBody"); TP.sel = ta ? ta.selectionStart : null; TP.ins = true; renderTipEditor(); if (TP.sel != null) { const t2 = document.getElementById("tpBody"); if (t2) t2.setSelectionRange(TP.sel, TP.sel); } return; }
+  if (ds.tpinsx) { TP.ins = false; renderTipEditor(); return; }
+  if (ds.tppv !== undefined) { TP.pv = ds.tppv === "1"; TP.ins = false; TP.jump = true; renderTipEditor(); return; }
   if (ds.tpembt) { const inl = document.getElementById("tpEmbIn"); TP.emb.t = ds.tpembt; TP.emb.q = ""; TP.emb.inline = !!(inl && inl.checked); renderTipEditor(); return; }
   if (ds.tpembx) { TP.emb = null; renderTipEditor(); return; }
   if (ds.tpembv !== undefined) { tipEmbPick(ds.tpembv); return; }
@@ -2517,35 +2736,49 @@ async function tipsAction(ds) {
 
 /* ================= guide / Q&A（使い方ガイドとよくある質問） ================= */
 let GUIDEDOC = null, GUIDEAT = 0;   // public/guide の中身（なければ null → data/guide.json を下書きに使う）
-const GD = { k: "guide", draft: null, baseAt: 0, dirty: false, busy: false, confirm: null };
+const GD = { k: "guide", draft: null, baseAt: 0, dirty: false, busy: false, confirm: null, ed: null, pv: false, jump: false };
 async function gdLoad() {
   if (GD.draft) return;
   let v = GUIDEDOC; if (!v) { try { v = await staticJson("data/guide.json"); } catch (e) { v = null; } }
   GD.draft = JSON.parse(JSON.stringify({ guide: (v && v.guide) || [], faq: (v && v.faq) || [] })); GD.baseAt = GUIDEAT; GD.dirty = false; GD.confirm = null;
 }
-function gdItem(it, i, n) {
-  const g = GD.k === "guide";
-  const t = g ? it.title : it.q, b = g ? it.body : it.a;
-  return `<section class="apanel gditem" data-gdi="${i}"><div class="gdhead"><b class="count">${i + 1}</b><input class="gdt" data-gdf="${i}|${g ? "title" : "q"}" value="${esc(t || "")}" placeholder="${g ? "見出し" : "質問"}" maxlength="120">
-    <button class="btn small" data-gdmv="${i}|-1" ${i ? "" : "disabled"} aria-label="上へ">↑</button><button class="btn small" data-gdmv="${i}|1" ${i < n - 1 ? "" : "disabled"} aria-label="下へ">↓</button>
-    ${GD.confirm === i ? `<span class="danger-q">消しますか？</span><button class="btn small danger" data-gddelyes="${i}">消す</button><button class="btn small" data-gddelno="1">やめる</button>` : `<button class="btn small" data-gddel="${i}">削除</button>`}</div>
-    <div class="gdbody"><textarea data-gdf="${i}|${g ? "body" : "a"}" rows="${Math.min(14, Math.max(3, String(b || "").split("\n").length + 1))}" maxlength="5000" placeholder="${g ? "本文" : "答え"}">${esc(b || "")}</textarea><div class="gdprev docsec" id="gdp${i}">${R.docHtml(b)}</div></div></section>`;
+// ガイド・Q&A（UI 見直し 2026-12）：一覧は1項目1枚のカード（押すと編集・右に ↑↓）、編集は Tips と同じ白い1枚。保存して公開は下に固定の帯（全部まとめて公開）
+function gdJump() { if (!GD.jump) return; GD.jump = false; const go = () => { const t = document.querySelector(".tpntop,.edlhead"); if (!t) return; let hb = 0; document.querySelectorAll("header,#adminTabs").forEach(x => { const cs = getComputedStyle(x).position; if (cs === "fixed" || cs === "sticky") hb = Math.max(hb, x.getBoundingClientRect().bottom); }); scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - hb - 6)); }; go(); setTimeout(go, 350); }
+function gdBar(tools) {
+  return `<div class="tpnbar gdbar">${tools ? pgTools("gdBody", ["b", "ul", "ol"]) + (GD.dirty ? `<button class="edlink2" data-gd="reset">取り消す</button>` : "") : GD.dirty ? `<span class="count gdbarh"><b>未公開の変更あり</b></span><button class="edlink2" data-gd="reset">取り消す</button>` : `<span class="count gdbarh">変更はすべて公開済み</span>`}<span style="flex:1"></span><button class="btn primary" data-gd="save" ${GD.dirty && !GD.busy ? "" : "disabled"}>${GD.busy ? "保存中…" : "保存して公開"}</button></div>`;
 }
 function renderGuideTab() {
   if (!GD.draft) { AM.innerHTML = userBar() + `<div class="empty"><h2>読み込み中…</h2></div>`; gdLoad().then(() => { if (S.tab === "guide") renderGuideTab(); }); return; }
-  const list = GD.draft[GD.k];
+  const g = GD.k === "guide", list = GD.draft[GD.k];
   const remoteNew = GUIDEAT && GUIDEAT !== GD.baseAt;
-  AM.innerHTML = userBar() + `<div class="toolbar"><h2><small>GUIDE / Q&amp;A</small>ガイド・Q&amp;A</h2><div class="seg"><button data-gdk="guide" aria-pressed="${GD.k === "guide"}">使い方ガイド ${GD.draft.guide.length}</button><button data-gdk="faq" aria-pressed="${GD.k === "faq"}">Q&amp;A ${GD.draft.faq.length}</button></div><span style="flex:1"></span>
-    ${GD.dirty ? `<button class="btn" data-gd="reset">変更を取り消す</button>` : ""}<button class="btn primary" data-gd="save" ${GD.dirty && !GD.busy ? "" : "disabled"}>${GD.busy ? "保存中…" : "保存して公開"}</button></div>
-  <p class="hint" style="margin:-4px 0 12px">公開サイトの「ホーム」→「使い方ガイド」「Q&amp;A」に出ます。${GUIDEDOC ? "" : "<b>まだ公開していません</b>（いまは GitHub の data/guide.json の内容が出ています）。"}<br>書き方：空行で段落、「・」で始まる行は箇条書き、「1. 」で始まる行は番号付き、**太字**、URL は自動でリンクになります。右側がプレビューです。</p>
-  ${remoteNew && GD.dirty ? `<div class="astatus warn">ほかのメンバーがガイド・Q&amp;Aを更新しました。保存すると相手の変更を上書きします。<button class="btn small" data-gd="reset">相手の内容を読み込む（自分の変更は消えます）</button></div>` : ""}
-  <div class="gdlist">${list.map((it, i) => gdItem(it, i, list.length)).join("") || '<p class="count">まだありません。</p>'}</div>
-  <div class="row2" style="margin-top:10px"><button class="btn" data-gd="add">＋ ${GD.k === "guide" ? "ガイドの項目" : "質問"}を追加</button></div>`;
-  AM.querySelectorAll("[data-gdf]").forEach(el => el.addEventListener("input", () => {
-    const [i, f] = el.dataset.gdf.split("|"); GD.draft[GD.k][+i][f] = el.value;
-    if (!GD.dirty) { GD.dirty = true; const sb = AM.querySelector('[data-gd="save"]'); if (sb) sb.disabled = false; }
-    if (f === "body" || f === "a") { const pv = document.getElementById("gdp" + i); if (pv) pv.innerHTML = R.docHtml(el.value); }
-  }));
+  const warn = (remoteNew && GD.dirty ? `<div class="astatus warn">ほかのメンバーがガイド・Q&amp;Aを更新しました。保存すると相手の変更を上書きします。<button class="btn small" data-gd="reset">相手の内容を読み込む（自分の変更は消えます）</button></div>` : "") + (GUIDEDOC ? "" : `<div class="astatus warn">まだ公開していません（いまは GitHub の data/guide.json の内容が出ています）。</div>`);
+  if (GD.ed != null && list[GD.ed]) {
+    const i = GD.ed, it = list[i], t = g ? it.title : it.q, b = g ? it.body : it.a, wide = matchMedia("(min-width:1000px)").matches;
+    const prev = () => `<div class="tpnote tpnprev gdpv" id="gdPrev"><h3 class="gdpvh">${esc(t || (g ? "（見出し）" : "（質問）"))}</h3><div class="docsec">${R.docHtml(b)}</div></div>`;
+    AM.innerHTML = userBar() + warn + `<div class="tpntop"><button class="tpnback" data-gd="back">‹ ${g ? "ガイド" : "Q&amp;A"} 一覧</button><span class="count gdpos">${i + 1} / ${list.length}</span><span style="flex:1"></span></div>${wide ? "" : edTabs(GD.pv, 'data-gd="pv"')}
+    <div class="tpnwrap${wide ? " tpnwide" : ""}">${!wide && GD.pv ? prev() : `<article class="tpnote">
+      <textarea id="gdTitle" class="tpnt" data-gdf="${i}|${g ? "title" : "q"}" rows="1" maxlength="120" placeholder="${g ? "見出し" : "質問"}">${esc(t || "")}</textarea>
+      <textarea id="gdBody" class="tpnb" data-gdf="${i}|${g ? "body" : "a"}" maxlength="5000" placeholder="${g ? "本文" : "答え"}">${esc(b || "")}</textarea>
+      <div class="tpnmeta"><span class="count gdhow">空行で段落・「・」で箇条書き・「1. 」で番号・**太字**・URL は自動でリンク</span><span class="tpnlinks"><button class="edlink2 red" data-gddel="${i}">この${g ? "項目" : "質問"}を削除</button></span></div>
+    </article>`}${wide ? `<aside class="tpnside"><div class="tpnsideh">プレビュー</div>${prev()}</aside>` : ""}</div>` + gdBar(!(!wide && GD.pv))
+    + (GD.confirm === i ? `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-gddelno]').click()"><div class="tpncfb"><b>この${g ? "項目" : "質問"}を削除しますか？</b><p class="count">「保存して公開」を押すまで公開サイトは変わりません。</p><div class="tpncfr"><button class="btn" data-gddelno="1">やめる</button><button class="btn danger" data-gddelyes="${i}">削除する</button></div></div></div>` : "");
+    const grow = el => { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
+    hlWire(document.getElementById("gdBody")); ["gdTitle", "gdBody"].forEach(id => grow(document.getElementById(id)));
+    AM.querySelectorAll("[data-gdf]").forEach(el => el.addEventListener("input", () => {
+      if (el.id === "gdTitle") el.value = el.value.replace(/\n/g, "");
+      const [k, f] = el.dataset.gdf.split("|"); GD.draft[GD.k][+k][f] = el.value; grow(el);
+      if (!GD.dirty) { GD.dirty = true; const bar = AM.querySelector(".gdbar"); if (bar) { bar.outerHTML = gdBar(true); pgToolsWire(); } }
+      const pv = document.getElementById("gdPrev"); if (pv) { const x = GD.draft[GD.k][+k]; pv.innerHTML = `<h3 class="gdpvh">${esc((g ? x.title : x.q) || "")}</h3><div class="docsec">${R.docHtml(g ? x.body : x.a)}</div>`; }
+    }));
+    pgToolsWire(); gdJump(); return;
+  }
+  const snip = x => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+  AM.innerHTML = userBar() + warn + `<div class="edlhead"><h2><small>GUIDE / Q&amp;A</small>ガイド・Q&amp;A</h2><span style="flex:1"></span><button class="btn primary edadd" data-gd="add">＋ ${g ? "項目" : "質問"}を追加</button></div>
+  <div class="seg fbseg gdseg"><button data-gdk="guide" aria-pressed="${g}">使い方ガイド ${GD.draft.guide.length}</button><button data-gdk="faq" aria-pressed="${!g}">Q&amp;A ${GD.draft.faq.length}</button></div>
+  <p class="hint fbhint">公開サイトのホーム →「${g ? "使い方ガイド" : "Q&amp;A"}」に、この順で出ます。押すと編集</p>
+  <div class="gdcards">${list.map((it, i) => `<div class="gdcard"><button class="gdmain" data-gdopen="${i}"><b class="gdno">${g ? i + 1 : "Q"}</b><span class="gdtx"><b>${esc((g ? it.title : it.q) || "（題名なし）")}</b><small>${esc(snip(g ? it.body : it.a)) || "（本文なし）"}</small></span></button><span class="gdmv"><button data-gdmv="${i}|-1" ${i ? "" : "disabled"} aria-label="上へ">▲</button><button data-gdmv="${i}|1" ${i < list.length - 1 ? "" : "disabled"} aria-label="下へ">▼</button></span></div>`).join("") || '<p class="count">まだありません。</p>'}</div>
+  <div style="height:60px"></div>` + gdBar();
+  gdJump();
 }
 async function saveGuide() {
   const d = { guide: GD.draft.guide.filter(x => (x.title || "").trim() || (x.body || "").trim()).map(x => ({ id: x.id || "g" + rid(), title: (x.title || "").trim(), body: x.body || "" })),
@@ -2566,14 +2799,17 @@ async function saveGuide() {
 function gdAction(ds) {
   const list = GD.draft && GD.draft[GD.k]; if (!list) return;
   const touch = () => { GD.dirty = true; renderGuideTab(); };
-  if (ds.gdk) { GD.k = ds.gdk; GD.confirm = null; renderGuideTab(); return; }
-  if (ds.gd === "add") { list.push(GD.k === "guide" ? { id: "g" + rid(), title: "", body: "" } : { id: "q" + rid(), q: "", a: "" }); touch(); const els = AM.querySelectorAll(".gdt"); if (els.length) els[els.length - 1].focus(); return; }
+  if (ds.gdk) { GD.k = ds.gdk; GD.confirm = null; GD.ed = null; renderGuideTab(); return; }
+  if (ds.gd === "add") { list.push(GD.k === "guide" ? { id: "g" + rid(), title: "", body: "" } : { id: "q" + rid(), q: "", a: "" }); GD.ed = list.length - 1; GD.pv = false; GD.jump = true; touch(); const el = document.getElementById("gdTitle"); if (el) el.focus(); return; }
+  if (ds.gdopen !== undefined) { GD.ed = +ds.gdopen; GD.pv = false; GD.confirm = null; GD.jump = true; renderGuideTab(); return; }
+  if (ds.gd === "back") { GD.ed = null; GD.confirm = null; renderGuideTab(); window.scrollTo(0, 0); return; }
+  if (ds.gd === "pv") { GD.pv = !GD.pv; GD.jump = true; renderGuideTab(); return; }
   if (ds.gd === "save") { saveGuide(); return; }
-  if (ds.gd === "reset") { GD.draft = null; GD.dirty = false; renderGuideTab(); return; }
+  if (ds.gd === "reset") { GD.draft = null; GD.dirty = false; GD.ed = null; renderGuideTab(); return; }
   if (ds.gdmv) { const [i, d] = ds.gdmv.split("|").map(Number); const j = i + d; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; touch(); return; }
   if (ds.gddel !== undefined) { GD.confirm = +ds.gddel; renderGuideTab(); return; }
   if (ds.gddelno) { GD.confirm = null; renderGuideTab(); return; }
-  if (ds.gddelyes !== undefined) { list.splice(+ds.gddelyes, 1); GD.confirm = null; touch(); return; }
+  if (ds.gddelyes !== undefined) { list.splice(+ds.gddelyes, 1); GD.confirm = null; GD.ed = null; touch(); return; }
 }
 
 /* 長い文（ご意見・テストの報告）は最初の数行だけ出して、押すと全部（開いた状態は描き直しても残す） */
@@ -2586,22 +2822,29 @@ function longText(t, key) {
 }
 AM.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.ot) { if (d.open) TXTOPEN.add(d.dataset.ot); else TXTOPEN.delete(d.dataset.ot); } }, true);
 /* ================= feedback ================= */
-const FB = { st: "open", confirm: null };
+const FB = { st: "open", confirm: null, note: null };
 const FKIND = { bug: "不具合", request: "ご要望", other: "その他" };
 const FSTAT = { new: "未対応", doing: "対応中", done: "対応済み", hold: "保留" };
+// ご意見（UI 見直し 2026-12）：カードの右上に状態の色つきプルダウン、メモは黄色い札（押すと下から書く画面）、削除は真ん中の確認
 function renderFb() {
   const list = FEEDBACK.filter(f => FB.st === "all" ? true : FB.st === "open" ? (f.status === "new" || f.status === "doing") : f.status === FB.st);
   const c = s => FEEDBACK.filter(f => f.status === s).length;
-  let h = userBar() + `<div class="toolbar"><h2><small>FEEDBACK</small>不具合・ご要望</h2><div class="seg">${[["open", `未完了 ${c("new") + c("doing")}`], ["new", `未対応 ${c("new")}`], ["doing", `対応中 ${c("doing")}`], ["done", `対応済み ${c("done")}`], ["hold", `保留 ${c("hold")}`], ["all", "すべて"]].map(([k, l]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}</button>`).join("")}</div><button class="btn small" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div>`;
-  h += `<p class="hint" style="margin:-4px 0 12px">サイト下の「不具合・ご要望を送る」から届いた内容です（最新200件）。</p>`;
-  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="count">${esc(fmtTime(f.at))}</span><span class="count" title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</span>${f.page ? `<span class="count">${esc(f.page)}</span>` : ""}<span style="flex:1"></span>
-    <select data-fbset="${esc(f.id)}">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></header>
-    ${longText(f.text, "fb:" + f.id)}${f.contact ? `<p class="count">連絡先：${esc(f.contact)}</p>` : ""}${f.note ? `<p class="count">メモ：${esc(f.note)}${f.noteBy ? `（${esc(shortName(f.noteBy))}）` : ""}</p>` : ""}
-    <footer><small class="count ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</small><span style="flex:1"></span><button class="btn small" data-fbnote="${esc(f.id)}">メモ</button>${FB.confirm === f.id ? `<span class="danger-q">削除しますか？</span><button class="btn small danger" data-fbdelyes="${esc(f.id)}">削除</button><button class="btn small" data-fbdelno="1">やめる</button>` : `<button class="btn small" data-fbdel="${esc(f.id)}">削除</button>`}</footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
+  let h = userBar() + `<div class="edlhead"><h2><small>FEEDBACK</small>不具合・ご要望</h2><span style="flex:1"></span><button class="edlink2" data-a="fbcsv" title="今表示している一覧を CSV（Excel・スプレッドシートで開ける形）で保存">CSV で書き出す</button></div><div class="seg fbseg">${[["open", "未完了", c("new") + c("doing")], ["new", "未対応", c("new")], ["doing", "対応中", c("doing")], ["done", "対応済み", c("done")], ["hold", "保留", c("hold")], ["all", "すべて", FEEDBACK.length]].map(([k, l, n]) => `<button data-fbst="${k}" aria-pressed="${FB.st === k}">${l}<b>${n}</b></button>`).join("")}</div>`;
+  h += `<p class="hint fbhint">公開サイトの「不具合・ご要望を送る」から届いたもの（最新200件）</p>`;
+  h += `<div class="fblist">${list.map(f => `<article class="fbcard st-${esc(f.status)}"><header><span class="fk k-${esc(f.kind)}">${esc(FKIND[f.kind] || f.kind)}</span><span class="fbt">${esc(fmtTime(f.at))}<i title="送った人に表示される受付番号">#${esc(String(f.id).slice(-6).toUpperCase())}</i></span><span style="flex:1"></span><label class="tpnst fbst fs-${esc(f.status)}"><select data-fbset="${esc(f.id)}" aria-label="対応状況">${Object.entries(FSTAT).map(([k, l]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></header>
+    ${longText(f.text, "fb:" + f.id)}${f.contact ? `<p class="fbcon">連絡先 <b>${esc(f.contact)}</b></p>` : ""}
+    ${f.note ? `<button class="fbnote" data-fbnote="${esc(f.id)}"><small>メモ${f.noteBy ? `・${esc((NAMES[f.noteBy] && NAMES[f.noteBy].name) || shortName(f.noteBy))}` : ""}</small>${esc(f.note)}</button>` : ""}
+    <footer><small class="fbmeta">${f.page ? `${esc(f.page)}・` : ""}<span class="ua" title="${esc(f.ua || "")}">${esc(uaShort(f.ua))}</span></small><span style="flex:1"></span>${f.note ? "" : `<button class="edlink2" data-fbnote="${esc(f.id)}">メモ</button>`}<button class="edlink2 red" data-fbdel="${esc(f.id)}">削除</button></footer></article>`).join("") || '<p class="count">該当するものはありません</p>'}</div>`;
+  const cf = FB.confirm && FEEDBACK.find(x => x.id === FB.confirm);
+  if (cf) h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-fbdelno]').click()"><div class="tpncfb"><b>このご意見を削除しますか？</b><p class="count">#${esc(String(cf.id).slice(-6).toUpperCase())}　元に戻せません。</p><div class="tpncfr"><button class="btn" data-fbdelno="1">やめる</button><button class="btn danger" data-fbdelyes="${esc(cf.id)}">削除する</button></div></div></div>`;
+  const nf = FB.note && FEEDBACK.find(x => x.id === FB.note);
+  if (nf) h += `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-fbnotex]').click()"><div class="tpnshb fbnsh"><div class="tpnshh"><b>メモ <small class="count">メンバーだけが見られます</small></b><button class="tpnx" data-fbnotex="1" aria-label="閉じる" type="button">✕</button></div><p class="fbnq">${esc(String(nf.text || "").slice(0, 80))}${String(nf.text || "").length > 80 ? "…" : ""}</p><textarea id="fbNoteTa" maxlength="500" placeholder="対応の予定・確認したことなど">${esc(nf.note || "")}</textarea><div class="foot"><span class="count" id="fbNoteN"></span><span style="flex:1"></span><button class="btn primary" data-fbnotesave="${esc(nf.id)}">保存</button></div></div></div>`;
   AM.innerHTML = h;
   AM.querySelectorAll("[data-fbset]").forEach(s => s.addEventListener("change", async () => {
     try { await F.updateDoc(F.doc(F.db, "feedback", s.dataset.fbset), { status: s.value, by: meId(), t: now() }); toast(`「${FSTAT[s.value]}」にしました`); } catch (e) { toast(fbErr(e)); }
   }));
+  const ta = document.getElementById("fbNoteTa");
+  if (ta) { const n = document.getElementById("fbNoteN"), up = () => { n.textContent = `${ta.value.length} / 500`; }; up(); ta.addEventListener("input", up); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
 // 今の絞り込みの一覧を CSV で書き出す（Excel で文字化けしないよう BOM 付き）
 function fbCsv() {
@@ -2614,10 +2857,10 @@ function fbCsv() {
   toast(`${list.length}件を書き出しました`);
 }
 function uaShort(ua) { ua = ua || ""; const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : ""; const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : ""; return [os, br].filter(Boolean).join(" / "); }
-async function fbNote(id) {
-  const f = FEEDBACK.find(x => x.id === id); if (!f) return;
-  const v = window.prompt("メモ（メンバーだけが見られます）", f.note || ""); if (v == null) return;
-  try { await F.updateDoc(F.doc(F.db, "feedback", id), { note: v.slice(0, 500), noteBy: meId() }); } catch (e) { toast(fbErr(e)); }
+function fbNote(id) { FB.note = id; renderFb(); }
+async function fbNoteSave(id) {
+  const ta = document.getElementById("fbNoteTa"); if (!ta) return;
+  try { await F.updateDoc(F.doc(F.db, "feedback", id), { note: ta.value.slice(0, 500), noteBy: meId() }); FB.note = null; renderFb(); toast("メモを保存しました"); } catch (e) { toast(fbErr(e)); }
 }
 
 /* ================= 投稿（みんなの攻略）の管理：通報の確認・非表示・削除・投稿停止 ================= */
@@ -2634,7 +2877,7 @@ function histHtml(p) {
     const ch = Object.keys(lab).filter(k => String(h[k] || "") !== String(next[k] || ""));
     return `<details class="pmh"><summary>${esc(fmtTime(h.at))} に編集（変わった欄：${esc(ch.map(k => lab[k]).join("・") || "なし")}）</summary>${ch.map(k => `<p class="count">【${lab[k]}】編集前：</p><p class="fbtext">${esc(tx(k, h[k]) || "（空）")}</p>`).join("")}</details>`; }).join("")}</div>`;
 }
-const PM = { v: "rep", q: "" };
+const PM = { v: "rep", q: "", ask: null };
 /* ---- みんなの所持率（運営だけが見る） ----
    公開サイトが所持の記録を匿名で ownstat/{端末ID}（o＝所持キャラのコード・s＝所持スクリプトのコード・n＝所持キャラ数・t）に送る（変わったときだけ・7日に1回まで）。
    このタブを開いたときに、期間内（t が新しい）の分を読んで集計する（読み取り＝端末の数） */
@@ -2657,15 +2900,16 @@ function renderOwnStat() {
   const D = OS.data, isC = OS.v === "chars";
   let h = userBar() + `<div class="toolbar"><h2><small>OWNERSHIP</small>みんなの所持率</h2><div class="seg"><button data-osv="chars" aria-pressed="${isC}">キャラ</button><button data-osv="scripts" aria-pressed="${!isC}">スクリプト</button></div>
     <div class="seg">${[[30, "30日"], [60, "60日"], [90, "90日"], [0, "全期間"]].map(([d, l]) => `<button data-osdays="${d}" aria-pressed="${OS.days === d}">${l}</button>`).join("")}</div><span style="flex:1"></span><button class="btn small" data-a="osreload"${OS.busy ? " disabled" : ""}>${OS.busy ? "集計中…" : "集計し直す"}</button></div>
-  <p class="hint" style="margin:-4px 0 12px">公開サイトの所持率チェッカーを使っている端末が、所持の記録を匿名で送ったものの集計です（運営だけが見られます。名前・ログイン情報は含みません）。期間はその端末が最後に送った日。送るのは記録が変わったときだけ・7日に1回までなので、最新の状態から少し遅れます。開くたびに端末の数だけ読み取ります。</p>`;
+  <details class="oshow"><summary>この集計について</summary><p class="hint">公開サイトの所持率チェッカーを使っている端末が、所持の記録を匿名で送ったものの集計です（運営だけが見られます。名前・ログイン情報は含みません）。期間はその端末が最後に送った日。送るのは記録が変わったときだけ・7日に1回までなので、最新の状態から少し遅れます。開くたびに端末の数だけ読み取ります。</p></details>`;
   if (OS.err) h += `<p class="err">${esc(OS.err)}</p>`;
   if (!D) { AM.innerHTML = h + (OS.busy ? '<p class="count">集計しています…</p>' : ""); return; }
   const items = isC ? R.CH.filter(c => !c.unrel) : R.SC.filter(x => !x.unrel), N = isC ? D.n : D.nS, M = isC ? D.ch : D.sc, tot = isC ? D.totC : D.totS;
   const avg = N ? tot / N : 0, pct = v => (v * 100).toFixed(1) + "%";
-  h += `<div class="osum"><div><small>集計した端末</small><b>${N.toLocaleString()}</b></div><div><small>平均の所持${isC ? "キャラ" : "スクリプト"}数</small><b>${avg.toFixed(1)} <small>/ ${items.length}</small></b></div><div><small>平均の所持率</small><b>${items.length ? pct(avg / items.length) : "—"}</b></div><div><small>集計日時</small><b style="font-size:14px">${esc(fmtTime(D.at))}</b></div></div>`;
+  h += `<div class="osum"><div><small>端末</small><b>${N.toLocaleString()}</b></div><div><small>平均所持</small><b>${avg.toFixed(1)} <small>/ ${items.length}</small></b></div><div><small>所持率</small><b>${items.length ? pct(avg / items.length) : "—"}</b></div><div><small>集計</small><b style="font-size:14px">${esc(fmtTime(D.at))}</b></div></div>`;
   const rows = items.map(x => { const a = M[x.id] || { n: 0, sum: 0, top: 0 }; return { x, r: N ? a.n / N : 0, avg: a.n ? a.sum / a.n : 0, top: a.n ? a.top / a.n : 0, n: a.n }; }).sort((a, b) => b.r - a.r || b.avg - a.avg);
   const img = x => isC ? R.IMG[x.id] : R.SIMG[x.id];
-  h += `<div class="tblwrap"><table class="chtbl tstbl ostbl"><tr><th>#</th><th>${isC ? "キャラ" : "スクリプト"}</th><th>所持率</th><th>持っている端末</th><th>${isC ? "平均の★" : "平均の凸"}</th><th>${isC ? "★5の割合" : "3凸以上の割合"}</th></tr>${rows.map((o, i) => `<tr><td>${i + 1}</td><td class="osname">${img(o.x) ? `<img src="${esc(img(o.x))}" alt="" loading="lazy">` : ""}${esc(o.x.name)}</td><td><span class="osbar"><i style="width:${(o.r * 100).toFixed(1)}%"></i></span>${pct(o.r)}</td><td>${o.n.toLocaleString()}</td><td>${o.n ? (isC ? "★" + o.avg.toFixed(2) : esc(R.lbLabel(Math.round(o.avg))) + `（${o.avg.toFixed(1)}）`) : "—"}</td><td>${o.n ? pct(o.top) : "—"}</td></tr>`).join("")}</table></div>`;
+  // ランキングと同じ1行1つ（順位・顔・名前の下に詳しい数・右に所持率と棒）
+  h += `<div class="rklist oslist">${rows.map((o, i) => { const u = img(o.x); return `<div class="rkr osr"><span class="rkn">${i < 3 && o.r ? `<span class="medal m${i + 1}">${i + 1}</span>` : i + 1}</span><span class="rkth">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<span class="noimg"></span>'}</span><span class="rknm"><b>${esc(o.x.name)}</b><small>${o.n.toLocaleString()}台${o.n ? `・平均${isC ? "★" + o.avg.toFixed(1) : R.lbLabel ? R.lbLabel(Math.round(o.avg)) : o.avg.toFixed(1)}・${isC ? "★5" : "3凸↑"} ${(o.top * 100).toFixed(0)}%` : ""}</small></span><span class="rkval"><b>${pct(o.r)}</b><span class="bar"><i style="width:${(o.r * 100).toFixed(1)}%"></i></span></span></div>`; }).join("")}</div>`;
   AM.innerHTML = h;
 }
 /* ---- キャラ名・ひらがなの表記をそろえる（「スペース ブルー」→「ブルー スペース」）
@@ -2750,33 +2994,45 @@ async function fixSpeed() {
     toast(`${odd.length}人の攻撃速度を直しました。公開サイトには数分で反映されます`);
   } catch (e) { toast(fbErr(e), 6000); }
 }
+// 投稿（UI 見直し 2026-12）：1投稿1枚のカード（状態の札・階層・日時、題名、顔、投稿者・いいね・閲覧）。通報は赤い枠。よく使う「問題なし」「非表示」はボタン、投稿停止・削除は小さい文字→真ん中の確認
 function renderPostsTab() {
   const rcOf = id => REPS.filter(r => r.pid === id);
   const flagged = PSTS.filter(p => (p.rc || 0) > 0 || p.hidden);
   const list = (PM.v === "rep" ? flagged : PSTS).filter(p => !PM.q || (p.title + p.name + p.body + p.f).toLowerCase().includes(PM.q.toLowerCase()));
-  let h = userBar() + `<div class="toolbar"><h2><small>POSTS</small>投稿（みんなの攻略）</h2><div class="seg"><button data-pmv="rep" aria-pressed="${PM.v === "rep"}">通報・非表示 ${flagged.length}</button><button data-pmv="all" aria-pressed="${PM.v === "all"}">新しい投稿 ${PSTS.length}</button></div><input class="search" id="pmq" placeholder="タイトル・投稿者・本文で検索" value="${esc(PM.q)}"></div>
-  <p class="hint" style="margin:-4px 0 12px">通報が ${3} 件になった投稿は、公開サイトの一覧から自動で外れます（ここで「問題なし」にすると戻ります）。「投稿停止」にした人は、新しい投稿・編集ができなくなります。</p>`;
-  h += `<div class="fblist">${list.map(p => { const rs = rcOf(p.id), ban = BANNED.has(p.uid);
-    return `<article class="fbcard ${p.hidden ? "st-hold" : (p.rc || 0) >= 3 ? "" : (p.rc || 0) ? "st-doing" : "st-done"}"><header><b>${esc(p.title || "")}</b><span class="count">${esc(p.name || "")}${ban ? "（投稿停止中）" : ""}</span><span class="count">${esc(fmtTime(p.at))}</span><span style="flex:1"></span><span class="count">♥${p.likes || 0} 👁${p.views || 0}${p.rc ? ` ⚠通報${p.rc}` : ""}${p.hidden ? " 非表示" : ""}</span></header>
-      <p class="count" style="margin:0">${esc(floorLabel(p.f))}${p.v ? ` ・ 動画：<a href="${esc(p.v)}" target="_blank" rel="noopener nofollow">${esc(p.v.slice(0, 60))}</a>` : ""}</p>
-      ${p.body ? longText(p.body, "pb:" + p.id) : ""}${(() => { let w = []; try { w = JSON.parse(p.w || "[]"); } catch (e) { } return w.filter(Boolean).length ? longText(w.map((x, i) => x ? `WAVE${i + 1}：${x}` : "").filter(Boolean).join("\n"), "pw:" + p.id) : ""; })()}
-      ${histHtml(p)}${rs.length ? `<div class="pmreps">${rs.map(r => `<p class="count">⚠ ${esc(r.reason || "")}${r.text ? `：${esc(r.text)}` : ""}（${esc(fmtTime(r.at))}）</p>`).join("")}</div>` : ""}
-      <footer><a class="btn small" href="${esc(R.SITE_URL + "?post=" + encodeURIComponent(p.id))}" target="_blank" rel="noopener">公開サイトで見る</a><button class="btn small" data-pmhist="${esc(p.id)}">${PMH[p.id] ? "編集の記録を閉じる" : "編集の記録"}</button><span style="flex:1"></span>
-        ${p.hidden || (p.rc || 0) ? `<button class="btn small" data-pmok="${esc(p.id)}">問題なし（表示に戻す）</button>` : ""}${p.hidden ? "" : `<button class="btn small" data-pmhide="${esc(p.id)}">非表示</button>`}
-        <button class="btn small" data-pmban="${esc(p.uid)}">${ban ? "投稿停止を解除" : "投稿停止"}</button><button class="btn small danger" data-pmdel="${esc(p.id)}">削除</button></footer></article>`; }).join("") || '<p class="count">該当する投稿はありません</p>'}</div>`;
+  const ic = n => window.svgI ? svgI(n) : "";
+  let h = userBar() + `<div class="edlhead"><h2><small>POSTS</small>投稿</h2></div><div class="seg pmseg"><button data-pmv="rep" aria-pressed="${PM.v === "rep"}">通報・非表示<b>${flagged.length}</b></button><button data-pmv="all" aria-pressed="${PM.v === "all"}">新しい投稿<b>${PSTS.length}</b></button></div>
+  <input class="search pmq" id="pmq" placeholder="タイトル・投稿者・本文で検索" value="${esc(PM.q)}">
+  <p class="hint fbhint">通報が3件で公開サイトから自動で外れます（「問題なし」で戻ります）。投稿停止にした人は投稿・編集ができなくなります。</p>`;
+  h += `<div class="pmlist">${list.map(p => { const rs = rcOf(p.id), ban = BANNED.has(p.uid), rc = p.rc || 0;
+    let m = []; try { m = JSON.parse(p.m || "[]").filter(Boolean); } catch (e) { }
+    const st = p.hidden ? ["hide", "非表示"] : rc >= 3 ? ["out", `通報${rc}・外れ中`] : rc ? ["rep", `通報${rc}`] : ["ok", "公開中"];
+    let w = []; try { w = JSON.parse(p.w || "[]"); } catch (e) { }
+    return `<article class="pmc pm-${st[0]}"><header><span class="pmst">${st[1]}</span><span class="pmf">${esc(floorLabel(p.f))}</span><span style="flex:1"></span><span class="pmt">${esc(fmtTime(p.at))}</span></header>
+      <b class="pmti">${esc(p.title || "（題名なし）")}</b>
+      ${m.length ? `<div class="pmfaces">${m.slice(0, 6).map(r => R.IMG[r[0]] ? `<img src="${esc(R.IMG[r[0]])}" alt="" title="${esc(R.CHMAP[r[0]] ? R.CHMAP[r[0]].name : r[0])}">` : `<span class="pmnf"></span>`).join("")}</div>` : ""}
+      <p class="pmby"><span class="pmav">${esc(String(p.name || "?").slice(0, 1))}</span><b>${esc(p.name || "")}</b>${ban ? `<span class="pmban">投稿停止中</span>` : ""}<span style="flex:1"></span><span class="pmn">${ic("heart")}${p.likes || 0}</span><span class="pmn">${ic("eye")}${p.views || 0}</span></p>
+      ${rs.length ? `<div class="pmreps"><p class="pmrh">通報 ${rs.length}件</p>${rs.map(r => `<p><b>${esc(r.reason || "")}</b>${r.text ? `：${esc(r.text)}` : ""}<small>${esc(fmtTime(r.at))}</small></p>`).join("")}</div>` : ""}
+      ${p.body || w.filter(Boolean).length || p.v ? `<details class="pmmore"><summary>本文・WAVEメモ${p.v ? "・動画" : ""}を見る</summary>${p.body ? longText(p.body, "pb:" + p.id) : ""}${w.filter(Boolean).length ? longText(w.map((x, i) => x ? `WAVE${i + 1}：${x}` : "").filter(Boolean).join("\n"), "pw:" + p.id) : ""}${p.v ? `<p class="count">動画：<a href="${esc(p.v)}" target="_blank" rel="noopener nofollow">${esc(p.v.slice(0, 60))}</a></p>` : ""}</details>` : ""}
+      ${histHtml(p)}
+      ${p.hidden || rc ? `<div class="pmmain"><button class="btn small primary" data-pmok="${esc(p.id)}">問題なし（戻す）</button>${p.hidden ? "" : `<button class="btn small" data-pmhide="${esc(p.id)}">非表示</button>`}</div>` : ""}
+      <footer><a class="edlink2" href="${esc(R.SITE_URL + "?post=" + encodeURIComponent(p.id))}" target="_blank" rel="noopener">公開サイトで見る</a><button class="edlink2" data-pmhist="${esc(p.id)}">${PMH[p.id] ? "編集の記録を閉じる" : "編集の記録"}</button>${p.hidden || rc ? "" : `<button class="edlink2" data-pmhide="${esc(p.id)}">非表示</button>`}<span style="flex:1"></span><button class="edlink2 red" data-pmask="ban:${esc(p.uid)}:${esc(p.id)}">${ban ? "停止を解除" : "投稿停止"}</button><button class="edlink2 red" data-pmask="del:${esc(p.id)}">削除</button></footer></article>`; }).join("") || '<p class="count">該当する投稿はありません</p>'}</div>`;
+  if (PM.ask) { const [k, a, b] = PM.ask.split(":"), p = PSTS.find(x => x.id === (k === "del" ? a : b)), unban = k === "ban" && BANNED.has(a);
+    h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-pmno]').click()"><div class="tpncfb"><b>${k === "del" ? "この投稿を削除しますか？" : unban ? "投稿停止を解除しますか？" : "この人の投稿を停止しますか？"}</b><p class="count">${k === "del" ? `「${esc(p ? p.title : "")}」　元に戻せません。` : unban ? `${esc(p ? p.name : "")} がまた投稿できるようになります。` : `${esc(p ? p.name : "")} は新しい投稿・編集ができなくなります。今の投稿は残ります。`}</p><div class="tpncfr"><button class="btn" data-pmno="1">やめる</button><button class="btn ${unban ? "primary" : "danger"}" ${k === "del" ? `data-pmdel="${esc(a)}"` : `data-pmban="${esc(a)}"`}>${k === "del" ? "削除する" : unban ? "解除する" : "停止する"}</button></div></div></div>`; }
   AM.innerHTML = h;
   const qi = document.getElementById("pmq"); if (qi) R.liveInput(qi, () => { PM.q = qi.value; const ps = qi.selectionStart; renderPostsTab(); const n = document.getElementById("pmq"); n.focus(); n.setSelectionRange(ps, ps); });
 }
 async function pmAction(ds) {
   try {
     if (ds.pmv) { PM.v = ds.pmv; renderPostsTab(); return; }
+    if (ds.pmask) { PM.ask = ds.pmask; renderPostsTab(); return; }
+    if (ds.pmno) { PM.ask = null; renderPostsTab(); return; }
     if (ds.pmhist) { const id = ds.pmhist; if (PMH[id]) { delete PMH[id]; renderPostsTab(); return; } PMH[id] = "loading"; renderPostsTab();
       const q = await F.getDocs(F.query(F.collection(F.db, "posts", id, "hist"), F.orderBy("at", "desc"), F.limit(50)));
       PMH[id] = q.docs.map(d => { const x = d.data(); return Object.assign({}, x, { at: x.at && x.at.toMillis ? x.at.toMillis() : 0 }); }); renderPostsTab(); return; }
     if (ds.pmok) { await F.updateDoc(F.doc(F.db, "posts", ds.pmok), { hidden: false, rc: 0 }); const rs = REPS.filter(r => r.pid === ds.pmok); for (const r of rs) await F.deleteDoc(F.doc(F.db, "reports", r.id)); toast("表示に戻しました"); return; }
     if (ds.pmhide) { await F.updateDoc(F.doc(F.db, "posts", ds.pmhide), { hidden: true }); toast("非表示にしました"); return; }
-    if (ds.pmdel) { if (!confirm("この投稿を削除しますか？（元に戻せません）")) return; await F.deleteDoc(F.doc(F.db, "posts", ds.pmdel)); for (const r of REPS.filter(r => r.pid === ds.pmdel)) await F.deleteDoc(F.doc(F.db, "reports", r.id)); toast("削除しました"); return; }
-    if (ds.pmban) { if (BANNED.has(ds.pmban)) { await F.deleteDoc(F.doc(F.db, "banned", ds.pmban)); toast("投稿停止を解除しました"); } else { if (!confirm("この人の投稿を停止しますか？（今の投稿は残ります。必要なら非表示・削除してください）")) return; await F.setDoc(F.doc(F.db, "banned", ds.pmban), { at: now(), by: meId() }); toast("投稿停止にしました"); } return; }
+    if (ds.pmdel) { PM.ask = null; renderPostsTab(); await F.deleteDoc(F.doc(F.db, "posts", ds.pmdel)); for (const r of REPS.filter(r => r.pid === ds.pmdel)) await F.deleteDoc(F.doc(F.db, "reports", r.id)); toast("削除しました"); return; }
+    if (ds.pmban) { PM.ask = null; renderPostsTab(); if (BANNED.has(ds.pmban)) { await F.deleteDoc(F.doc(F.db, "banned", ds.pmban)); toast("投稿停止を解除しました"); } else { await F.setDoc(F.doc(F.db, "banned", ds.pmban), { at: now(), by: meId() }); toast("投稿停止にしました"); } return; }
   } catch (e) { toast(fbErr(e), 6000); }
 }
 /* ================= テスト（テスターモードのチェックリストと結果） ================= */
@@ -2916,24 +3172,33 @@ function renderStats(soft) {
 }
 
 /* ================= members ================= */
-const MB = { email: "", confirm: null, nameEdit: null };
+const MB = { email: "", confirm: null, nameEdit: null, inv: false };
+// メンバー（UI 見直し 2026-12）：頭文字の丸のカード。上にログインしたことのあるメンバー、オーナーには招待しているメールアドレス。招待・表示名は下から出る画面、外すは真ん中の確認
 function renderMembers(soft) {
-  if (soft && document.activeElement && (document.activeElement.id === "mbemail" || document.activeElement.id === "mbrename")) return;
+  if (soft && document.activeElement && (document.activeElement.id === "mbemail" || document.activeElement.id === "mbrename" || document.activeElement.id === "mbname")) return;
   const owner = S.role === "owner";
   const pres = Object.entries(EDITING).filter(([, e]) => now() - (e.at || 0) < STALE).map(([uid]) => uid);
-  const named = Object.entries(NAMES).sort((a, b) => (a[1].role === "owner" ? -1 : 0) - (b[1].role === "owner" ? -1 : 0) || (a[1].at || 0) - (b[1].at || 0));
-  let h = userBar() + `<div class="toolbar"><h2><small>MEMBERS</small>メンバー</h2></div>`;
+  const named = Object.entries(NAMES).sort((a, b) => (a[1].role === "owner" ? -1 : 0) - (b[1].role === "owner" ? -1 : 0) || (b[1].at || 0) - (a[1].at || 0));
+  const av = (n, o) => `<span class="mbav${o ? " ow" : ""}">${esc(String(n || "?").trim().slice(0, 1))}</span>`;
+  const role = o => `<span class="mbrole${o ? " ow" : ""}">${o ? "オーナー" : "編集者"}</span>`;
+  let h = userBar() + `<div class="edlhead"><h2><small>MEMBERS</small>メンバー</h2><span style="flex:1"></span>${owner ? `<button class="btn primary small" data-a="mbinv">＋ 招待する</button>` : ""}</div>`;
+  h += `<p class="mbsec">ログインしたことのあるメンバー <b>${named.length}</b></p><div class="mbcards">${named.map(([uid, m]) => { const o = m.role === "owner", ed = pres.includes(uid), ed2 = ed && EDITING[uid]; return `<div class="mbc">${av(m.name, o)}<div class="mbm"><p class="mbn"><b>${esc(m.name || "メンバー")}</b>${role(o)}</p><p class="mbs">${ed ? `<span class="mbon">● 編集中${ed2 && ed2.k && TLABEL[ed2.k] ? `（${esc(TLABEL[ed2.k])}）` : ""}</span>` : m.at ? "最終ログイン " + esc(fmtTime(m.at)) : ""}</p></div></div>`; }).join("") || '<p class="count">まだいません</p>'}</div>`;
   if (owner) {
     const list = ROLES.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-    h += `<section class="apanel"><h3 class="ph">招待しているメールアドレス（${list.length + 1}）</h3><p class="hint" style="margin:0 0 8px">メールアドレスはオーナーにしか表示されません。</p><div class="mblist"><div class="mbrow"><b>${esc(F.OWNER)}</b><span class="rolebadge">オーナー</span><span style="flex:1"></span></div>
-    ${list.map(m => `<div class="mbrow"><b>${esc(m.email)}</b>${MB.nameEdit === m.email ? `<input id="mbrename" maxlength="30" value="${esc(m.name || "")}" placeholder="表示名" style="max-width:160px"><button class="btn small primary" data-mbnamesave="${esc(m.email)}">保存</button>` : `<span class="count">${m.name ? esc(m.name) : "表示名なし"}</span><button class="btn small" data-mbname="${esc(m.email)}">表示名</button>`}<span class="rolebadge ed">編集者</span><span style="flex:1"></span><span class="count">${m.at ? esc(fmtTime(m.at)) + " 追加" : ""}</span>${MB.confirm === m.email ? `<span class="danger-q">外しますか？</span><button class="btn small danger" data-mbdelyes="${esc(m.email)}">外す</button><button class="btn small" data-mbdelno="1">やめる</button>` : `<button class="btn small" data-mbdel="${esc(m.email)}">外す</button>`}</div>`).join("")}</div>
-    <div class="addcol" style="margin-top:14px"><input id="mbemail" type="email" placeholder="招待する人の Gmail アドレス" value="${esc(MB.email)}"><input id="mbname" placeholder="表示名（任意）" style="max-width:180px"><button class="btn primary small" data-a="mbadd">メンバーに追加</button></div>
-    <p class="hint">招待された人は、そのメールアドレスの Google アカウントで <b>${esc(location.origin + location.pathname)}#admin</b> を開いて「Google でログイン」すると編集できます。</p></section>`;
-  }
-  h += `<section class="apanel"><h3 class="ph">ログインしたことのあるメンバー（${named.length}）</h3><div class="mblist">${named.map(([uid, m]) => `<div class="mbrow"><b>${esc(m.name || "メンバー")}</b><span class="rolebadge ${m.role === "owner" ? "" : "ed"}">${m.role === "owner" ? "オーナー" : "編集者"}</span>${pres.includes(uid) ? `<span class="pres">編集中</span>` : ""}<span style="flex:1"></span><span class="count">${m.at ? "最終ログイン " + esc(fmtTime(m.at)) : ""}</span></div>`).join("") || '<p class="count">まだいません</p>'}</div>
-  ${owner ? "" : `<p class="hint">メンバーの追加・削除はオーナーだけができます。メールアドレスはオーナーにだけ表示されます。</p>`}</section>`;
+    h += `<p class="mbsec">招待しているメールアドレス <b>${list.length + 1}</b><small>オーナーにだけ見えます</small></p><div class="mbcards">
+      <div class="mbc">${av("O", 1)}<div class="mbm"><p class="mbn"><b class="mbe">${esc(F.OWNER)}</b>${role(1)}</p></div></div>
+      ${list.map(m => `<div class="mbc">${av(m.name || m.email, 0)}<div class="mbm"><p class="mbn"><b>${m.name ? esc(m.name) : '<span class="mbno">表示名なし</span>'}</b>${role(0)}</p><p class="mbs mbe">${esc(m.email)}</p><p class="mbs">${m.at ? esc(fmtTime(m.at)) + " に招待" : ""}</p></div><div class="mbl"><button class="edlink2" data-mbname="${esc(m.email)}">表示名</button><button class="edlink2 red" data-mbdel="${esc(m.email)}">外す</button></div></div>`).join("")}</div>`;
+  } else h += `<p class="hint">メンバーの追加・削除はオーナーだけができます。メールアドレスはオーナーにだけ表示されます。</p>`;
+  if (owner && MB.inv) h += `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-mbx]').click()"><div class="tpnshb mbsh"><div class="tpnshh"><b>メンバーを招待する</b><button class="tpnx" data-mbx="1" aria-label="閉じる" type="button">✕</button></div>
+    <label class="mbf"><span>Gmail アドレス</span><input id="mbemail" type="email" autocomplete="off" placeholder="example@gmail.com" value="${esc(MB.email)}"></label><label class="mbf"><span>表示名（任意）</span><input id="mbname" maxlength="40" placeholder="例：しお"></label>
+    <p class="hint mbhow">招待された人は、そのアドレスの Google アカウントで <b>${esc(location.origin + location.pathname)}#admin</b> を開いて「Google でログイン」すると編集できます。</p><div class="foot"><span style="flex:1"></span><button class="btn primary" data-a="mbadd">招待する</button></div></div></div>`;
+  const ne = owner && MB.nameEdit && ROLES.find(r => r.email === MB.nameEdit);
+  if (ne) h += `<div class="tpnsh" onclick="if(event.target===this)this.querySelector('[data-mbx]').click()"><div class="tpnshb mbsh"><div class="tpnshh"><b>表示名</b><button class="tpnx" data-mbx="1" aria-label="閉じる" type="button">✕</button></div><p class="mbs mbe">${esc(ne.email)}</p>
+    <label class="mbf"><input id="mbrename" maxlength="30" value="${esc(ne.name || "")}" placeholder="表示名"></label><p class="hint mbhow">本人が自分で決めた名前があれば、そちらが優先されます。</p><div class="foot"><span style="flex:1"></span><button class="btn primary" data-mbnamesave="${esc(ne.email)}">保存</button></div></div></div>`;
+  if (owner && MB.confirm) h += `<div class="tpnsh tpncf" onclick="if(event.target===this)this.querySelector('[data-mbdelno]').click()"><div class="tpncfb"><b>メンバーから外しますか？</b><p class="count">${esc(MB.confirm)} は編集できなくなります。</p><div class="tpncfr"><button class="btn" data-mbdelno="1">やめる</button><button class="btn danger" data-mbdelyes="${esc(MB.confirm)}">外す</button></div></div></div>`;
   AM.innerHTML = h;
-  const mi = document.getElementById("mbemail"); if (mi) mi.addEventListener("input", () => { MB.email = mi.value; });
+  const mi = document.getElementById("mbemail"); if (mi) { mi.addEventListener("input", () => { MB.email = mi.value; }); if (!soft) mi.focus(); }
+  const rn = document.getElementById("mbrename"); if (rn && !soft) rn.focus();
 }
 /* ---- 古いデータに残っているメールアドレスを消す（オーナーのログイン時に1回） ---- */
 let SCRUBBED = false;
@@ -2972,13 +3237,13 @@ async function addMember() {
     const b = F.writeBatch(F.db);
     b.set(F.doc(F.db, "roles", e), { role: "editor", name, at: now(), by: "owner" });
     b.set(F.doc(F.db, "log", rid()), logDoc({ act: "members", label: `${e} をメンバーに追加` }));
-    await b.commit(); MB.email = ""; toast(`${e} を追加しました`);
+    await b.commit(); MB.email = ""; MB.inv = false; renderMembers(); toast(`${e} を招待しました`);
   } catch (err) { toast(fbErr(err)); }
 }
 async function setRoleName(e) {
   const el = document.getElementById("mbrename"); const v = (el ? el.value : "").trim().slice(0, 30);
   if (v.includes("@")) return toast("メールアドレスは表示名にできません");
-  try { await F.updateDoc(F.doc(F.db, "roles", e), { name: v }); MB.nameEdit = null; toast("表示名を保存しました（本人が自分で決めた名前があれば、そちらが優先されます）", 5000); }
+  try { await F.updateDoc(F.doc(F.db, "roles", e), { name: v }); MB.nameEdit = null; renderMembers(); toast("表示名を保存しました（本人が自分で決めた名前があれば、そちらが優先されます）", 5000); }
   catch (err) { toast(fbErr(err)); }
 }
 async function delMember(e) {
@@ -2986,14 +3251,14 @@ async function delMember(e) {
     const b = F.writeBatch(F.db);
     b.delete(F.doc(F.db, "roles", e));
     b.set(F.doc(F.db, "log", rid()), logDoc({ act: "members", label: `${e} をメンバーから外す` }));
-    await b.commit(); MB.confirm = null; toast(`${e} を外しました`);
+    await b.commit(); MB.confirm = null; renderMembers(); toast(`${e} を外しました`);
   } catch (err) { toast(fbErr(err)); }
 }
 
 /* ================= events ================= */
 AM.addEventListener("click", e => onAdminClick(e));
 function onAdminClick(e) {
-  const t = e.target.closest("[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-mbdel],[data-mbname],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
+  const t = e.target.closest("[data-tpins],[data-tpinsx],[data-tppv],[data-tpembt],[data-tpembx],[data-tpembv],[data-tpf],[data-tpnew],[data-tpopen],[data-tpback],[data-tptool],[data-tpsave],[data-tpdel],[data-tpdelno],[data-tpdelyes],[data-imslot],[data-osv],[data-osdays],[data-pkopen],[data-scrm],[data-bossclr],[data-tdopen],[data-tdedit],[data-tdcancel],[data-tdsave],[data-tdgo],[data-tdadd],[data-tddel],[data-synadd],[data-synrm],[data-gd],[data-gdk],[data-gdmv],[data-gdopen],[data-gddel],[data-gddelno],[data-gddelyes],[data-teamedit],[data-teamfloor],[data-tmclear],[data-a],[data-edk],[data-edrow],[data-ed],[data-iok],[data-io],[data-imk],[data-im],[data-crop],[data-lgk],[data-lgopen],[data-lgrevert],[data-pmv],[data-pmask],[data-pmno],[data-pmhist],[data-pmok],[data-pmhide],[data-pmdel],[data-pmban],[data-tsv],[data-tsk],[data-tsdel],[data-tsdelyes],[data-tsdelno],[data-tse],[data-fbst],[data-fbdel],[data-fbdelyes],[data-fbdelno],[data-fbnote],[data-fbnotex],[data-fbnotesave],[data-mbdel],[data-mbname],[data-mbx],[data-mbnamesave],[data-mbdelyes],[data-mbdelno],[data-nw],[data-nwedit],[data-nwdel],[data-nwdelyes],[data-adrow],[data-cprm],[data-cpadd],[data-dladd],[data-dlrm],[data-tierctx],[data-optadd],[data-optrm],[data-optmv]");
   if (!t) return; const ds = t.dataset;
   if (ds.a === "login") { login(); return; }
   if (ds.a === "logout") { clearPresence(); F.signOut(F.auth); return; }
@@ -3006,7 +3271,7 @@ function onAdminClick(e) {
     const gn = document.getElementById("ghnew"); if (gn) gn.innerHTML = ghNewHtml(k); return; }
   if (ds.a === "ghimportnew") { ghImport(true); return; }
   if (ds.tdopen || ds.tdgo) { todoAction(ds); return; }
-  if (ds.pmv || ds.pmhist || ds.pmok || ds.pmhide || ds.pmdel || ds.pmban) { pmAction(ds); return; }
+  if (ds.pmv || ds.pmask || ds.pmno || ds.pmhist || ds.pmok || ds.pmhide || ds.pmdel || ds.pmban) { pmAction(ds); return; }
   if (ds.osv) { OS.v = ds.osv; renderOwnStat(); return; }
   if (ds.osdays) { OS.days = +ds.osdays; loadOwnStat(); return; }
   if (ds.a === "osreload") { loadOwnStat(); return; }
@@ -3015,8 +3280,8 @@ function onAdminClick(e) {
   if (ds.a === "reid") { reIdChar(ds.reid); return; }
   if (ds.a === "fbcsv") { fbCsv(); return; }
   if (ds.tsv || ds.tsk || ds.tsdel || ds.tsdelyes || ds.tsdelno || ds.tse) { tsAction(ds, t); return; }
-  if (ds.tpembt || ds.tpembx || ds.tpembv !== undefined || ds.tpf || ds.tpnew || ds.tpopen || ds.tpback || ds.tptool || ds.tpsave || ds.tpdel || ds.tpdelno || ds.tpdelyes) { tipsAction(ds); return; }
-  if (ds.gd || ds.gdk || ds.gdmv || ds.gddel !== undefined || ds.gddelno || ds.gddelyes !== undefined) { gdAction(ds); return; }
+  if (ds.tpins || ds.tpinsx || ds.tppv !== undefined || ds.tpembt || ds.tpembx || ds.tpembv !== undefined || ds.tpf || ds.tpnew || ds.tpopen || ds.tpback || ds.tptool || ds.tpsave || ds.tpdel || ds.tpdelno || ds.tpdelyes) { tipsAction(ds); return; }
+  if (ds.gd || ds.gdk || ds.gdmv || ds.gdopen !== undefined || ds.gddel !== undefined || ds.gddelno || ds.gddelyes !== undefined) { gdAction(ds); return; }
   if (ds.adrow) { openEditor(ED.k, ds.adrow); return; }
   if (ds.teamedit || ds.teamfloor || ds.a === "teamadd") {
     if (ED.dirty && !ED.isNew) { toast("先にこの画面の変更を保存するか、取り消してください", 4000); return; }
@@ -3059,9 +3324,11 @@ function onAdminClick(e) {
   if (ds.a === "goio") { S.tab = "io"; renderAll(); return; }
   if (ds.a === "statsreload") { loadStats(true); return; }
   if (ds.a === "mbadd") { addMember(); return; }
+  if (ds.a === "mbinv") { MB.inv = true; renderMembers(); return; }
+  if (ds.mbx) { MB.inv = false; MB.nameEdit = null; renderMembers(); return; }
   if (ds.a === "nameedit") { S.nameEdit = !S.nameEdit; renderAll(); return; }
   if (ds.a === "namesave") { saveName(); return; }
-  if (ds.mbname) { MB.nameEdit = MB.nameEdit === ds.mbname ? null : ds.mbname; renderMembers(); return; }
+  if (ds.mbname) { MB.nameEdit = ds.mbname; renderMembers(); return; }
   if (ds.mbnamesave) { setRoleName(ds.mbnamesave); return; }
   if (ds.a === "ghsave") { saveGhToken().then(() => { IM.ghedit = false; renderImg(); }); return; }
   if (ds.a === "cropbake") { const l = cropUnbaked(); t.disabled = true; bakeCrops(l, t).then(n => { toast(`${n}件のサムネイル画像を GitHub に保存しました（公開サイトには1〜2分で反映）`, 5000); renderImg(); }).catch(e => { toast(e && e.status ? ghErr(e) : "保存できませんでした：" + (e && e.message || ""), 6000); t.disabled = false; }); return; }
@@ -3090,14 +3357,17 @@ function onAdminClick(e) {
   if (ds.fbdelno) { FB.confirm = null; renderFb(); return; }
   if (ds.fbdelyes) { F.deleteDoc(F.doc(F.db, "feedback", ds.fbdelyes)).then(() => toast("削除しました"), er => toast(fbErr(er))); FB.confirm = null; return; }
   if (ds.fbnote) { fbNote(ds.fbnote); return; }
+  if (ds.fbnotex) { FB.note = null; renderFb(); return; }
+  if (ds.fbnotesave) { fbNoteSave(ds.fbnotesave); return; }
   if (ds.mbdel) { MB.confirm = ds.mbdel; renderMembers(false); return; }
   if (ds.mbdelno) { MB.confirm = null; renderMembers(false); return; }
   if (ds.mbdelyes) { delMember(ds.mbdelyes); return; }
-  if (ds.nw === "new") { NW.edit = newsBlank(); renderNews(); window.scrollTo(0, 0); return; }
-  if (ds.nw === "cancel") { NW.edit = null; renderNews(); return; }
+  if (ds.nw === "new") { NW.edit = newsBlank(); NW.pv = false; NW.confirm = null; NW.jump = true; renderNews(); return; }
+  if (ds.nw === "pv") { NW.pv = !NW.pv; NW.jump = true; renderNews(); return; }
+  if (ds.nw === "cancel") { NW.edit = null; NW.confirm = null; renderNews(); window.scrollTo(0, 0); return; }
   if (ds.nw === "save") { saveNews(); return; }
   if (ds.nw === "delno") { NW.confirm = null; renderNews(); return; }
-  if (ds.nwedit) { const n = NEWSLIST.find(x => x.id === ds.nwedit); if (n) { NW.edit = Object.assign(newsBlank(), n, { renew: false }); renderNews(); window.scrollTo(0, 0); } return; }
+  if (ds.nwedit) { const n = NEWSLIST.find(x => x.id === ds.nwedit); if (n) { NW.edit = Object.assign(newsBlank(), n, { renew: false }); NW.pv = false; NW.confirm = null; NW.jump = true; renderNews(); } return; }
   if (ds.nwdel) { NW.confirm = ds.nwdel; renderNews(); return; }
   if (ds.nwdelyes) { delNews(ds.nwdelyes); return; }
 }
@@ -3109,7 +3379,67 @@ function injectStyle() {
   const s = document.createElement("style"); s.id = "adminCss";
   s.textContent = `
 .ghpubwrap{margin-bottom:6px;font-size:12.5px}.ghpub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 10px;border-radius:3px;background:var(--soft)}.ghpub.ok{color:#1a7f4b}.ghpub.mid{color:#a46800;background:#fff4dc}.ghpub.warn{color:#c0392b;background:#fdecea}.ghpub .btn{padding:2px 8px;font-size:12px}
-.whoami{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13.5px;flex-wrap:wrap}
+#adminTabs .atmore{display:none}
+/* スマホ：公開サイトと同じヘッダー（上に固定。一番上は大きく、下へ進むと細く）＋その下に管理画面のタブの帯 */
+@media (max-width:1199px),(pointer:coarse){
+  body[data-tab="admin"]{--hh:52px;padding-top:96px}
+  body[data-tab="admin"]:not(.scrolled){--hh:110px;padding-top:154px}
+  body[data-tab="admin"] header.top{position:fixed;left:0;right:0;top:0;z-index:60;height:var(--hh);transition:height .2s}
+  body[data-tab="admin"] header.top .hero{min-height:0!important;height:100%}
+  body[data-tab="admin"] .brand{padding:9px 10px 0!important;flex-wrap:nowrap;align-items:flex-start}
+  body[data-tab="admin"] .brand .kicker,body[data-tab="admin"].scrolled .brand .sub{display:none}
+  body[data-tab="admin"] .brand h1{font-size:26px;margin:2px 0 0;white-space:nowrap}
+  body[data-tab="admin"] #adminTabs{position:fixed!important;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0 6px;height:44px;align-items:stretch;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.25);transition:top .2s}
+  body[data-tab="admin"] #adminTabs>button{background:none;border:0;color:#cfe0ff;font-weight:800;font-size:13.5px;box-shadow:none;transform:none;clip-path:none;position:relative}
+  body[data-tab="admin"] #adminTabs>button[aria-selected="true"]{color:#fff;background:none}
+  body[data-tab="admin"] #adminTabs>button[aria-selected="true"]::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:3px;background:#4fc3ff;box-shadow:0 0 8px #4fc3ff}
+  body[data-tab="admin"] #admtier .fjump{display:none}
+  body[data-tab="admin"] #adminTabs>button{align-items:center;justify-content:center}
+  body[data-tab="admin"] .brand .acts{margin-left:auto;display:flex;gap:4px;flex-wrap:nowrap}
+  body[data-tab="admin"] .brand .acts .btn{font-size:11.5px;padding:6px 8px!important;white-space:nowrap;min-height:0;height:32px}
+  body[data-tab="admin"] .brand h1{font-size:24px}
+}
+@media (max-width:720px){#adminTabs .atsub{display:none}#adminTabs .atmore{display:inline-flex}#adminTabs{overflow:visible!important;flex-wrap:nowrap}#adminTabs>button{flex:1 1 0;min-width:0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;justify-content:center}#adminTabs .atmore{flex:1.3 1 0}}
+#dlgAtMenu{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:85vh;border:0;padding:0 16px 22px;background:#f4f8ff;box-shadow:0 -10px 30px rgba(10,30,70,.3);animation:atup .2s ease-out}
+#dlgAtMenu::backdrop{background:rgba(8,20,50,.45)}@keyframes atup{from{transform:translateY(40px);opacity:.4}}
+.atmhead{display:flex;align-items:center;justify-content:space-between;margin:0 -16px 6px;padding:12px 16px;background:#14294f;color:#fff}.atmhead b{font-size:15px}.atmhead .dlgx{position:static;background:none;color:#fff;border:0;font-size:18px}
+.atmg{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
+.atmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.atmgrid button{position:relative;background:#fff;border:1px solid var(--line);padding:12px 4px;font:inherit;font-size:13px;font-weight:700;color:#14294f;cursor:pointer}
+.atmgrid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.atmgrid .nbadge{position:absolute;top:3px;right:4px}
+/* Tier表タブ：公開サイトの階層ページの部品のうち、並べるのに要らないもの（大きな絵・ページ内タブ・情報・編成例）を出さない */
+#admtier .fjump,#admtier .fcbody{display:none}
+#admtier .tcrit{margin:10px 0 8px;background:#fff;box-shadow:var(--shadow);border:0}#admtier .tcrit>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:800;color:#14294f;cursor:pointer}#admtier .tcrit>summary::-webkit-details-marker{display:none}#admtier .tcrit>summary::before{content:"";width:4px;height:16px;background:var(--accent)}#admtier .tcrit>summary::after{content:"開く ▾";margin-left:auto;font-size:12px;color:var(--accent-ink)}#admtier .tcrit[open]>summary::after{content:"閉じる ▴"}
+.oshow{margin:-4px 0 12px}.oshow>summary{cursor:pointer;font-size:13px;color:#14294f;font-weight:700}.oshow .hint{margin:6px 0 0}
+.osum{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin-bottom:10px}.osum>div{padding:8px 10px!important;min-height:0!important}.osum small{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.osum b{font-size:18px!important;display:block;line-height:1.2}.osum b small{display:inline}@media (max-width:720px){.osum>div:last-child b{font-size:13px!important}}
+.osr{cursor:default}.osr .rkth img,.osr .rkth .noimg{width:40px;height:40px;object-fit:cover;display:block}.osr .rknm small{white-space:normal}
+.ahcard{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px;margin:0 0 12px}.ahcard>h3{margin:0 0 8px;font-size:15px}
+.ahpub{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}.ahpub button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;background:#fff;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.ahpub button b{flex:1;white-space:nowrap}.ahpub button .mb{flex-basis:100%;text-align:center}.ahpub button span:not(.mb){color:var(--muted);font-size:12px}
+.ahwho{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ahwho img{width:40px;height:40px;border-radius:50%}
+.ahpubd>summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}.ahpubd>summary::-webkit-details-marker{display:none}.ahpubd>summary>b{font-size:15px}.ahgh .ghpub{margin:0}.ahopen{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-ink)}.ahpubd[open] .ahopen{opacity:.6}
+.ahquick{background:var(--panel);box-shadow:var(--shadow);padding:12px 14px}
+.ahsearch input{width:100%;box-sizing:border-box;font-size:15px;padding:10px 12px;border:1px solid var(--line)}
+.ahrl{display:flex;flex-direction:column;margin-top:6px;border:1px solid var(--line);background:#fff}.ahrl button{display:flex;align-items:center;gap:10px;padding:6px 10px;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer}.ahrl button:first-child{border-top:0}.ahrl b{flex:1;min-width:0;font-size:14px}.ahrl b small{color:var(--muted);font-weight:600}
+.ahrth{flex:none;width:32px;height:32px;display:grid;place-items:center;overflow:hidden}.ahrth img{width:32px;height:32px;object-fit:cover}.ahrth .flnum,.ahbf .flnum{font-weight:900;color:#14294f}.ahrk{font-size:11px;font-weight:800;color:#fff;background:#14294f;padding:2px 6px}
+.ahsub{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--accent-ink)}
+.ahbab{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}.ahbc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:6px 8px}.ahbf{flex:none;width:46px;height:46px;display:grid;place-items:center;background:#e8f0fb;overflow:hidden}.ahbf img{width:46px;height:46px;object-fit:cover}
+.ahbc .ahmt small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahbc .ahmt b{font-size:15px;color:#14294f}.ahbb{display:flex;gap:4px;flex:none}.ahbnew{justify-content:center;background:none;border-style:dashed}
+.ahtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.aht{display:flex;background:#fff;border:1px solid var(--line)}.aht>button:first-child{flex:1;min-width:0}.ahadd{flex:none;width:38px;border:0;border-left:1px solid var(--line);background:#eaf3ff;color:var(--accent-ink);font:inherit;font-size:18px;font-weight:900;cursor:pointer}.ahtbl .aht>button:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:0;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer}.ahtbl b{color:#14294f;white-space:nowrap}.ahtbl span{font-size:11px;color:var(--muted)}
+.ahgrp{margin:0 0 14px}.ahgrp>h3{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px;color:#14294f}.ahgrp>h3 small{font-size:12px;font-weight:600;color:#14294f;opacity:.75}
+.ahms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));background:#14294f;box-shadow:var(--shadow)}
+.ahm{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);color:#fff;text-align:left;font:inherit;cursor:pointer;position:relative}.ahm:hover{background:rgba(255,255,255,.06)}
+.ahmi{flex:none;width:38px;height:38px;display:grid;place-items:center;background:linear-gradient(135deg,#1e7bff,#29b6ff);color:#fff}.ahmi .ico{width:20px;height:20px}
+.ahwho .ahmi{border-radius:50%}
+.ahmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ahmt b{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}.ahm .ahmt small{font-size:11.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahme .ahmt small{color:var(--muted)}
+.ahmgo{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:#14294f;display:grid;place-items:center;font-weight:900;font-size:15px}
+.ahm .nbadge{position:static}.ahcnt{font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
+.ahcard .atmgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.edmore{position:relative;display:inline-block}.edmore>summary{list-style:none;cursor:pointer}.edmore>summary::-webkit-details-marker{display:none}.edmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:max-content}.edmenu .btn{justify-content:flex-start;white-space:nowrap}
+.admtop{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}.admtop .ghpubwrap{flex:1;min-width:0;margin:0}
+.whoami{margin:0 0 0 auto;font-size:13px;position:relative}.whoami>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;background:var(--panel);box-shadow:var(--shadow);padding:5px 10px}.whoami>summary::-webkit-details-marker{display:none}.whoami>summary::after{content:"▾";color:var(--muted);font-size:11px}
+.whoami>summary img{width:22px;height:22px;border-radius:50%}.whoami .rolebadge{font-size:11px}
+.whomenu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;box-shadow:0 8px 24px rgba(20,41,79,.18);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:200px}.whomenu small{color:var(--muted);word-break:break-all}
+.pubbox{padding:8px 12px!important}.pubbox>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;list-style:none}.pubbox>summary::-webkit-details-marker{display:none}.pubbox>summary .count{margin-left:auto}.pubbox>summary .count::after{content:" ▾"}.pubbox[open]>summary{margin-bottom:8px}
+@media (max-width:720px){.edseg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.edseg::-webkit-scrollbar{display:none}.edseg>*{flex:none}.edseg .segsep{white-space:nowrap;writing-mode:horizontal-tb}}
 .whoami img{width:28px;height:28px;border-radius:50%}
 .whoami small{color:var(--muted)}
 .rolebadge{font-size:11.5px;font-weight:700;padding:1px 9px;background:linear-gradient(100deg,#0d3b8c,var(--accent));color:#fff;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
@@ -3179,12 +3509,19 @@ function injectStyle() {
 .steps{margin:4px 0 8px;padding-left:1.4em;font-size:13.5px;line-height:1.8}
 #dlgEdit{width:min(1080px,calc(100% - 24px))}
 #dlgEdit .dlg{padding:18px 22px 0}
-.edhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.edhead h2{margin:0}
-.edimgs{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:12px 14px;background:var(--field);margin:8px 0 14px;border:1px solid var(--line)}
+.edhead{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:0 40px 10px 0}
+.edhead h2{margin:0;font-size:20px;line-height:1.3}.edkind{flex-basis:100%;font-size:11.5px;font-weight:800;color:var(--accent-ink);letter-spacing:.05em}
+.edsub{font-size:14px;font-weight:700;color:var(--sub)}.edupd{flex-basis:100%;font-size:11.5px;color:var(--muted)}
+#dlgEdit .formfoot{position:sticky;bottom:0;background:#fff;box-shadow:0 -6px 14px rgba(20,41,79,.10);margin:16px -18px -14px;padding:10px 18px 12px;border-top:1px solid var(--line);flex-wrap:nowrap;z-index:5}
+#dlgEdit .formfoot .btn.primary{min-width:150px;justify-content:center}
+.edlink{background:none;border:0;padding:4px 2px;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent-ink);text-decoration:underline;cursor:pointer;white-space:nowrap}.edlink.danger{color:#c62828}
+#dlgEdit .addcol:has(.refname){flex-wrap:wrap;align-items:center;gap:6px 10px}#dlgEdit .addcol .refname{flex:1 1 calc(100% - 90px);min-width:0;white-space:normal}
+#dlgEdit .addcol:has(.refname) .btn{flex:none;width:auto;writing-mode:horizontal-tb}
+.edimgs{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--field);margin:8px 0 14px;border:1px solid var(--line)}
 .edth,.edfull{display:flex;flex-direction:column;gap:3px}
-.edth img,.edth .noimg{width:104px;height:104px;object-fit:cover;display:block;background:var(--soft)}
-.edfull img{height:150px;max-width:280px;object-fit:contain;display:block;background:var(--soft)}
+.edth img,.edth .noimg{width:76px;height:76px;object-fit:cover;display:block;background:var(--soft)}
+.edfull img{height:76px;max-width:200px;width:auto!important;object-fit:contain;display:block;background:var(--soft)}
+#dlgEdit .edimgbtns{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#dlgEdit .edimgbtns .hint{flex-basis:100%;font-size:11.5px}
 .edth small,.edfull small{font-size:11px;color:var(--muted)}
 .edprog{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;min-width:240px;padding:10px 12px;border:1px solid var(--accent);background:rgba(26,134,255,.08)}
 .edprog .spin{width:18px;height:18px;border:3px solid rgba(26,134,255,.25);border-top-color:var(--accent);border-radius:50%;animation:edspin .8s linear infinite}
@@ -3323,6 +3660,304 @@ function injectStyle() {
 .ptags{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:12.5px}
 .ptags span{display:inline-flex;align-items:center;gap:3px}
 .ptags .miss{color:var(--bad)}
+/* データ編集の一覧（UI 見直し 2026-12）：表の名前と「＋ 追加」を1行に。一覧の中の題名は出さない。説明は紺 */
+.edlhead{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:nowrap}
+.edlhead h2{margin:0;font-weight:900;font-size:24px;line-height:1.1;display:inline-flex;flex-direction:column;transform:skewX(-8deg);color:var(--ink);white-space:nowrap}
+.edlhead h2 small{font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.3em;color:var(--accent)}
+.edlhead #edtools{min-width:0}
+.edlhead .edadd{padding:8px 16px;font-size:14px;white-space:nowrap}
+.edlhead .edmore>summary{padding:8px 12px;font-size:13px}
+#admlist>.toolbar>h2,#admlist .toolbar:first-child>h2{display:none}
+#admlist>.toolbar{margin-top:0}
+#admlist>.toolbar>.count{color:#14294f;font-weight:700}
+.ptags .ico,.ptags svg{width:14px;height:14px}
+#admlist>.toolbar .search{flex:1;min-width:0}
+#admlist>p.hint{color:#14294f;font-size:12.5px;line-height:1.5;margin:-4px 0 10px!important}
+.edseg .segsep{background:#14294f;color:#fff;border:0;padding:3px 8px;margin:0 2px 0 8px;letter-spacing:.05em;align-self:center}
+@media (max-width:720px){
+  .evgrid{grid-template-columns:1fr;gap:8px}
+  .evcard{display:grid;grid-template-columns:120px 1fr;align-items:stretch}
+  .evcard .evimg{aspect-ratio:auto;height:100%;min-height:78px}
+  .evcard .evinfo{padding:8px 10px;gap:2px;min-width:0}
+  .evcard .evinfo b{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .evcard .evchars img{width:26px;height:26px}
+  .evcard .evnoimg{font-size:11px;padding:4px;text-align:center}
+  .pgrid{gap:8px}
+  .pcard{padding:8px;gap:10px}
+  .pinfo b{font-size:15px}
+}
+/* 編集画面のスマホ（UI 見直し 2026-12）：横いっぱい・余白を詰める・短い欄は2列・自動の値は小さく */
+@media (max-width:720px){
+  #dlgEdit{width:calc(100% - 10px)!important;max-width:none}
+  #dlgEdit .dlg{padding:14px 12px 0}
+  #dlgEdit .formfoot{margin:12px -12px -14px;padding:10px 12px 12px}
+  #dlgEdit .edhead{margin:0 44px 8px 0}
+  #dlgEdit .fgroup{padding:0 10px 12px;margin:0 0 10px}
+  #dlgEdit .fgh{margin:0 -10px 8px!important}
+  #dlgEdit .fgnote{font-size:12px;line-height:1.5;margin:0 0 8px}
+  #dlgEdit .fields2,#dlgEdit .fields2.numgrid{grid-template-columns:1fr 1fr;gap:6px 10px}
+  #dlgEdit .fields2>.field{min-width:0}
+  #dlgEdit .fields2>.field.long,#dlgEdit .fields2>.field:has(textarea),#dlgEdit .fields2>.field:has(.refname),#dlgEdit .fields2>.field:has(.tagcats),#dlgEdit .fields2>.field:has([data-reid]){grid-column:1/-1}
+  #dlgEdit .field label{font-size:12px;margin:4px 0 3px!important}
+  #dlgEdit .field input,#dlgEdit .field select{font-size:14px;padding:6px 8px;min-height:36px}
+  #dlgEdit .field.idf small,#dlgEdit .field.masterf small{font-size:10.5px;line-height:1.35}
+  #dlgEdit .field.idf input,#dlgEdit .field.masterf .mval{min-height:32px;padding:5px 8px;font-size:13px}
+  #dlgEdit .edimgs{padding:8px 10px;gap:8px 10px;margin:6px 0 10px}
+  #dlgEdit .edth img,#dlgEdit .edth .noimg{width:64px!important;height:64px!important}
+  #dlgEdit .edfull img{height:64px!important;max-width:150px}
+  #dlgEdit .edimgbtns{gap:6px;justify-content:flex-start;flex-direction:row!important;max-width:none;align-items:center}
+  #dlgEdit .edimgbtns>.btn,#dlgEdit .edimgbtns>label.btn{width:auto;flex:none;margin:0}
+  #dlgEdit .edimgbtns .btn{padding:6px 10px!important;font-size:12.5px!important;width:auto!important;min-height:0}
+}
+/* ご意見・Tips（UI 見直し 2026-12）：題名とボタンを1行、絞り込みは等分のボタン、説明は1行、削除・メモは小さい文字、Tips の保存は下に固定 */
+.fbhint{color:#14294f!important;font-size:12.5px;margin:0 0 10px!important}
+.edlink2{white-space:nowrap;background:none;border:0;padding:4px 2px;font-size:13px;font-weight:700;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
+.edlink2.red{color:var(--bad)}
+.fbmeta{font-size:11.5px}
+.fbcard footer select{font-size:13px;padding:5px 8px}
+.tpntop{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.tpnback{background:#fff;border:0;padding:6px 12px;font-weight:800;font-size:14px;color:#14294f;cursor:pointer;box-shadow:0 2px 8px rgba(20,41,79,.12)}
+.tpnst{position:relative;display:inline-flex}.tpnst select{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:5px 24px 5px 11px;font-size:13px;font-weight:800;color:#fff;background:#6b7a90 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;cursor:pointer}
+.tpnst.st-edit select{background-color:#2f7de1}.tpnst.st-review select{background-color:#e08a00}.tpnst.st-pub select{background-color:#1f9d55}
+.tpnst select option{color:#14294f;background:#fff}
+.tpnmode{margin:0;padding:6px 12px;font-size:13px;min-width:92px;justify-content:center}
+.tpnwrap{padding-bottom:58px}.tpnwrap.tpnwide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tpnote{background:#fff;padding:12px 14px 10px;box-shadow:0 4px 18px rgba(20,41,79,.10);display:flex;flex-direction:column;gap:6px}
+.tpnwide .tpnote{padding:24px 32px 16px}
+.tpnote textarea,.tpnote input{border:0;outline:0;background:transparent;color:#14294f;font-family:inherit;width:100%;resize:none;padding:0;box-shadow:none}
+.tpnote .tpnt{font-size:20px;font-weight:900;line-height:1.4;overflow:hidden}
+.tpnote .tpntags{font-size:13px;color:var(--accent-ink);font-weight:700;padding:0 0 6px;border-bottom:1px solid #e6edf6}
+.tpnote .tpnb{font-size:16px;line-height:1.8;min-height:30vh;overflow:hidden;padding-top:6px}
+.tpnote ::placeholder{color:#a9b4c4;font-weight:inherit}
+.tpnmeta{display:flex;flex-direction:column;gap:6px;border-top:1px solid #e6edf6;padding-top:10px;margin-top:auto;font-size:11.5px}
+.tpnlinks{display:flex;gap:16px}.tpnlinks .edlink2{font-size:12.5px;padding:2px 0}
+.tpnprev .tipbody{box-shadow:none;padding:0;background:none}
+.tpnpt{font-size:24px;font-weight:900;line-height:1.45;margin:0;color:#14294f}.tpnptags{margin:2px 0 12px;font-size:13px;color:var(--accent-ink);font-weight:700}
+.tpnside{position:sticky;top:70px;max-height:calc(100vh - 160px);overflow:auto}.tpnsideh{font-size:12px;font-weight:800;color:#14294f;margin:0 0 6px;letter-spacing:.1em}
+.tpnside .tpnote{min-height:0;box-shadow:none;border:1px dashed #b9c8dc}
+.tpnbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:0;background:#fff;padding:3px 8px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(20,41,79,.14)}
+.tpnbar .btn.primary{min-width:84px;justify-content:center;padding-top:7px;padding-bottom:7px}
+.tpnb1{display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:#14294f;padding:3px 6px;cursor:pointer;min-width:46px}
+.tpnb1 .ico{width:19px;height:19px}.tpnb1 small{font-size:10.5px;font-weight:700}
+.tpnb1.tpnplus{color:#fff;background:#14294f;border-radius:6px;margin-right:4px}
+.tpnsh{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center}
+.tpnshb{background:#fff;width:100%;max-width:640px;max-height:78vh;overflow:auto;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:tpnup .18s ease-out}
+@keyframes tpnup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.tpnshh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:15px;color:#14294f}
+.tpnx{background:none;border:0;font-size:18px;color:#14294f;cursor:pointer;padding:2px 6px}
+.tpngrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tpngrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:#f2f6fb;border:0;padding:12px 4px;color:#14294f;font-size:12px;font-weight:700;cursor:pointer}
+.tpngrid .ico{width:26px;height:26px}
+.tpnshemb .tpemb{border:0;background:none;padding:0}
+.tpncf{align-items:center}.tpncfb{background:#fff;padding:18px;width:min(340px,92vw);display:flex;flex-direction:column;gap:8px;color:#14294f}.tpncfr{display:flex;gap:8px;justify-content:space-between;margin-top:6px}.tpncfr .btn{flex:1;justify-content:center}
+@media (max-width:720px){
+  .seg.fbseg,.seg.tpseg{display:grid!important;gap:6px;margin-bottom:10px}
+  .seg.fbseg{grid-template-columns:repeat(3,1fr)}
+  .seg.tpseg{grid-template-columns:repeat(5,1fr)}
+  .seg.fbseg>button,.seg.tpseg>button{margin:0;padding:7px 2px;font-size:12px;white-space:nowrap;text-align:center;justify-content:center}
+  .seg.tpseg>button{font-size:11px}
+  .fblist{gap:8px}
+  .fbcard{padding:10px 12px;gap:5px}
+  .tplist{gap:6px!important}
+  .tprow{padding:9px 10px!important;row-gap:4px!important}
+  .tprow .tpw{grid-column:2}
+  .tprow .tpw small{font-size:11px}
+}
+/* 入力状況（UI 見直し 2026-12）：上にグループごとの％（押すとそこへ）、項目は1行（名前・右に％と件数・下に細い棒）、バベルの階層は表をやめてカード（まだの項目を赤い札で） */
+.tdsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.tdst{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:#fff;border:0;padding:8px 10px;box-shadow:0 2px 8px rgba(20,41,79,.10);cursor:pointer;color:#14294f;text-align:left}
+.tdst small{font-size:11.5px;font-weight:700;color:#5b6b82}.tdst b{font-family:var(--display);font-size:20px;line-height:1.1}.tdst .tdbar{width:100%;height:5px}
+.tdst.done b{color:var(--good)}
+.tdgh{scroll-margin-top:120px}
+.tdsubh{font-size:12.5px;color:#14294f;margin:4px 0 6px;font-weight:700}
+.tdlist{gap:5px}
+.tdrow{padding:9px 12px}
+.tdrow .tdhead,.bmx summary{display:grid!important;grid-template-columns:20px minmax(0,1fr) auto!important;gap:4px 10px!important;align-items:center;padding:0}
+.bmx summary{grid-template-columns:minmax(0,1fr) auto!important}
+.tdrow .tdhead .tdbar,.bmx summary .tdbar{grid-column:2/-1!important;height:5px}
+.bmx summary .tdbar{grid-column:1/-1!important}
+.tdchk{width:18px;height:18px;border-radius:50%;font-size:11px}
+.tdt b{font-size:14px;line-height:1.35}
+.tdnum{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.tdnum b{font-family:var(--display);font-size:16px;color:#14294f}.tdnum small{font-size:11.5px;color:var(--muted)}
+.tdrow.done .tdnum b{color:var(--good)}
+.tdnote{margin:6px 0 0 30px;font-size:12px;color:var(--muted)}
+.bmx{padding:9px 12px}
+.bmxl{display:grid;gap:4px;margin:10px 0 2px}
+.bmxf{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:8px;align-items:center;background:#f4f7fb;border:0;padding:7px 10px;text-align:left;cursor:pointer;color:#14294f}
+.bmxf b{font-size:13px}.bmxf small{font-weight:700;font-size:12px;color:#c08000}
+.bmxf.full{opacity:.65}.bmxf.full small{color:var(--good)}
+.bmxc{display:flex;flex-wrap:wrap;gap:3px}.bmxc i{font-style:normal;font-size:11px;font-weight:700;color:#c62f3e;background:#fde8ea;padding:1px 6px;border-radius:3px}.bmxc em{font-style:normal;font-size:11.5px;color:var(--good);font-weight:700}
+@media (min-width:821px){.tdsum{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:820px){.tdfields,.tdmiss,.tdsub,.tdnote{margin-left:0}}
+/* お知らせ（UI 見直し 2026-12）：一覧は押すと編集のカード、編集は Tips と同じ白い1枚 */
+.nwcard{position:relative;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:0;padding:10px 34px 10px 12px;box-shadow:0 2px 8px rgba(20,41,79,.10);cursor:pointer;color:#14294f}
+.nwcard b{font-size:15px;line-height:1.4}.nwcard small{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwc1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nwcard .ncat{font-size:11px;font-weight:800;color:#fff;padding:2px 8px;background:#2f7de1}
+.ncat.nwcat-important{background:#d93a4f}.ncat.nwcat-update{background:#1f9d55}
+.nwpin{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#14294f}
+.nwgo{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:#8aa0bd}
+.tpnst.nwcat-info select{background-color:#2f7de1}.tpnst.nwcat-important select{background-color:#d93a4f}.tpnst.nwcat-update select{background-color:#1f9d55}
+.nwopts{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;border-bottom:1px solid #e6edf6}
+.nwchip{display:inline-flex;align-items:center;gap:5px;background:#f2f6fb;padding:5px 10px;font-size:12.5px;font-weight:700;color:#14294f;cursor:pointer}
+.tpnote .nwchip input{width:auto!important;flex:none}.nwchip input[type=checkbox]{margin:0;width:15px!important;height:15px}.nwchip{white-space:nowrap}
+.tpnote .nwchip input[type=date]{width:auto;font-size:12.5px;font-weight:700;color:#14294f}
+.nwbarh{font-size:11.5px}
+.nwpv .news{border:0;box-shadow:none;margin:0}
+/* 画像（UI 見直し 2026-12）：まとめて入れる・設定だけ。種類は等分のボタン、ファイルは1枚ずつのカード、アップロードは下に固定 */
+.seg.imseg{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 8px}
+.seg.imseg>button{margin:0;padding:7px 2px;font-size:12px;white-space:nowrap;justify-content:center;text-align:center}
+.imstat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;padding:8px 12px;margin:0 0 8px;font-size:13px;color:#14294f;box-shadow:0 2px 8px rgba(20,41,79,.10)}
+.imstat .edlink2{margin-left:auto;font-size:12.5px}.imok{margin-left:auto;color:var(--good);font-weight:700;font-size:12.5px}
+.imghok{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12.5px;padding:7px 12px!important}.imghl{display:flex;gap:12px;margin-left:auto}.imghl .edlink2{font-size:12px;padding:0}
+.imup{padding:10px!important}
+.imdrop{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:18px 12px!important;text-align:center;cursor:pointer;color:#14294f}
+.imdrop input{position:absolute;width:1px;height:1px;opacity:0}
+.imdi{width:44px;height:44px;border-radius:50%;background:#14294f;color:#fff;display:grid;place-items:center}.imdi .ico{width:24px;height:24px}
+.imdrop b{font-size:15px}.imdrop.small{flex-direction:row;padding:8px 12px!important;gap:10px}.imdrop.small .imdi{width:32px;height:32px}.imdrop.small small{display:none}.imdrop small{font-size:12px;color:var(--muted)}
+.imlist{display:grid;gap:6px;margin-top:10px}
+.imcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;background:#f4f7fb;padding:8px;border-left:3px solid transparent}
+.imcard.on{border-left-color:var(--accent)}
+.imck{position:relative;display:block}.imck img{width:64px;height:64px;object-fit:cover;display:block}.imck input{position:absolute;left:3px;top:3px;width:18px;height:18px;margin:0}
+.imb{display:grid;gap:4px;min-width:0}.imr1{display:flex;align-items:center;gap:6px}.imr1 .fname{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5b6b82}
+.imb select{width:100%;font-size:13px;padding:6px 8px;border:1px solid var(--line2);background:#fff;color:var(--ink)}
+.imb small{font-size:11.5px}
+.imnote{margin:8px 0 60px;font-size:12px}
+.imbar{gap:8px}.imbar .btn{padding-top:8px;padding-bottom:8px}
+/* ガイド・Q&A（UI 見直し 2026-12）：1項目1枚のカード（右に ▲▼）、編集は Tips と同じ白い1枚 */
+.seg.gdseg{grid-template-columns:1fr 1fr!important}
+.gdcards{display:grid;gap:6px}
+.gdcard{display:flex;align-items:stretch;background:#fff;box-shadow:0 2px 8px rgba(20,41,79,.10)}
+.gdmain{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:0;padding:10px 8px 10px 12px;cursor:pointer;color:#14294f}
+.gdno{flex:none;width:26px;height:26px;display:grid;place-items:center;background:#14294f;color:#fff;font-size:12.5px;border-radius:50%}
+.gdtx{display:grid;gap:3px;min-width:0}.gdtx b{font-size:14.5px;line-height:1.4}.gdtx small{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gdmv{display:flex;flex-direction:column;border-left:1px solid #e6edf6}
+.gdmv button{flex:1;width:38px;background:none;border:0;color:#5b7aa6;font-size:11px;cursor:pointer}.gdmv button:disabled{color:#d3dce8;cursor:default}
+.gdmv button+button{border-top:1px solid #e6edf6}
+.gdpos{font-size:12px;color:#14294f;font-weight:700}
+.gdhow{font-size:11.5px}
+.gdbarh{font-size:11.5px;white-space:nowrap}.gdbar .btn{white-space:nowrap}.gdbarh b{color:#d93a4f}.gdbar{gap:10px}
+.gdpvh{margin:0 0 8px;font-size:18px;color:#14294f}
+/* 文章エディタ（UI 見直し 2026-12）：編集画面の欄は公開サイトと同じ見た目で、押すと下から全画面の白い1枚 */
+.txf{position:relative;display:block;width:100%;text-align:left;background:#fff;border:0;border-left:3px solid #d4deea;padding:10px 64px 10px 12px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:0 1px 4px rgba(20,41,79,.10);transition:border-color .15s}
+.txf:hover{border-left-color:var(--accent)}.txf:not(.empty){border-left-color:var(--accent)}
+.txf.empty{background:#f6f9fc;box-shadow:none;border:1px dashed #c3d0e0;padding:12px 64px 12px 12px}.txf.empty .txfb{color:#8b9ab0}
+.txfb{font-size:13.5px;line-height:1.7;max-height:12em;overflow:hidden}.txfb *{pointer-events:none}
+.txfp{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--accent);background:#eef5ff;border-radius:999px;padding:3px 10px;white-space:nowrap}.txfp .ico{width:13px;height:13px}
+.txf.empty .txfp{top:50%;transform:translateY(-50%)}
+.txt p{margin:0 0 .5em}.txt p:last-child,.txt ul:last-child,.txt ol:last-child{margin-bottom:0}.txt ul,.txt ol{margin:.1em 0 .5em;padding-left:1.3em}.txt b{font-weight:800}
+.wvrow .txf{min-height:52px}
+dialog#dlgTx{position:fixed;inset:0;width:100%;max-width:760px;height:100%;max-height:none;margin:0 auto;padding:0;border:0;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+dialog#dlgTx:not([open]){display:none}
+dialog#dlgTx::backdrop{background:rgba(10,20,40,.55)}
+.txtop{display:flex;align-items:center;gap:8px;padding:12px 52px 6px 16px;position:relative;flex:none}
+.txh{flex:1;min-width:0;display:grid;gap:1px}.txh small{font-size:11.5px;color:#7d8da4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txh b{font-size:17px;color:#14294f}
+.txtop .txx{position:absolute;right:14px;top:14px;background:none;border:0;color:#14294f;font-size:20px;cursor:pointer;transform:none}
+.txmode{flex:none;display:flex;gap:0;margin:4px 16px 0;border-bottom:1px solid #e3eaf3}
+.txmode button{flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px;font-size:13.5px;font-weight:700;color:#8b9ab0;cursor:pointer}
+.txmode button[aria-pressed="true"]{color:#14294f;border-bottom-color:var(--accent)}
+.txscroll{flex:1;overflow:auto;padding:4px 0 76px}
+.txpaper{box-shadow:none!important;background:none!important;padding:10px 16px!important;min-height:0}
+.txpaper .tpnb{min-height:200px;font-size:16px;line-height:1.8}
+.txprev{box-shadow:none!important;background:none!important;padding:14px 16px!important}
+.txprev .txt{font-size:15px;line-height:1.8;color:var(--ink)}
+.txhow{margin:0 16px;font-size:11.5px;color:#8b9ab0}
+dialog#dlgTx .txbar{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #e3eaf3;box-shadow:none}
+/* 書いている間の書式の色（hlWire）。写し（.hlm）と textarea（.hlin）は同じ文字・同じ位置 */
+.hlw{position:relative}
+.hlm{position:absolute;inset:0;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;color:#14294f;overflow:hidden;min-height:0!important;height:auto!important}
+.hlin{position:relative;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:#14294f;background:transparent!important;white-space:pre-wrap;overflow-wrap:break-word}
+.hlin::placeholder{-webkit-text-fill-color:#a9b4c4;color:#a9b4c4}
+.hlin::selection{background:rgba(47,125,225,.25)}
+.hlm .hk{color:#b8c4d4}.hlm .hb{text-shadow:.45px 0 0 currentColor,-.45px 0 0 currentColor;color:#0b1a35}
+.hlm .hm{color:var(--accent);text-shadow:.4px 0 0 currentColor}
+.hlm .he{color:#1f6fd1;background:#e6f0ff;border-radius:4px}
+.hlm .hl{color:#1f6fd1;text-decoration:underline}
+.hlm .hh{color:#14294f;text-shadow:.5px 0 0 currentColor;background:linear-gradient(transparent 70%,#dbe8ff 70%)}
+.txhow{display:flex;justify-content:space-between;gap:10px}#txCnt{flex:none;font-variant-numeric:tabular-nums}
+/* 編集画面をそろえる（UI 見直し 2026-12）：Tips・お知らせ・ガイドの編集も文章エディタと同じ白い1枚（地も白・紙の影なし・編集／プレビューはタブ） */
+body.pged #admin,body.pged main#adminMain{background:#fff}
+.tpntop{background:#fff;margin:0;padding:10px 4px 4px;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+.tpntop .tpnback{background:none;box-shadow:none;border:0;padding:6px 2px;color:#14294f;font-weight:800;transform:none}
+.tpntop .tpnback::before,.tpntop .tpnback::after{display:none}
+.pgtabs{margin:0 0 0;padding:0 4px;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+.tpnwrap{background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);min-height:70vh}
+.tpnwrap .tpnote{box-shadow:none;padding:12px 4px 10px}
+.tpnwide .tpnote{padding:16px 8px}
+.tpnwide .tpnside{border-left:1px solid #e3eaf3;padding-left:16px}
+/* 変更履歴（UI 見直し 2026-12） */
+.lgsel select{border:1px solid #c9d6e6;background:#fff;color:#14294f;font-weight:700;font-size:13px;padding:6px 26px 6px 10px;border-radius:999px}
+.lglist{display:flex;flex-direction:column;gap:6px;padding-bottom:20px}
+.lgday{margin:10px 2px 0;font-size:12.5px;font-weight:800;color:#14294f}
+.lgc{background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10)}
+.lgh{display:grid;gap:3px;width:100%;text-align:left;background:none;border:0;padding:10px 34px 10px 12px;position:relative;cursor:pointer;color:var(--ink);font:inherit}
+.lgr1{display:flex;align-items:center;gap:6px}
+.lgh .la{font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:#eef2f7;color:#5b6b82}
+.lgh .la.a-create{background:#e3f6ea;color:#1c8a4a}.lgh .la.a-delete{background:#fde8ea;color:#c8323f}.lgh .la.a-update{background:#e6f0ff;color:#1f6fd1}.lgh .la.a-revert{background:#fff2dc;color:#a86500}
+.lgk{font-size:11.5px;font-weight:700;color:#5b6b82}
+.lgt{font-size:11.5px;color:#8b9ab0;white-space:nowrap}
+.lgl{font-size:14.5px;color:#14294f;line-height:1.4}
+.lgch{display:flex;flex-wrap:wrap;gap:4px}.lgch i{font-style:normal;font-size:11px;color:#5b6b82;border:1px solid #dbe3ee;padding:0 6px;border-radius:4px}
+.lggo{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;color:#8b9ab0}
+.lgb{border-top:1px solid #e9eef5;padding:10px 12px 12px;display:grid;gap:10px}
+.lgdf{display:grid;gap:3px}.lgdn{margin:0;font-size:12px;font-weight:800;color:#14294f}
+.lgo,.lgn{display:flex;gap:8px;font-size:13px;line-height:1.55;padding:5px 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lgo{background:#fdf1f2;color:#7d3a41}.lgo span{text-decoration:line-through;text-decoration-color:rgba(200,50,63,.35)}
+.lgn{background:#eef8f1;color:#1d5a35}
+.lgo small,.lgn small{flex:none;font-weight:800;font-size:11px;padding-top:1px}
+.lgo em,.lgn em{font-style:normal;color:#8b9ab0}
+.lgact{display:flex;justify-content:flex-end}
+/* ご意見（UI 見直し 2026-12） */
+.fbseg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px}
+.fbseg button{padding:6px 4px;font-size:13px;display:flex;justify-content:center;align-items:baseline;gap:5px}.fbseg button b{font-size:12px;opacity:.75}
+.fbcard{background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10);border-left-width:3px}
+.fbcard header{flex-wrap:nowrap}.fbt{font-size:12px;color:#7d8da4;white-space:nowrap}.fbt i{font-style:normal;margin-left:6px;font-size:11px}
+.fbst select{font-size:12px;padding:4px 22px 4px 10px}
+.fbst.fs-new select{background-color:#d9434f}.fbst.fs-doing select{background-color:#e08a00}.fbst.fs-done select{background-color:#1f9d55}.fbst.fs-hold select{background-color:#7b889b}
+.fbcon{margin:0;font-size:12.5px;color:#5b6b82}.fbcon b{color:#14294f;font-weight:700}
+.fbnote{display:block;text-align:left;width:100%;background:#fff8dc;border:0;border-left:3px solid #e8c34a;padding:6px 10px;font-size:13px;color:#4f4423;white-space:pre-wrap;cursor:pointer;font-family:inherit}
+.fbnote small{display:block;font-size:11px;font-weight:800;color:#a08420}
+.fbcard footer{flex-wrap:nowrap;gap:12px}.fbmeta{font-size:11px;color:#8b9ab0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbnsh .fbnq{margin:0 0 8px;font-size:12.5px;color:#7d8da4}
+.fbnsh textarea{width:100%;min-height:120px;border:1px solid #c9d6e6;padding:10px;font:inherit;font-size:15px;color:#14294f;resize:vertical}
+.fbnsh .foot{display:flex;align-items:center;margin-top:10px}
+/* メンバー（UI 見直し 2026-12） */
+.mbsec{margin:12px 2px 6px;font-size:13px;font-weight:800;color:#14294f;display:flex;align-items:baseline;gap:6px}.mbsec b{font-size:12px;color:#5b6b82}.mbsec small{margin-left:auto;font-size:11px;font-weight:700;color:#5b6b82}
+.mbcards{display:grid;gap:6px}@media(min-width:900px){.mbcards{grid-template-columns:1fr 1fr}}
+.mbc{display:flex;align-items:center;gap:10px;background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10);padding:10px 12px}
+.mbav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e6eef9;color:#14294f;font-weight:900;font-size:16px}.mbav.ow{background:#14294f;color:#fff}
+.mbm{flex:1;min-width:0;display:grid;gap:1px}.mbm p{margin:0}
+.mbn{display:flex;align-items:center;gap:6px;min-width:0}.mbn b{font-size:14.5px;color:#14294f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbn b.mbe{font-size:13px}
+.mbno{color:#8b9ab0;font-weight:700}
+.mbrole{flex:none;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:#eef2f7;color:#5b6b82}.mbrole.ow{background:#14294f;color:#fff}
+.mbs{font-size:11.5px;color:#8b9ab0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbs.mbe{color:#5b6b82}
+.mbon{color:#1f9d55;font-weight:800}
+.mbl{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mbsh .mbf{display:grid;gap:4px;margin:0 0 10px}.mbsh .mbf span{font-size:12px;font-weight:800;color:#14294f}
+.mbsh input{width:100%;border:1px solid #c9d6e6;padding:10px;font:inherit;font-size:16px;color:#14294f}
+.mbsh .mbhow{margin:0;font-size:12px;color:#7d8da4}.mbsh .mbs{margin:0 0 8px}
+.mbsh .foot{display:flex;align-items:center;margin-top:12px}
+/* 投稿（UI 見直し 2026-12） */
+.pmseg{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.pmseg button{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:7px 4px}.pmseg button b{font-size:12px;opacity:.75}
+.pmq{width:100%;margin:8px 0 0}
+.pmlist{display:grid;gap:8px;padding-bottom:20px}@media(min-width:1000px){.pmlist{grid-template-columns:1fr 1fr;align-items:start}}
+.pmc{background:#fff;box-shadow:0 1px 4px rgba(20,41,79,.10);padding:10px 12px;display:grid;gap:6px;border-top:3px solid #1f9d55}
+.pmc.pm-rep{border-top-color:#e08a00}.pmc.pm-out{border-top-color:#d9434f}.pmc.pm-hide{border-top-color:#7b889b}
+.pmc header{display:flex;align-items:center;gap:6px;min-width:0}
+.pmst{flex:none;font-size:11px;font-weight:800;color:#fff;background:#1f9d55;padding:1px 8px;border-radius:999px}
+.pm-rep .pmst{background:#e08a00}.pm-out .pmst{background:#d9434f}.pm-hide .pmst{background:#7b889b}
+.pmf{font-size:12px;font-weight:700;color:#5b6b82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmt{flex:none;font-size:11.5px;color:#8b9ab0}
+.pmti{font-size:15px;color:#14294f;line-height:1.4}
+.pmfaces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.pmfaces img,.pmnf{width:100%;aspect-ratio:1;object-fit:cover;background:#eef2f7;display:block}
+.pmby{margin:0;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#14294f}
+.pmav{width:22px;height:22px;border-radius:50%;background:#e6eef9;display:grid;place-items:center;font-size:11px;font-weight:900}
+.pmban{font-size:10.5px;font-weight:800;color:#c8323f;background:#fde8ea;padding:0 6px;border-radius:999px}
+.pmn{display:inline-flex;align-items:center;gap:2px;color:#8b9ab0;font-size:12px}.pmn .ico{width:14px;height:14px}
+.pmreps{background:#fdf1f2;border-left:3px solid #d9434f;padding:6px 10px;display:grid;gap:3px}.pmreps p{margin:0;font-size:12.5px;color:#7d3a41}.pmreps small{margin-left:6px;color:#b98a90;font-size:11px}
+.pmrh{font-weight:800;color:#c8323f!important}
+.pmmore summary{font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer}.pmmore[open] summary{margin-bottom:4px}
+.pmmain{display:flex;gap:8px}.pmmain .btn{flex:1;justify-content:center}
+.pmc footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #eef2f7;padding-top:6px}
 .pcard .pres{position:absolute;top:6px;right:6px}
 .stbl{width:100%}
 .stbl tr{cursor:pointer}
