@@ -1377,6 +1377,9 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts{position:fixed;top:12px;right:var(--pcx);z-index:72;margin:0}
   body:not([data-tab="admin"]) .hero .brand{padding-top:84px;z-index:auto}
   body:not([data-tab="admin"]):not([data-tab="home"]) .hero{min-height:0;height:0;overflow:visible;background:none}
+  /* ホーム以外はイラストの段が無いので、残った .brand の見えない枠が下のボタン（キャラ一覧のカード／表など）を覆わないように */
+  body:not([data-tab="admin"]):not([data-tab="home"]) .hero .brand{pointer-events:none}
+  body:not([data-tab="admin"]) .hero .brand .acts{pointer-events:auto}
   body:not([data-tab="admin"]):not([data-tab="home"]) .hero .petals,body:not([data-tab="admin"]):not([data-tab="home"]) .hero::after,body:not([data-tab="admin"]):not([data-tab="home"]) .brand>div:not(.acts){display:none}
   html{scroll-padding-top:70px}
 }
