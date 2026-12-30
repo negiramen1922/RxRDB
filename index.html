@@ -404,6 +404,7 @@ div.sres{cursor:default}.srh{display:flex;flex-wrap:wrap;align-items:baseline;ga
 .clampbtn{border:0;background:none;color:var(--accent-ink);font-size:12.5px;font-weight:700;padding:4px 0;cursor:pointer}
 .memobox{margin-top:4px}.memobox>summary{cursor:pointer;list-style:none}.memobox>summary::-webkit-details-marker{display:none}.memobox>summary::after{content:"▼";font-size:9px;margin-left:2px}.memobox[open]>summary::after{content:"▲"}.memobox .memo{margin-top:4px}
 .recs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tile .tlim,.tile.ticon img.tlim{position:absolute;right:0;top:0;width:22px;height:22px;object-fit:contain;margin:0;pointer-events:none}.tile span.tlim{height:auto;font-size:9px;padding:0 3px;line-height:1.4;border-radius:0 0 0 3px}
 .tile .tstar{position:absolute;right:2px;bottom:2px;background:rgba(5,20,55,.85);color:#ffd54a;font-size:10.5px;font-weight:900;padding:0 4px;border-radius:3px;line-height:1.5;font-family:var(--display)}
 .abstars{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap}.abstars small{color:#cfe3ff;font-size:11px;margin:0 2px}
 .abstars [aria-pressed="true"]{background:#ffd54a!important;color:#3a2a00!important}
@@ -2797,7 +2798,7 @@ const starLabel=st=>st?"★"+st:"";
 function tile(c,f,fits,e){
   const img=IMG[c.id];
   const k=e?e.k:c.id,st=e?e.star:"";
-  return `<button class="tile ticon${limDim(c)}" draggable="${CANEDIT()}" data-id="${esc(k)}" aria-pressed="${sel===k}" style="--gc:${attrColor(c.attr)}" title="${esc(c.name)}${st?" "+starLabel(st):""}（${esc(c.attr)}・${esc(c.role)}）" aria-label="${esc(c.name)}${st?" "+starLabel(st):""}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="nm">${esc(c.name)}</span>`}${st?`<span class="tstar">★${esc(st)}</span>`:""}${f&&tnote(f.key,k)?'<span class="tnb" title="使い方のコツあり">'+svgI("chat")+'</span>':""}</button>`;
+  return `<button class="tile ticon${limDim(c)}" draggable="${CANEDIT()}" data-id="${esc(k)}" aria-pressed="${sel===k}" style="--gc:${attrColor(c.attr)}" title="${esc(c.name)}${st?" "+starLabel(st):""}（${esc(c.attr)}・${esc(c.role)}）" aria-label="${esc(c.name)}${st?" "+starLabel(st):""}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="nm">${esc(c.name)}</span>`}${limBadge(c.limit,"tlim")}${st?`<span class="tstar">★${esc(st)}</span>`:""}${f&&tnote(f.key,k)?'<span class="tnb" title="使い方のコツあり">'+svgI("chat")+'</span>':""}</button>`;
 }
 function ptile(c){
   const img=IMG[c.id];
