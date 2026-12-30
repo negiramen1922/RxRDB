@@ -3886,7 +3886,7 @@ body.pged #admin,body.pged main#adminMain{background:#fff}
 .tpnwrap{background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);min-height:70vh}
 .tpnwrap .tpnote{box-shadow:none;padding:12px 4px 10px}
 /* 白い紙（Tips・お知らせ・ガイドの編集とプレビュー）の中は、サイトがダークモードでもライトモードの色で描く（明るい文字が白い紙に溶けて読めなくなるため。埋め込みのカードも白地に濃い文字になる） */
-.tpnwrap,.txpaper{--ink:#0d2346;--muted:#56719b;--sub:#3f5a80;--line:rgba(13,35,70,.13);--line2:rgba(13,35,70,.22);--panel:#fff;--panel2:#f3f8ff;--field:#fff;--stick:#eef6ff;--accent:#1a86ff;--accent-ink:#0b4fb3;--soft:#e8f3ff;--shadow:0 4px 14px rgba(18,78,160,.12);color:var(--ink)}
+body[data-tab="admin"] #admin,body[data-tab="admin"] dialog,.tpnwrap,.txpaper{--ink:#0d2346;--muted:#56719b;--sub:#3f5a80;--line:rgba(13,35,70,.13);--line2:rgba(13,35,70,.22);--panel:#fff;--panel2:#f3f8ff;--field:#fff;--stick:#eef6ff;--accent:#1a86ff;--accent-ink:#0b4fb3;--soft:#e8f3ff;--shadow:0 4px 14px rgba(18,78,160,.12);color:var(--ink)}
 .tpnwide .tpnote{padding:16px 8px}
 .tpnwide .tpnside{border-left:1px solid #e3eaf3;padding-left:16px}
 /* 変更履歴（UI 見直し 2026-12） */
