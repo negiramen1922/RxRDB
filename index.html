@@ -56,6 +56,9 @@
   --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+/* ホーム画面から開いたとき（iPhone の standalone。ステータスバーの下まで広がる）に、上に固定した部品をステータスバーの下へずらす分 */
+:root{--sat:env(safe-area-inset-top,0px)}
+.menudlg .mnhead .dlgx{top:calc(14px + var(--sat))}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;color:var(--ink);font-family:var(--jp);font-size:15px;line-height:1.6;background:var(--clouds),var(--sky);background-color:#eef8ff;background-attachment:scroll;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1297,7 +1300,7 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
 .hmenu{display:none}
 .menudlg{width:min(560px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;border-radius:0;background:linear-gradient(180deg,#081634,#0b1d44);color:#fff;padding:0}
 .menudlg::backdrop{background:rgba(3,12,32,.55)}
-.mnhead{position:sticky;top:0;z-index:7;display:flex;align-items:center;height:62px;padding:0 16px;background:linear-gradient(90deg,#071433,#16336e);color:#fff}
+.mnhead{position:sticky;top:0;z-index:7;display:flex;align-items:center;height:calc(62px + var(--sat));padding:var(--sat) 16px 0;background:linear-gradient(90deg,#071433,#16336e);color:#fff}
 .mnhead b{font-size:15px;letter-spacing:.1em}
 #menuBody{padding:12px 14px 30px}
 .mnsearch{display:flex;width:100%;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);padding:11px 12px;color:#9fb3d9;font-size:14px;text-align:left;cursor:pointer}
@@ -1329,8 +1332,8 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body[data-tab="home"]{padding-top:150px}
   body[data-tab="home"] #subTabs{display:none}
   body[data-tab="home"]:not(.scrolled){--hh:150px}
-  html{scroll-padding-top:110px}
-  body:not([data-tab="admin"]) header.top{position:fixed;left:0;right:0;top:0;z-index:60;height:var(--hh);transition:height .2s}
+  html{scroll-padding-top:calc(110px + var(--sat))}
+  body:not([data-tab="admin"]) header.top{position:fixed;left:0;right:0;top:0;z-index:60;height:calc(var(--hh) + var(--sat));padding-top:var(--sat);background:#06122e;transition:height .2s}
   body:not([data-tab="admin"]) .hero{min-height:0!important;height:100%;background-image:linear-gradient(100deg,rgba(5,16,42,.9) 0,rgba(10,30,72,.55) 55%,rgba(10,30,72,.45) 100%),var(--hero,none)}
   body:not([data-tab="admin"]) .hero::after,body:not([data-tab="admin"]) .petals{display:none}
   body:not([data-tab="admin"]) .brand{padding:9px 10px 0!important;height:auto;flex-wrap:nowrap;align-items:flex-start;gap:8px}
@@ -1349,9 +1352,9 @@ tr.rkrow-focus td.first,tr.rkrow-focus td.nm{background:linear-gradient(rgba(255
   body:not([data-tab="admin"]) .brand .acts [data-account]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E")!important}
   body:not([data-tab="admin"]) .brand .acts .nbadge2{position:absolute;top:-5px;right:-6px;margin:0;font-size:10px;line-height:16px;min-width:16px;transform:skewX(10deg)}
   body:not([data-tab="admin"]) #userTabs{display:none}
-  body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:var(--hh);z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  body:not([data-tab="admin"]) #subTabs{position:fixed;left:0;right:0;top:calc(var(--hh) + var(--sat));z-index:59;margin:0;padding:0;max-width:none;transition:top .2s;background:linear-gradient(90deg,#0d1b3a,#16336e);box-shadow:0 2px 10px rgba(0,0,0,.2)}
   body[data-tab="tier"]:has(.fjump) #subTabs,body[data-tab="seal"]:has(.fjump) #subTabs,body[data-tab="char"] #subTabs,body[data-tab="script"] #subTabs,body[data-tab="knight"] #subTabs,body[data-tab="sword"] #subTabs,body[data-tab="event"] #subTabs{position:absolute}
-  body:not([data-tab="admin"]) .fjump{top:var(--hh);margin:0 -12px 10px}
+  body:not([data-tab="admin"]) .fjump{top:calc(var(--hh) + var(--sat));margin:0 -12px 10px}
   body:not([data-tab="admin"]) #subTabs .subin{display:flex;background:none;box-shadow:none;padding:0;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   body:not([data-tab="admin"]) #subTabs button{clip-path:none;background:none;color:#9fb3d9;font-size:13px;font-weight:800;padding:13px 12px 12px;position:relative}
   body:not([data-tab="admin"]) #subTabs button[aria-current="true"]{background:none;color:#fff}
